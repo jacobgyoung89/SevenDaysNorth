@@ -14,9 +14,22 @@ namespace SevenDaysNorth
         public Wading Water { get; internal set; }
         public bool Grounded => body.isGrounded;
 
+        Backpack trip;
+        Bindings controls;
+        public float Pitch => pitch;
+        public void RestoreLook(float angle)
+        {
+            pitch=angle;
+            fall=bob=phase=0;
+            eyes.transform.localRotation=Quaternion.Euler(pitch,0,0);
+            eyes.transform.localPosition=Vector3.up*(body.height-.15f);
+        }
+
         void Start()
         {
             body = GetComponent<CharacterController>();
+            trip=GetComponent<Backpack>();
+            controls=trip?trip.Keys:new Bindings();
             Cursor.lockState = CursorLockMode.Locked;
         }
 
@@ -27,7 +40,8 @@ namespace SevenDaysNorth
             var keys = Keyboard.current;
             var mouse = Mouse.current;
             if (keys == null || mouse == null) return;
-            if (keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
+            if (trip && trip.Blocked) return;
+            if (!trip && keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
             if (mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
             if (Cursor.lockState != CursorLockMode.Locked) return;
 
@@ -37,7 +51,7 @@ namespace SevenDaysNorth
             pitch = Mathf.Clamp(pitch - look.y, -85, 85);
             eyes.transform.localRotation = Quaternion.Euler(pitch, 0, 0);
 
-            bool low = keys.leftCtrlKey.isPressed;
+            bool low = keys[controls.crouch].isPressed;
             if (!low && body.height < 1.8f)
                 low = Physics.SphereCast(transform.position + Vector3.up * (body.height - .32f),
                     .29f, Vector3.up, out _, 1.8f - body.height, Physics.DefaultRaycastLayers,
@@ -49,11 +63,13 @@ namespace SevenDaysNorth
                 body.center = Vector3.up * (height / 2);
             }
 
-            Vector3 input = new Vector3(keys.dKey.ReadValue() - keys.aKey.ReadValue(), 0,
-                keys.wKey.ReadValue() - keys.sKey.ReadValue()).normalized;
-            bool sprint = keys.leftShiftKey.isPressed;
+            Vector3 input = new Vector3(keys[controls.right].ReadValue() - keys[controls.left].ReadValue(), 0,
+                keys[controls.forward].ReadValue() - keys[controls.back].ReadValue()).normalized;
+            bool sprint = keys[controls.sprint].isPressed && (!trip || !trip.State.tired);
+            if (trip) trip.Sprinting=sprint && !low;
             fall = Grounded ? -3 : Mathf.Max(-35, fall - 18 * dt);
             Vector3 direction = transform.TransformDirection(input);
+            if (trip) direction*=trip.Pace;
             if (Water != null)
             {
                 int before = Water.Recoveries;

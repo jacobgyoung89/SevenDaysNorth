@@ -12,6 +12,7 @@ namespace SevenDaysNorth
         public Detail quality;
         [Range(.5f,1.5f)] public float density = 1;
         [Range(0,1)] public float ambience = .65f;
+        public TrekSettings trek = new TrekSettings();
         public WadingSettings wading = new WadingSettings();
         public bool Improved => gameObject.scene.path == WildernessPath;
         readonly List<Material> shared = new List<Material>();
@@ -21,6 +22,18 @@ namespace SevenDaysNorth
             shared.Add(m);
             return m;
         }
+        public void BeamShadows(bool enabled)
+        {
+            foreach(var m in shared)
+            {
+                if(m.shader.name!="SevenDaysNorth/Grove") continue;
+                if(enabled) m.EnableKeyword("NORTH_BEAM_SHADOW");
+                else m.DisableKeyword("NORTH_BEAM_SHADOW");
+            }
+            var trees=generated.GetComponentInChildren<TreeBatches>();
+            if(trees) trees.CastBeamShadows=enabled;
+        }
+
         internal Mesh Own(Mesh mesh) { meshes.Add(mesh); return mesh; }
 
         public const string ScenePath = "Assets/Scenes/Day01_Trailhead.unity";
@@ -134,6 +147,7 @@ namespace SevenDaysNorth
             {
                 Northwoods.LightScene(sun);
                 player.AddComponent<ForestSound>().volume = ambience;
+                player.AddComponent<Backpack>().Setup(this,hiker);
             }
         }
 

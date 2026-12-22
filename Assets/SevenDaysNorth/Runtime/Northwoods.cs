@@ -34,7 +34,7 @@ namespace SevenDaysNorth
             (Sqrt(Pow((x-20)/12,2)+Pow((z-6)/17,2))-1)*13+
             .47f*Sin(z*.7f)+.41f*Cos(x*.93f+z*.17f)+.16f*Sin(x*1.7f+z*1.1f);
         static float Noise(float x,float z,float scale) => PerlinNoise(91+x*scale,57+z*scale);
-        static Vector3 Ground(float x,float z)
+        public static Vector3 Ground(float x,float z)
         {
             float dist=Abs(x-Trail(z));
             float hill=1.95f+Sin(x*.13f+z*.06f)+.68f*Cos(z*.15f)

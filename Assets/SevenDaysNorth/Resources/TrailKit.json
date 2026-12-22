@@ -1,0 +1,116 @@
+﻿{
+  "items": [
+    {
+      "name": "Trail pack",
+      "category": "Carry",
+      "description": "Canvas, frame and rain cover. Worn while hiking.",
+      "kg": 1.45,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Paper map",
+      "category": "Navigation",
+      "description": "A contour survey of the north trail. One grid square is ten metres.",
+      "kg": 0.055,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Compass",
+      "category": "Navigation",
+      "description": "The red tip points north. Align it with the arrow on the map.",
+      "kg": 0.08,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Water bottle",
+      "category": "Supplies",
+      "description": "Drink treated water only. Empty before collecting untreated lake water.",
+      "kg": 0.16,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Oat bars",
+      "category": "Supplies",
+      "description": "Oats, dried cherries and maple sugar. Eat one to restore nutrition.",
+      "kg": 0.075,
+      "count": 4,
+      "limit": 16
+    },
+    {
+      "name": "Flashlight",
+      "category": "Tools",
+      "description": "A short, warm beam for the trail. Switch off to conserve charge.",
+      "kg": 0.24,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Journal",
+      "category": "Navigation",
+      "description": "Personal notes, the plan for today and places found along the way.",
+      "kg": 0.18,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Tent",
+      "category": "Shelter",
+      "description": "A small two-wall shelter and poles. Pitching comes later.",
+      "kg": 1.82,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Sleeping bag",
+      "category": "Shelter",
+      "description": "Down fill in a dry sack. Reserved for camp.",
+      "kg": 1.08,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Coffee kit",
+      "category": "Camp",
+      "description": "Ground coffee and a cloth filter for later mornings.",
+      "kg": 0.19,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Cook kit",
+      "category": "Camp",
+      "description": "A nesting pot, spoon and stove. Cooking is not available yet.",
+      "kg": 0.61,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Fishing rod",
+      "category": "Tools",
+      "description": "A short travel rod in a canvas sleeve. Packed for later.",
+      "kg": 0.44,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "First aid kit",
+      "category": "Care",
+      "description": "Dressings, tape and blister pads. Reserved for future care.",
+      "kg": 0.25,
+      "count": 1,
+      "limit": 1
+    },
+    {
+      "name": "Fire starter",
+      "category": "Camp",
+      "description": "A ferro rod and striker kept dry for camp.",
+      "kg": 0.09,
+      "count": 1,
+      "limit": 1
+    }
+  ]
+}

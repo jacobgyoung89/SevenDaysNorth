@@ -14,6 +14,7 @@ namespace SevenDaysNorth
         readonly Dictionary<Mesh,Stand> stands=new Dictionary<Mesh,Stand>();
         readonly Matrix4x4[] close=new Matrix4x4[256], distant=new Matrix4x4[256];
         Material surface;
+        public bool CastBeamShadows { get; set; }
         float rangeSquared;
         Camera eyes;
         readonly Plane[] planes=new Plane[6];
@@ -34,7 +35,7 @@ namespace SevenDaysNorth
             if(!eyes) return;
             Vector3 origin=eyes.transform.position;
             GeometryUtility.CalculateFrustumPlanes(eyes,planes);
-            var settings=new RenderParams(surface){shadowCastingMode=ShadowCastingMode.Off,
+            var settings=new RenderParams(surface){shadowCastingMode=CastBeamShadows?ShadowCastingMode.On:ShadowCastingMode.Off,
                 receiveShadows=false,lightProbeUsage=LightProbeUsage.Off};
             foreach(var group in stands.Values)
             {

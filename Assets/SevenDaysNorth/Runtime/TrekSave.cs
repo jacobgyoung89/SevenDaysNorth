@@ -1,0 +1,45 @@
+﻿using System;
+using System.IO;
+using UnityEngine;
+
+namespace SevenDaysNorth
+{
+    public sealed class TrekSave
+    {
+        readonly string path;
+        public TrekSave(string directory) => path=Path.Combine(directory,"north-day01.json");
+
+        public bool Write(TrekState value,TrailKit kit,TrekSettings cfg)
+        {
+            if(!value.Valid(kit,cfg)) return false;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                string staged=path+".new";
+                File.WriteAllText(staged,JsonUtility.ToJson(value,true));
+                if(File.Exists(path)) File.Replace(staged,path,path+".bak");
+                else File.Move(staged,path);
+                return true;
+            }
+            catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Debug.LogWarning(ex.Message);
+                return false;
+            }
+        }
+
+        public TrekState Read(TrailKit kit,TrekSettings cfg)
+        {
+            try
+            {
+                if(!File.Exists(path) || new FileInfo(path).Length>32768) return null;
+                var value=JsonUtility.FromJson<TrekState>(File.ReadAllText(path));
+                return value!=null && value.Valid(kit,cfg)?value:null;
+            }
+            catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)
+            {
+                return null;
+            }
+        }
+    }
+}

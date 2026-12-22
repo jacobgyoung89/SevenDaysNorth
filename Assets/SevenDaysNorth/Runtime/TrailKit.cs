@@ -1,0 +1,181 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEngine.Mathf;
+
+namespace SevenDaysNorth
+{
+    // Slot numbers are part of save version 1 and match TrailKit.json.
+    public enum Gear { None=-1, Pack, Map, Compass, Bottle, Food, Light, Journal, Tent, Bag, Coffee, Cook, Rod, Aid, Fire }
+
+    [Serializable]
+    public class Bindings
+    {
+        public Key forward=Key.W, back=Key.S, left=Key.A, right=Key.D, sprint=Key.LeftShift, crouch=Key.LeftCtrl;
+        public Key interact=Key.E, pack=Key.Tab, map=Key.M, compass=Key.C, light=Key.F,
+            journal=Key.J, bottle=Key.B, use=Key.R, lower=Key.Q, menu=Key.Escape;
+        public bool Valid()
+        {
+            var used=new System.Collections.Generic.HashSet<Key>();
+            foreach(var field in typeof(Bindings).GetFields())
+            {
+                var key=(Key)field.GetValue(this);
+                if(key==Key.None || !Enum.IsDefined(typeof(Key),key) || !used.Add(key)) return false;
+            }
+            return true;
+        }
+    }
+
+    [Serializable]
+    public class TrekSettings
+    {
+        public Bindings keys=new Bindings();
+        [Range(-180,180)] public float northYaw;
+        public bool showPosition, highBeamShadows;
+        public string trailLabel="Trailhead", lakeLabel="Loon Lake", bendLabel="Birch Bend";
+        [Min(100)] public int capacityMl=1000;
+        [Min(1)] public int sipMl=200;
+        [Min(1)] public float batterySeconds=900;
+        [Min(0)] public float gameMinutesPerSecond=.35f;
+        [Min(0)] public float waterPerHour=18, nutritionPerHour=11, fatiguePerHour=8, restPerHour=28;
+        [Min(0)] public float sprintCost=6, recovery=7, walkCost=.3f, loadPenalty=.006f;
+        [Range(1,50)] public float lowThreshold=25;
+        [Range(1,50)] public float resumeSprint=20;
+        [Min(0)] public float hydrationPerLitre=65, nutritionPerBar=24;
+    }
+
+    [Serializable]
+    public class ItemSpec
+    {
+        public string name,category,description;
+        public float kg;
+        public int count,limit;
+    }
+
+    [Serializable]
+    public class TrailKit
+    {
+        public ItemSpec[] items;
+        public ItemSpec this[Gear gear] => items[(int)gear];
+        public static TrailKit Read()
+        {
+            var kit=JsonUtility.FromJson<TrailKit>(Resources.Load<TextAsset>("TrailKit").text);
+            if(kit.items.Length!=(int)Gear.Fire+1) throw new InvalidOperationException("TrailKit slot mismatch");
+            foreach(var i in kit.items)
+                if(i.count<1 || i.count>i.limit || i.kg<0 || string.IsNullOrEmpty(i.name))
+                    throw new InvalidOperationException("Invalid starting equipment");
+            return kit;
+        }
+    }
+
+    [Serializable]
+    public class TrekState
+    {
+        public int version, day, page, discoveries, waterMl;
+        public int[] counts;
+        public Gear held;
+        public bool untreated, beam, pickedUp, tired;
+        public float hydration, nutrition, energy, stamina, battery, minutes;
+        public Vector3 position;
+        public float yaw,pitch;
+
+        public static TrekState New(TrailKit kit,TrekSettings cfg,Vector3 start,float heading)
+        {
+            return new TrekState {
+                version=1,day=1,held=Gear.None,position=start,yaw=heading,
+                counts=Array.ConvertAll(kit.items,i=>i.count),waterMl=cfg.capacityMl,
+                battery=cfg.batterySeconds,hydration=80,nutrition=78,energy=90,stamina=100
+            };
+        }
+
+        public bool Valid(TrailKit kit,TrekSettings cfg)
+        {
+            if(version!=1 || day!=1 || counts==null || counts.Length!=kit.items.Length ||
+                discoveries<0 || discoveries>7 || page<0 || page>2 ||
+                waterMl<0 || waterMl>cfg.capacityMl || (untreated && waterMl==0) ||
+                !In(battery,cfg.batterySeconds) || !In(minutes,10000000) ||
+                !In(stamina,100) || !In(nutrition,100) || !In(energy,100) || !In(hydration,100) ||
+                !In(Abs(position.x),42.4f) || !In(Abs(position.z),46.4f) || !In(Abs(position.y),8) ||
+                !In(Abs(pitch),85) || !In(Abs(yaw),360) || (held!=Gear.None && !Handheld(held)) ||
+                (beam && (held!=Gear.Light || battery<=0))) return false;
+            for(int i=0;i<counts.Length;i++)
+                if(counts[i]<0 || counts[i]>kit.items[i].limit || (i!=(int)Gear.Food && counts[i]!=1)) return false;
+            return true;
+        }
+
+        static bool In(float value,float max) => value>=0 && value<=max;
+        public static bool Handheld(Gear g) => g==Gear.Map || g==Gear.Compass || g==Gear.Bottle ||
+            g==Gear.Light || g==Gear.Journal;
+        public bool Equip(Gear g)
+        {
+            if(g!=Gear.None && (!Handheld(g) || counts[(int)g]<1)) return false;
+            held=g;
+            if(g!=Gear.Light) beam=false;
+            return true;
+        }
+
+        public bool Add(Gear g,int amount,TrailKit kit)
+        {
+            int i=(int)g;
+            if(i<0 || i>=counts.Length || amount<1 || amount>kit[g].limit-counts[i]) return false;
+            counts[i]+=amount;
+            return true;
+        }
+
+        public float Weight(TrailKit kit)
+        {
+            float kg=waterMl*.001f;
+            for(int i=0;i<counts.Length;i++) kg+=kit.items[i].kg*counts[i];
+            return kg;
+        }
+
+        public bool Eat(TrekSettings cfg)
+        {
+            if(counts[(int)Gear.Food]<=0 || nutrition>=100) return false;
+            counts[(int)Gear.Food]--;
+            nutrition=Min(100,nutrition+cfg.nutritionPerBar);
+            return true;
+        }
+
+        public bool Drink(TrekSettings cfg)
+        {
+            if(untreated || waterMl<=0 || hydration>=100) return false;
+            int sip=Min(waterMl,cfg.sipMl);
+            waterMl-=sip;
+            hydration=Min(100,hydration+cfg.hydrationPerLitre*sip*.001f);
+            return true;
+        }
+
+        public bool Collect(TrekSettings cfg)
+        {
+            if(held!=Gear.Bottle || waterMl!=0) return false;
+            waterMl=cfg.capacityMl;
+            untreated=true;
+            return true;
+        }
+
+        public float Pace(float load,TrekSettings cfg) =>
+            Clamp(1-load*cfg.loadPenalty,.82f,1)*Lerp(.88f,1,energy/cfg.lowThreshold);
+
+        public void Tick(float dt,bool moving,bool running,float load,TrekSettings cfg)
+        {
+            float elapsed=dt*cfg.gameMinutesPerSecond;
+            minutes+=elapsed;
+            float hours=elapsed/60;
+            hydration=Max(0,hydration-hours*cfg.waterPerHour*(running?1.6f:1));
+            nutrition=Max(0,nutrition-hours*cfg.nutritionPerHour);
+            energy=Clamp(energy+hours*(moving?-cfg.fatiguePerHour:cfg.restPerHour),0,100);
+            float recharge=cfg.recovery*Lerp(.45f,1,Min(energy,Min(hydration,nutrition))/cfg.lowThreshold);
+            float cost=running?cfg.sprintCost*(1+load*cfg.loadPenalty*2):
+                moving?cfg.walkCost-recharge*.55f:-recharge;
+            stamina=Clamp(stamina-dt*cost,0,100);
+            if(stamina<=0) tired=true;
+            if(stamina>=cfg.resumeSprint) tired=false;
+            if(beam)
+            {
+                battery=Max(0,battery-dt);
+                if(battery==0) beam=false;
+            }
+        }
+    }
+}

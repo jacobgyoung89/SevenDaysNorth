@@ -47,3 +47,31 @@ Both scene generators create a WaterBody on a horizontal water mesh instead of a
 Trailhead exposes Wading settings. Depth is in metres. The sprint bonus fades to zero at Stop Sprint Depth (0.25). At Max Depth (0.70), the hiker retains Deep Speed Fraction (0.38) of walking or crouching pace. The limit is capped at 0.75 for crouch clearance. Wading samples proposed horizontal steps, projects blocked movement along the depth contour when possible, and retains vertical gravity. If a step goes too deep or the capsule drops below safe clearance it returns to the last grounded dry position. No Rigidbody, trigger polling, per-frame mesh generation or new shader is involved.
 
 ForestSound in Day01_Wilderness uses separate water entry and exit thresholds (4.5 and 1.2 cm), a synthesized splash, and distance-driven sloshing with pitch and volume varying by depth. The original comparison scene remains silent. The depth sampler and movement policy are independent of audio.
+
+## Milestone 3 | Equipment and navigation
+
+Day01_Wilderness is the primary test scene. Trailhead.Play attaches Backpack after creating the controller, Focus and ForestSound. Runtime setup places an oat bar on a stump and a trail register beside the route. The comparison scene receives no backpack or extra props. Neither scene asset needs a manual reference change. The original project quality profile is unchanged.
+
+### Data, input and simulation
+
+Resources/TrailKit.json defines 14 slots with category, description, mass in kg, starting count and stack limit. The order matches Gear and is part of save version 1. Append new slots with a migration before shipping. Battery charge represents the flashlight's finite service life. Other reusable tools have no wear yet. TrailKit is shared definition data. TrekState stores the current quantities, charge, equipped slot, bottle, needs, journal and pickup. Use its checked methods for transfers. Backpack coordinates presentation, action audio and recalculating weight. Reserved items have no gameplay actions.
+
+Trailhead > Trek holds bindings and tuning. Bindings.Valid checks distinct Input System keyboard keys. Invalid bindings fall back to defaults. Right mouse inspection is a fixed secondary gesture. Backpack handles panels before Hiker.Update and blocks movement, camera and context actions while open. Both panels suspend needs and battery, leaving water, sky and ambient sound running. The interface uses immediate-mode GUI scaled to the Game view. It is mouse-driven. Pack capacity is a stack limit per item. There is no hard total weight limit.
+
+TrekState.Tick advances simulated minutes from elapsed seconds. Food, hydration and energy rates are per simulated hour. Battery and stamina use real gameplay seconds. A depleted hiker waits for stamina to reach the resume threshold before sprinting again. Movement remains available. WaterBody and Wading continue to control the terrain boundary. Holding an empty bottle and pressing Interact while wet obtains untreated water. Drinking refuses it, and emptying requires confirmation. No purification or automatic safe refill.
+
+### Field objects and presentation
+
+FieldStop implements IInspectable for the stump supply and register. Focus retains a 3.5 m ray and prioritizes the held bottle in water. Discoveries use bits 1, 2 and 4 for the trailhead, bend and lake. Note pages and current objective are drawn from the day, page and discovery mask. A later save revision can add typed observations and photo references. No wildlife or photography mechanics exist yet.
+
+HeldGear builds a camera-relative model on first use and caches it per walk. NorthGear compresses depth near the camera to prevent scenery swallowing the item. Models have no colliders. Right mouse interpolates closer. Generated textures include a paper fold, custom bitmap letters, the compass card and the journal pages. New sounds use original synthesized clips. No external art, fonts or recordings were added.
+
+FieldPaper.Chart evaluates the same 177 by 193 vertex grid and triangle diagonal as Northwoods.GroundMesh. Survey scale is 6 pixels per metre with a half-metre contour interval. World (x,z) maps to (300+6x,336+6z) pixels. NorthYaw is clockwise from +Z. The sheet arrow points along that heading and the compass card rotates by player yaw minus NorthYaw. Keep the chart with +Z at the top when comparing to the mesh. The accessibility dot is a shader uniform and does not regenerate the chart. Add future discovery annotations using MapPixel.
+
+The flashlight runs a Unity spotlight and provides a matching vertex cone to NorthGrove because the custom material does not normally evaluate additional lights. Low and Medium use no flashlight shadow maps. High can opt into hard shadows for instanced trees with High Beam Shadows. That path assumes the flashlight is the scene's only additional light and is at index zero. Review it when adding new lights. Stowing or exhausting the light shuts off the beam.
+
+### Local saves
+
+Save walk writes north-day01.json in Application.persistentDataPath through a sibling .new file. File.Replace preserves the previous slot as .bak. Only the current slot loads through the UI. The game starts fresh and never autosaves. Restart resets memory after confirmation without deleting the save. Load checks file size, version, numeric ranges, inventories, held state, water, ground height, safe depth and capsule clearance. It places the capsule just above the sampled ground, restores orientation and resets fall speed. Settings, panel state, crouch and ambient playback are not progress. Changing equipment capacities can invalidate an old slot.
+
+WildernessChecks runs its own save round-trip in the isolated project's Library/NorthSaveTest. Use the batch invocation documented above. Keep the editor project closed or run a separate test copy. Review the map and compass captures as well as shader messages. The short 720p render/readback comparison is diagnostic only and cannot measure sustained walking performance.

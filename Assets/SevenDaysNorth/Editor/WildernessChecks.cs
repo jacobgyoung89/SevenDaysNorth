@@ -83,20 +83,160 @@ namespace SevenDaysNorth.Editor
                 Vector3 direction=marker.transform.position-camera.transform.position;
                 if(!Physics.Raycast(camera.transform.position,direction,out var hit,3.5f) ||
                     hit.collider.GetComponent<TrailSign>()!=marker) throw new Exception("Trail sign blocked");
+                var kitPlayer=player.GetComponent<Backpack>();
+                var equipment=kitPlayer.Hands;
+                // Compare both states before any repeated camera submissions in Capture.
+                player.GetComponentInParent<Trailhead>().GetComponentInChildren<TreeBatches>()?.Submit();
+                Benchmark(camera,"stowed");
+                kitPlayer.Equip(Gear.Map);
+                for(int i=0;i<20;i++) equipment.Present(kitPlayer.State,kitPlayer.Settings,.033f,0,false,false);
+                Benchmark(camera,"map");
+                kitPlayer.Equip(Gear.None);
+                equipment.Present(kitPlayer.State,kitPlayer.Settings,.4f,0,false,false);
                 Capture(camera,"Spawn");
                 camera.transform.SetPositionAndRotation(new Vector3(7.4f,2.3f,4),Quaternion.Euler(4,77,0));
                 Capture(camera,"Lake");
-                foreach(string name in new[]{"NorthGrove","NorthLake","NorthSky","NorthFacets"})
+                foreach(string name in new[]{"NorthGrove","NorthLake","NorthSky","NorthFacets","NorthGear"})
                 {
                     Shader shader=Resources.Load<Shader>(name);
                     if(!shader || !shader.isSupported || ShaderUtil.ShaderHasError(shader))
                         throw new Exception("Shader error "+name);
                 }
                 CheckWater(player);
+                CheckTrip(player,camera);
                 Debug.Log("North QA passed");
                 EditorApplication.Exit(0);
             }
             catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}
+        }
+
+        static void CheckTrip(Hiker hiker,Camera camera)
+        {
+            void Require(bool ok,string what)
+            {
+                if(!ok) throw new Exception("Backpack check failed / "+what);
+            }
+            var pack=hiker.GetComponent<Backpack>();
+            var cfg=pack.Settings;
+            var kit=pack.Kit;
+            var state=pack.Fresh();
+            Require(cfg.keys.Valid() && !new Bindings{map=UnityEngine.InputSystem.Key.W}.Valid(),"keys");
+            Require(state.Valid(kit,cfg) && kit.items.Length==14,"inventory");
+            float weight=state.Weight(kit);
+            for(int i=0;i<4;i++){ state.nutrition=30; Require(state.Eat(cfg),"consume"); }
+            Require(!state.Eat(cfg) && !state.Add(Gear.Food,-1,kit) && !state.Add(Gear.Food,99,kit),"limits");
+            Require(state.Weight(kit)<weight && !state.Equip(Gear.Tent),"load and placeholder");
+            state.Equip(Gear.Bottle);
+            Require(state.Drink(cfg) && state.waterMl==800 && state.hydration>80 && !state.Collect(cfg),"drink");
+            state.waterMl=0;
+            Require(state.Collect(cfg) && state.untreated && !state.Drink(cfg),"untreated");
+            state.Tick(20,true,true,weight,cfg);
+            Require(state.tired && state.stamina==0 && state.energy<90,"sprint");
+            state.Tick(10,false,false,weight,cfg);
+            Require(!state.tired && state.stamina>0,"rest");
+            state.Equip(Gear.Light);
+            state.beam=true;
+            state.battery=.5f;
+            state.Tick(1,false,false,weight,cfg);
+            Require(!state.beam && state.battery==0,"battery");
+            Require(FieldPaper.Bearing(90,0)==90 && FieldPaper.Bearing(5,15)==350 &&
+                FieldPaper.MapPixel(FieldPaper.Lake)==new Vector2(420,372),"navigation");
+            state=pack.Fresh();
+            Require(pack.Restore(state),"reset");
+            pack.TogglePack();
+            Require(pack.Blocked && Cursor.lockState==CursorLockMode.None,"input captured by pack");
+            pack.TogglePack();
+            Require(!pack.Blocked,"pack closed");
+            var stops=hiker.GetComponentInParent<Trailhead>().GetComponentsInChildren<FieldStop>();
+            Require(stops.Length==2,"stops");
+            foreach(var stop in stops)
+            {
+                var collider=stop.GetComponent<BoxCollider>();
+                Vector3 origin=collider.bounds.center+new Vector3(0,.9f,-1.7f);
+                Require(Physics.Raycast(origin,collider.bounds.center-origin,out var first,3.5f)
+                    && first.collider==collider,"unobstructed stop");
+            }
+            Require(pack.TakeBar() && !pack.TakeBar(),"one pickup");
+            pack.Use(Gear.Bottle);
+            Require(state.waterMl==800,"bottle use");
+            pack.Discover(2);
+            pack.Equip(Gear.Journal);
+            pack.Use(Gear.Journal);
+            var storage=new TrekSave("Library/NorthSaveTest");
+            Require(pack.Save(storage) && pack.Save(storage),"save and replace");
+            var saved=storage.Read(kit,cfg);
+            Require(saved!=null && saved.page==1 && saved.held==Gear.Journal && saved.pickedUp &&
+                saved.counts[(int)Gear.Food]==5 && saved.waterMl==800 && saved.hydration==93 &&
+                saved.discoveries==2 && pack.Restore(saved),"restore");
+            state.version=2;
+            Require(!pack.Restore(state),"future save");
+            state.version=1;
+            state.position=FieldPaper.Lake;
+            Require(!pack.Restore(state),"unsafe load");
+            state.counts[0]=-1;
+            Require(!state.Valid(kit,cfg),"negative inventory");
+            var hands=pack.Hands;
+            foreach(var item in new[]{Gear.Map,Gear.Compass,Gear.Bottle,Gear.Light,Gear.Journal})
+            {
+                pack.Equip(item);
+                if(item==Gear.Light) pack.Use(item);
+                for(int i=0;i<25;i++) hands.Present(pack.State,cfg,.033f,0,true,false);
+                Require(hands.Visible==item && hands.Raised && hands.Illuminating==(item==Gear.Light),"equip "+item);
+                Capture(camera,item.ToString());
+                if(item==Gear.Map)
+                {
+                    cfg.showPosition=true;
+                    hands.Present(pack.State,cfg,.05f,0,true,false);
+                    Capture(camera,"Locator");
+                    cfg.showPosition=false;
+
+                }
+                if(item==Gear.Light)
+                {
+                    var lamp=hands.GetComponentInChildren<Light>();
+                    lamp.shadows=LightShadows.Hard;
+                    var root=hiker.GetComponentInParent<Trailhead>();
+                    root.BeamShadows(true);
+                    Capture(camera,"Beam");
+                    root.BeamShadows(false);
+                    lamp.shadows=LightShadows.None;
+                }
+            }
+            pack.Equip(Gear.None);
+            hands.Present(pack.State,cfg,.4f,0,false,false);
+            Require(hands.Visible==Gear.None,"stow");
+            Require(!ShaderUtil.ShaderHasError(Resources.Load<Shader>("NorthGrove")),"beam shader");
+            Require(!ShaderUtil.ShaderHasError(Resources.Load<Shader>("NorthGear")),"equipment shader");
+            Debug.Log("North QA backpack passed");
+        }
+
+        // Small comparative render sample. Synchronous readback is not gameplay FPS.
+        static void Benchmark(Camera camera,string label)
+        {
+            var rt=RenderTexture.GetTemporary(1280,720,24);
+            var pixel=new Texture2D(1,1,TextureFormat.RGB24,false);
+            var previous=RenderTexture.active;
+            try
+            {
+                camera.targetTexture=rt;
+                var timer=new System.Diagnostics.Stopwatch();
+                for(int i=0;i<14;i++)
+                {
+                    if(i==2) timer.Start();
+                    camera.Render();
+                    RenderTexture.active=rt;
+                    pixel.ReadPixels(new Rect(0,0,1,1),0,0);
+                }
+                timer.Stop();
+                Debug.Log($"North QA {label} render + readback {timer.Elapsed.TotalMilliseconds/12:F2} ms");
+            }
+            finally
+            {
+                camera.targetTexture=null;
+                RenderTexture.active=previous;
+                RenderTexture.ReleaseTemporary(rt);
+                Object.Destroy(pixel);
+            }
         }
 
         static void CheckWater(Hiker player)
@@ -137,6 +277,13 @@ namespace SevenDaysNorth.Editor
                 Debug.Log($"North QA bank={outward} depth={wade.Depth:F3} feet={player.transform.position.y:F3} rescues={wade.Recoveries-rescues}");
                 if(!entered || !slow || wade.Depth<wade.Limit-.09f || rescues!=wade.Recoveries)
                     throw new Exception("Wading or depth stop failed");
+                var pack=player.GetComponent<Backpack>();
+                pack.Equip(Gear.Bottle);
+                pack.State.waterMl=0;
+                pack.State.untreated=false;
+                pack.Fill();
+                if(!pack.State.untreated || pack.State.Drink(pack.Settings))
+                    throw new Exception("Unsafe lake refill");
                 for(int i=0;i<150 && wade.Depth>0;i++)
                     wade.Move(outward,false,false,-3,1f/30);
                 if(wade.Wet || wade.Depth!=0 || rescues!=wade.Recoveries)

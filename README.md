@@ -1,6 +1,28 @@
 ﻿# Seven Days North
 An early-autumn backpacking adventure in Michigan's Upper Peninsula. The original walk and the improved forest are separate scenes.
 
+## Milestone 3 | Day 01 field test
+
+1. Open Unity 6000.7.1f1 and let the scripts import. Open Assets/Scenes/Day01_Wilderness.unity alone. Keep Wilderness > Quality on Low. Press Play and click the Game view. The equipment, pickup and register are created at runtime. No scene save or manual setup is necessary.
+2. Press Tab. Select a row to see mass, quantity and description. Eat an oat bar. Check that nutrition increases and weight falls. Equip the bottle, close the pack and press R to drink. Check the remaining millilitres. At the trailhead, look down at the wrapped bar on the stump on the left, walk close and press E. It can be picked up once. Read the gold blaze on the right with E.
+3. Press M and compare the reddish trail and blue water with the landscape. Hold right mouse to inspect. Press C and turn through a full circle. The red tip tracks north. Q frees your hands. Escape opens the trail break menu, including the optional position marker.
+4. Walk north to Birch Bend. Look at the register beside the tread and press E. Press J and turn pages with R. Approach the lake and check the new journal entry. Try F against a nearby shaded tree, then F again to save battery.
+5. Save with Escape > Save walk before emptying drinking water. In Tab select Water bottle > Empty bottle > Confirm empty. Close the pack and hold the bottle with B if needed. Wade in and press E. Check the untreated warning, then try R. Drinking must be blocked. There is no purification yet. Return to shore and load the earlier save.
+6. Sprint until winded, walk or stand still and watch stamina recover in Tab. The pack freezes needs while open. The Escape menu lets you save, load, toggle the locator or confirm a restart. Restart does not overwrite the last save. Each new Play session starts fresh until you choose Load walk.
+7. Compare Stats at 1280 by 720 on Low while walking, holding a map and using the flashlight. Note stutter on first use, any clipping, unreadable labels or blocked prompts. Check the Console. Stop Play before adjusting controls, north, labels, capacities and rates under Wilderness > Trek.
+
+| Input | Action |
+| --- | --- |
+| WASD, mouse, left Shift, left Ctrl | Walk, look, sprint, crouch |
+| Tab, Escape | Open or close pack, close interface or take a trail break |
+| E | Read, collect an item or fill an empty held bottle in the shallows |
+| M, C, J, B | Toggle map, compass, journal or bottle |
+| F | Equip and switch on flashlight, then toggle beam |
+| R | Drink, turn page, switch beam or toggle close view for map and compass |
+| Hold right mouse, Q | Inspect, stow |
+
+See [backpacking architecture](Docs/TECHNICAL_ARCHITECTURE.md) for save format, limitations and checks.
+
 ## Milestone 2.1 | Wading test
 
 Open Day01_Wilderness in Edit Mode after scripts finish compiling. Choose Seven Days North > Rebuild Wilderness once if the scene was already open. Press Play, follow the trail north and turn right at the lake. Walk into the water while holding Shift. Check that the viewpoint lowers with the lakebed, entry makes a splash, steps become slower and slosh, and sprint fades out. Hold forward at the limit, move diagonally along it, crouch, then back out. Check that the camera stays above water, no footsteps repeat while idle and running returns ashore. Repeat on another bank. Stop Play and select Wilderness > Trailhead > Wading to adjust depth and speed.

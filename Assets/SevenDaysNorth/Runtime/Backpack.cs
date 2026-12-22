@@ -1,0 +1,306 @@
+﻿using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEngine.Mathf;
+
+namespace SevenDaysNorth
+{
+    [DefaultExecutionOrder(-50)]
+    public sealed partial class Backpack : MonoBehaviour
+    {
+        enum Panel { Walk, Pack, Pause, Reset }
+        Panel panel;
+        public bool Blocked => panel!=Panel.Walk;
+        public TrekState State { get; private set; }
+        public TrekSettings Settings { get; private set; }
+        public TrailKit Kit { get; private set; }
+        public HeldGear Hands { get; private set; }
+        public Bindings Keys => Settings.keys;
+        public float Pace => State.Pace(load,Settings);
+        public bool Sprinting { get; set; }
+        public bool CanFill => State.held==Gear.Bottle && hiker.Water.Wet;
+        public string FillPrompt => State.waterMl==0?"Collect untreated water":"Empty bottle in pack before refilling";
+        public string Hint => Time.unscaledTime<until?message:null;
+        TrekSave saves;
+        Hiker hiker;
+        CharacterController body;
+        WaterBody lake;
+        Trailhead owner;
+        GameObject snack;
+        AudioSource voice;
+        AudioClip paper,click,swallow,bite,breath;
+        string message;
+        float until,load,nextReminder,travel;
+        bool inspect;
+        Gear selected=Gear.Map;
+
+        public void Setup(Trailhead root,Hiker player)
+        {
+            owner=root;
+            saves=new TrekSave(Application.persistentDataPath);
+            hiker=player;
+            body=GetComponent<CharacterController>();
+            Settings=root.trek;
+            if(!Keys.Valid())
+            {
+                Debug.LogWarning("Duplicate or invalid backpack controls. Using defaults for this walk.");
+                Settings.keys=new Bindings();
+            }
+            Kit=TrailKit.Read();
+            State=Fresh();
+            load=State.Weight(Kit);
+            lake=root.GetComponentInChildren<WaterBody>();
+            Hands=hiker.eyes.gameObject.AddComponent<HeldGear>();
+            Hands.Setup(hiker.eyes,root.quality==Trailhead.Detail.High && Settings.highBeamShadows);
+            voice=hiker.eyes.gameObject.AddComponent<AudioSource>();
+            voice.playOnAwake=false;
+            paper=Sound(0,.24f);
+            click=Sound(1,.09f);
+            swallow=Sound(2,.52f);
+            bite=Sound(3,.34f);
+            breath=Sound(4,.95f);
+            PlaceStops();
+        }
+
+        public TrekState Fresh() => TrekState.New(Kit,Settings,Northwoods.Spawn,Woodland.Heading.eulerAngles.y);
+
+        void PlaceStops()
+        {
+            var f=new Facets();
+            Vector3 p=Northwoods.Ground(Northwoods.Trail(-32)-1.04f,-32);
+            f.Round(p-Vector3.up*.1f,.24f,.59f,ForestForms.Paint(0x594435),.21f,10);
+            f.Round(p+Vector3.up*.49f,.211f,.012f,ForestForms.Paint(0xcb9f6a),.205f,10);
+            owner.Draw("Trail stump",f,false);
+            owner.Box("Stump",p+Vector3.up*.24f,new Vector3(.32f,.48f,.32f));
+            f=new Facets();
+            Vector3 atop=p+Vector3.up*.55f;
+            ForestForms.Limb(f,atop-Vector3.right*.12f,atop+Vector3.right*.12f,.052f,.052f,ForestForms.Paint(0xea7b26),6);
+            ForestForms.Limb(f,atop-Vector3.right*.042f,atop+Vector3.right*.042f,.054f,.054f,ForestForms.Paint(0xffe9ae),6);
+            snack=owner.Draw("Oat bar",f,false);
+            var hit=snack.AddComponent<BoxCollider>();
+            hit.center=atop;
+            hit.size=new Vector3(.32f,.16f,.23f);
+            var stop=snack.AddComponent<FieldStop>();
+            stop.food=true; stop.trip=this;
+
+            f=new Facets();
+            p=FieldPaper.Bend;
+            f.Round(p-Vector3.up*.18f,.09f,1.52f,ForestForms.Paint(0x5c3924),.085f);
+            Vector3 a=p+Vector3.up*1.21f;
+            ForestForms.Limb(f,a-Vector3.right*.35f,a+Vector3.right*.35f,.22f,.22f,ForestForms.Paint(0x72442d),4);
+            Vector3 corner=a-new Vector3(.19f,.12f,.23f);
+            f.Triangle(corner,corner+Vector3.up*.24f,corner+Vector3.right*.38f,ForestForms.Paint(0xead59a));
+            f.Triangle(corner+Vector3.up*.24f,corner+new Vector3(.38f,.24f,0),corner+Vector3.right*.38f,ForestForms.Paint(0xead59a));
+            owner.Draw("Register",f,false);
+            owner.Box("Birch Bend",p+Vector3.up*.72f,new Vector3(.65f,1.45f,.48f))
+                .AddComponent<FieldStop>().trip=this;
+        }
+
+        public void Say(string line)
+        {
+            message=line;
+            until=Time.unscaledTime+3.2f;
+        }
+
+        public void Discover(int bit)
+        {
+            if((State.discoveries&bit)!=0) return;
+            State.discoveries|=bit;
+            Say("Journal updated   /   "+(bit==1?Settings.trailLabel:bit==2?Settings.bendLabel:Settings.lakeLabel));
+        }
+
+        public bool TakeBar()
+        {
+            if(State.pickedUp || !State.Add(Gear.Food,1,Kit)) return false;
+            State.pickedUp=true;
+            snack.SetActive(false);
+            load=State.Weight(Kit);
+            Cue(paper);
+            return true;
+        }
+
+        public void Fill()
+        {
+            if(!CanFill || !State.Collect(Settings)) { Say(FillPrompt); return; }
+            load=State.Weight(Kit);
+            Hands.Use();
+            Cue(swallow);
+            Say("Untreated water collected. Do not drink.");
+        }
+
+        public void Equip(Gear item)
+        {
+            if(!State.Equip(item)) return;
+            inspect=false;
+            Cue(item==Gear.Light?click:paper);
+        }
+
+        void Toggle(Gear item) => Equip(State.held==item?Gear.None:item);
+
+        public void Use(Gear item)
+        {
+            switch(item)
+            {
+                case Gear.Food:
+                    if(!State.Eat(Settings)) { Say(State.counts[(int)item]==0?"No bars left.":"Already full."); return; }
+                    Cue(bite);
+                    Say("Ate an oat bar.");
+                    break;
+                case Gear.Bottle:
+                    if(!State.Drink(Settings))
+                    {
+                        Say(State.untreated?"Untreated water. Do not drink.":State.waterMl==0?"Bottle empty.":"Already hydrated.");
+                        return;
+                    }
+                    Cue(swallow);
+                    Say(State.waterMl+" ml of drinking water left.");
+                    break;
+                case Gear.Light:
+                    if(State.held!=Gear.Light) Equip(Gear.Light);
+                    if(State.battery<=0){ Say("Battery empty."); return; }
+                    State.beam=!State.beam;
+                    Cue(click);
+                    break;
+                case Gear.Journal:
+                    State.page=(State.page+1)%3;
+                    Cue(paper);
+                    break;
+                case Gear.Map:
+                case Gear.Compass:
+                    inspect=!inspect;
+                    Cue(paper);
+                    break;
+                default:return;
+            }
+            Hands.Use();
+            load=State.Weight(Kit);
+        }
+
+        public void TogglePack() => Open(panel==Panel.Pack?Panel.Walk:Panel.Pack);
+
+        void Open(Panel value)
+        {
+            panel=value;
+            Cursor.lockState=Blocked?CursorLockMode.None:CursorLockMode.Locked;
+            Cursor.visible=Blocked;
+            emptyConfirm=false;
+            if(Blocked) Cue(paper);
+        }
+
+        void Update()
+        {
+            if(!hiker) return;
+            var kb=Keyboard.current;
+            if(kb==null) return;
+            var k=Keys;
+            if(kb[k.menu].wasPressedThisFrame)
+            {
+                Open(Blocked?Panel.Walk:Panel.Pause);
+                return;
+            }
+            if(kb[k.pack].wasPressedThisFrame)
+            {
+                TogglePack();
+                return;
+            }
+            if(Blocked || Cursor.lockState!=CursorLockMode.Locked) return;
+            if(kb[k.map].wasPressedThisFrame) Toggle(Gear.Map);
+            if(kb[k.compass].wasPressedThisFrame) Toggle(Gear.Compass);
+            if(kb[k.journal].wasPressedThisFrame) Toggle(Gear.Journal);
+            if(kb[k.bottle].wasPressedThisFrame) Toggle(Gear.Bottle);
+            if(kb[k.light].wasPressedThisFrame) Use(Gear.Light);
+            if(kb[k.lower].wasPressedThisFrame) Equip(Gear.None);
+            if(kb[k.use].wasPressedThisFrame) Use(State.held);
+        }
+
+        void LateUpdate()
+        {
+            if(!hiker) return;
+            var p=transform.position;
+            float dt=Time.deltaTime;
+            travel=new Vector2(body.velocity.x,body.velocity.z).magnitude;
+            if(!Blocked && Cursor.lockState==CursorLockMode.Locked)
+            {
+                bool lit=State.beam;
+                State.Tick(dt,travel>.15f,Sprinting && travel>3.15f,load,Settings);
+                if(lit && !State.beam) Say("Battery empty.");
+                if((p-FieldPaper.Post).sqrMagnitude<16) Discover(1);
+                if((p-FieldPaper.Bend).sqrMagnitude<12) Discover(2);
+                if(Northwoods.Shore(p.x,p.z)<2.4f) Discover(4);
+                if(Time.time>=nextReminder && Hint==null)
+                {
+                    float threshold=Settings.lowThreshold;
+                    if(State.stamina<threshold) { Say("Catching my breath."); Cue(breath); }
+                    else if(State.hydration<threshold) Say("I'm thirsty.");
+                    else if(State.nutrition<threshold) Say("Time for a snack.");
+                    else if(State.energy<threshold) Say("A minute off my feet would help.");
+                    nextReminder=Time.time+(Hint==null?2:32);
+                }
+            }
+            Hands.Present(State,Settings,dt,travel,inspect || (Mouse.current?.rightButton.isPressed??false),Blocked);
+        }
+
+        public bool Save(TrekSave target)
+        {
+            State.position=transform.position;
+            State.yaw=transform.eulerAngles.y;
+            State.pitch=hiker.Pitch;
+            return target.Write(State,Kit,Settings);
+        }
+
+        public bool Restore(TrekState data)
+        {
+            if(data==null || !data.Valid(Kit,Settings)) return false;
+            Vector3 p=data.position;
+            if(lake.DepthAt(p)>hiker.Water.Limit ||
+               !lake.bed.Raycast(new Ray(new Vector3(p.x,10,p.z),Vector3.down),out var ground,20) ||
+               Abs(ground.point.y-p.y)>.7f) return false;
+            p.y=ground.point.y+.12f;
+            body.enabled=false;
+            if(Physics.CheckCapsule(p+Vector3.up*.35f,p+Vector3.up*1.46f,.29f,
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+            {
+                body.enabled=true;
+                return false;
+            }
+            transform.SetPositionAndRotation(p,Quaternion.Euler(0,data.yaw,0));
+            body.enabled=true;
+            hiker.RestoreLook(data.pitch);
+            hiker.Water=new Wading(body,new[]{lake},owner.wading,Northwoods.Spawn);
+            State=data;
+            load=data.Weight(Kit);
+            snack.SetActive(!data.pickedUp);
+            inspect=false;
+            nextReminder=Time.time+2;
+            return true;
+        }
+
+        void Cue(AudioClip sound) => voice.PlayOneShot(sound,owner.ambience*.47f);
+        static AudioClip Sound(int type,float duration)
+        {
+            const int rate=16000;
+            var samples=new float[(int)(rate*duration)];
+            var rng=new System.Random(520+type);
+            float low=0;
+            for(int i=0;i<samples.Length;i++)
+            {
+                float t=i/(float)rate;
+                float noise=(float)rng.NextDouble()*2-1;
+                low+=.12f*(noise-low);
+                float x=type==1?(noise+Sin(4700*t))*.52f*Exp(-60*t):
+                    type==2?.36f*Sin(2*PI*(265*t-120*t*t))*Pow(Sin(t*13),4)+low*.4f:
+                    type==3?noise*.61f*Abs(Sin(75*t))*Exp(-4*t):
+                    type==4?low*.8f:noise*.18f+low*.4f;
+                samples[i]=x*Sin(PI*t/duration);
+            }
+            var clip=AudioClip.Create("Gear "+type,samples.Length,1,rate,false);
+            clip.SetData(samples,0);
+            return clip;
+        }
+
+        void OnDestroy()
+        {
+            Cursor.visible=true;
+            foreach(var sound in new[]{paper,click,swallow,bite,breath}) if(sound) Destroy(sound);
+        }
+    }
+}

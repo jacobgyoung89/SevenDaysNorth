@@ -22,12 +22,12 @@ namespace SevenDaysNorth
         public bool Wet { get; private set; }
         public int Recoveries { get; private set; }
 
-        public Wading(CharacterController controller, WaterBody[] patches, WadingSettings tuning)
+        public Wading(CharacterController controller, WaterBody[] patches, WadingSettings tuning, Vector3? drySpawn=null)
         {
             body = controller;
             settings = tuning;
             water = patches;
-            lastDry = body.transform.position;
+            lastDry = drySpawn ?? body.transform.position;
         }
 
         float Sample(Vector3 p, out float level)
