@@ -18,12 +18,28 @@ namespace SevenDaysNorth.Editor
                 var roots = Object.FindObjectsByType<Trailhead>();
                 if (roots.Length != 1 || roots[0].GetComponentsInChildren<MeshFilter>().Length != 19 ||
                     roots[0].GetComponentsInChildren<TrailSign>().Length != 1 ||
-                    roots[0].GetComponentsInChildren<MeshCollider>().Length != 2 ||
+                    roots[0].GetComponentsInChildren<MeshCollider>().Length != 1 ||
+                    roots[0].GetComponentsInChildren<WaterBody>().Length != 1 ||
                     ShaderUtil.ShaderHasError(Resources.Load<Shader>("NorthFacets")))
                     throw new System.Exception("Trailhead validation failed");
             }
             if (!EditorSceneManager.SaveScene(scene)) throw new System.Exception("Save failed");
             Debug.Log("Trailhead validated and saved");
+        }
+
+        [MenuItem("Seven Days North/Rebuild Wilderness")]
+        static void RebuildWilderness()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            var root = Object.FindAnyObjectByType<Trailhead>();
+            if (!root || !root.Improved || SceneManager.sceneCount != 1)
+            {
+                EditorUtility.DisplayDialog("Wilderness","Open Day01_Wilderness alone in Edit Mode.","OK");
+                return;
+            }
+            root.Rebuild();
+            Selection.activeObject = root;
+            SceneView.lastActiveSceneView?.LookAt(new Vector3(4,2,-12),Quaternion.Euler(18,-9,0),14);
         }
 
         [MenuItem("Seven Days North/Build Trailhead")]
@@ -69,4 +85,3 @@ namespace SevenDaysNorth.Editor
         }
     }
 }
-

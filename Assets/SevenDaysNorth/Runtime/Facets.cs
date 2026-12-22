@@ -42,6 +42,8 @@ namespace SevenDaysNorth
             }
         }
 
+        public bool Empty => vertices.Count == 0;
+
         public Mesh Finish(string name)
         {
             var mesh = new Mesh { name = name, hideFlags = HideFlags.DontSave };

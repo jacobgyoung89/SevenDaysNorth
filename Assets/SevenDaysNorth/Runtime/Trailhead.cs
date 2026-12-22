@@ -7,6 +7,22 @@ namespace SevenDaysNorth
     [ExecuteAlways]
     public sealed class Trailhead : MonoBehaviour
     {
+        public const string WildernessPath = "Assets/Scenes/Day01_Wilderness.unity";
+        public enum Detail { Low, Medium, High }
+        public Detail quality;
+        [Range(.5f,1.5f)] public float density = 1;
+        [Range(0,1)] public float ambience = .65f;
+        public WadingSettings wading = new WadingSettings();
+        public bool Improved => gameObject.scene.path == WildernessPath;
+        readonly List<Material> shared = new List<Material>();
+        internal Material Surface(string resource)
+        {
+            var m = new Material(Resources.Load<Shader>(resource)) { hideFlags = HideFlags.DontSave };
+            shared.Add(m);
+            return m;
+        }
+        internal Mesh Own(Mesh mesh) { meshes.Add(mesh); return mesh; }
+
         public const string ScenePath = "Assets/Scenes/Day01_Trailhead.unity";
         [Range(.01f,.4f)] public float sensitivity = .09f;
         public bool headBob = true;
@@ -18,7 +34,8 @@ namespace SevenDaysNorth
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void StartDay()
         {
-            if (SceneManager.GetActiveScene().path != ScenePath) return;
+            string path = SceneManager.GetActiveScene().path;
+            if (path != ScenePath && path != WildernessPath) return;
             var root = FindAnyObjectByType<Trailhead>();
             if (!root) root = new GameObject("Day 01").AddComponent<Trailhead>();
             root.Play();
@@ -26,21 +43,23 @@ namespace SevenDaysNorth
 
         void OnEnable()
         {
-            if (gameObject.scene.path == ScenePath) Rebuild();
+            if (Improved || gameObject.scene.path == ScenePath) Rebuild();
         }
 
         public void Rebuild()
         {
+            if (Application.isPlaying && activeEyes) return;
             Clear();
             var shader = Resources.Load<Shader>("NorthFacets");
             if (!shader) { Debug.LogError("NorthFacets shader missing"); return; }
             material = new Material(shader) { hideFlags = HideFlags.DontSave };
             generated = new GameObject("Wilderness (temporary)") { hideFlags = HideFlags.DontSave };
             generated.transform.SetParent(transform,false);
-            new Woodland().Build(this);
+            if (Improved) new Northwoods(this).Build();
+            else new Woodland().Build(this);
         }
 
-        GameObject Child(string label)
+        internal GameObject Child(string label)
         {
             var go = new GameObject(label) { hideFlags = HideFlags.DontSave };
             go.transform.SetParent(generated.transform,false);
@@ -55,7 +74,7 @@ namespace SevenDaysNorth
             return go;
         }
 
-        internal void Draw(string label,Facets source,bool solid)
+        internal GameObject Draw(string label,Facets source,bool solid)
         {
             var go = Child(label);
             Mesh mesh = source.Finish(label);
@@ -65,6 +84,7 @@ namespace SevenDaysNorth
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             if (solid) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            return go;
         }
 
         public static void Atmosphere(Light sun)
@@ -92,7 +112,7 @@ namespace SevenDaysNorth
             }
             Atmosphere(sun);
             GameObject player = Child("Hiker");
-            player.transform.SetPositionAndRotation(Woodland.Spawn, Woodland.Heading);
+            player.transform.SetPositionAndRotation(Improved ? Northwoods.Spawn : Woodland.Spawn, Woodland.Heading);
             var controller = player.AddComponent<CharacterController>();
             controller.height = 1.8f;
             controller.center = Vector3.up*.9f;
@@ -105,10 +125,16 @@ namespace SevenDaysNorth
             eyes.farClipPlane = 85;
             eyes.fieldOfView = 72;
             var hiker = player.AddComponent<Hiker>();
+            hiker.Water = new Wading(controller,generated.GetComponentsInChildren<WaterBody>(),wading);
             hiker.eyes = eyes;
             hiker.headBob = headBob;
             hiker.sensitivity = sensitivity;
             player.AddComponent<Focus>().eyes = eyes;
+            if (Improved)
+            {
+                Northwoods.LightScene(sun);
+                player.AddComponent<ForestSound>().volume = ambience;
+            }
         }
 
         void OnDisable() => Clear();
@@ -127,8 +153,9 @@ namespace SevenDaysNorth
             Release(generated);
             foreach (var mesh in meshes) Release(mesh);
             meshes.Clear();
+            foreach (var m in shared) Release(m);
+            shared.Clear();
             Release(material);
         }
     }
 }
-

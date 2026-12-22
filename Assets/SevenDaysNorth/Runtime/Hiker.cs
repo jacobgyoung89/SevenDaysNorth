@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace SevenDaysNorth
@@ -11,6 +11,7 @@ namespace SevenDaysNorth
         public Camera eyes;
         CharacterController body;
         float pitch, fall, phase, bob;
+        public Wading Water { get; internal set; }
         public bool Grounded => body.isGrounded;
 
         void Start()
@@ -50,9 +51,20 @@ namespace SevenDaysNorth
 
             Vector3 input = new Vector3(keys.dKey.ReadValue() - keys.aKey.ReadValue(), 0,
                 keys.wKey.ReadValue() - keys.sKey.ReadValue()).normalized;
-            float speed = low ? 1.5f : keys.leftShiftKey.isPressed ? 5.4f : 3.1f;
+            bool sprint = keys.leftShiftKey.isPressed;
             fall = Grounded ? -3 : Mathf.Max(-35, fall - 18 * dt);
-            body.Move((transform.TransformDirection(input) * speed + Vector3.up * fall) * dt);
+            Vector3 direction = transform.TransformDirection(input);
+            if (Water != null)
+            {
+                int before = Water.Recoveries;
+                Water.Move(direction, low, sprint, fall, dt);
+                if (before != Water.Recoveries) fall = 0;
+            }
+            else
+            {
+                float speed = low ? 1.5f : sprint ? 5.4f : 3.1f;
+                body.Move((direction * speed + Vector3.up * fall) * dt);
+            }
             float pace = new Vector2(body.velocity.x, body.velocity.z).magnitude;
             phase += pace * dt * 3;
             bob = Mathf.Lerp(bob, headBob && Grounded && pace > .2f ? .022f : 0, dt * 9);

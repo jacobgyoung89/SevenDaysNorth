@@ -13,7 +13,7 @@ namespace SevenDaysNorth
         {
             float hills = 1.7f + 1.1f * Sin(x*.13f + z*.06f) + .8f * Cos(z*.15f);
             float r = Shore(x,z);
-            float h = Lerp(Clamp((r-1)*4,-1,2), hills, SmoothStep(0,1,(r-1)/.6f));
+            float h = Lerp(Min((r-1)*4,2), hills, SmoothStep(0,1,(r-1)/.6f));
             return new Vector3(x,h,z);
         }
         static Vector3 Path(float z) => Point(Trail(z), z);
@@ -40,7 +40,7 @@ namespace SevenDaysNorth
                 land.Triangle(a,b,c,tint * Range(.93f,1.04f));
                 land.Triangle(c,b,d,tint * Range(.93f,1.04f));
             }
-            world.Draw("North trail",land,true);
+            var bed = world.Draw("North trail",land,true).GetComponent<MeshCollider>();
             var lake = new Facets();
             for(int z=-13;z<25;z++)
             for(int x=7;x<33;x++)
@@ -51,7 +51,7 @@ namespace SevenDaysNorth
                 lake.Triangle(a,b,c,blue*Range(.97f,1.04f));
                 lake.Triangle(c,b,b+Vector3.right,blue*Range(.97f,1.04f));
             }
-            world.Draw("Shallows", lake, true);
+            world.Draw("Shallows", lake, false).AddComponent<WaterBody>().bed = bed;
             for(int x=-44;x<44;x+=22)
             for(int z=-48;z<48;z+=24)
                 Grove(world,x,z);
