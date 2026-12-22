@@ -1,0 +1,134 @@
+﻿using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace SevenDaysNorth
+{
+    [ExecuteAlways]
+    public sealed class Trailhead : MonoBehaviour
+    {
+        public const string ScenePath = "Assets/Scenes/Day01_Trailhead.unity";
+        [Range(.01f,.4f)] public float sensitivity = .09f;
+        public bool headBob = true;
+        readonly List<Mesh> meshes = new List<Mesh>();
+        Material material;
+        Camera activeEyes;
+        GameObject generated;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void StartDay()
+        {
+            if (SceneManager.GetActiveScene().path != ScenePath) return;
+            var root = FindAnyObjectByType<Trailhead>();
+            if (!root) root = new GameObject("Day 01").AddComponent<Trailhead>();
+            root.Play();
+        }
+
+        void OnEnable()
+        {
+            if (gameObject.scene.path == ScenePath) Rebuild();
+        }
+
+        public void Rebuild()
+        {
+            Clear();
+            var shader = Resources.Load<Shader>("NorthFacets");
+            if (!shader) { Debug.LogError("NorthFacets shader missing"); return; }
+            material = new Material(shader) { hideFlags = HideFlags.DontSave };
+            generated = new GameObject("Wilderness (temporary)") { hideFlags = HideFlags.DontSave };
+            generated.transform.SetParent(transform,false);
+            new Woodland().Build(this);
+        }
+
+        GameObject Child(string label)
+        {
+            var go = new GameObject(label) { hideFlags = HideFlags.DontSave };
+            go.transform.SetParent(generated.transform,false);
+            return go;
+        }
+
+        internal GameObject Box(string label,Vector3 center,Vector3 size)
+        {
+            var go = Child(label);
+            go.transform.position = center;
+            go.AddComponent<BoxCollider>().size = size;
+            return go;
+        }
+
+        internal void Draw(string label,Facets source,bool solid)
+        {
+            var go = Child(label);
+            Mesh mesh = source.Finish(label);
+            meshes.Add(mesh);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = go.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (solid) go.AddComponent<MeshCollider>().sharedMesh = mesh;
+        }
+
+        public static void Atmosphere(Light sun)
+        {
+            sun.color = new Color(1,.79f,.54f);
+            sun.intensity = 1.65f;
+            sun.transform.rotation = Quaternion.Euler(32,-42,0);
+            RenderSettings.sun = sun;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(.84f,.78f,.66f);
+            RenderSettings.fogStartDistance = 14;
+            RenderSettings.fogEndDistance = 67;
+        }
+
+        void Play()
+        {
+            if (!generated) Rebuild();
+            Camera eyes = Camera.main;
+            var lightObject = GameObject.Find("Directional Light");
+            if (!eyes || !lightObject || !lightObject.TryGetComponent(out Light sun))
+            {
+                Debug.LogError("Trailhead needs Main Camera and Directional Light.");
+                return;
+            }
+            Atmosphere(sun);
+            GameObject player = Child("Hiker");
+            player.transform.SetPositionAndRotation(Woodland.Spawn, Woodland.Heading);
+            var controller = player.AddComponent<CharacterController>();
+            controller.height = 1.8f;
+            controller.center = Vector3.up*.9f;
+            controller.radius = .32f;
+            controller.stepOffset = .28f;
+            activeEyes = eyes;
+            eyes.transform.SetParent(player.transform,false);
+            eyes.transform.SetLocalPositionAndRotation(Vector3.up*1.65f,Quaternion.identity);
+            eyes.nearClipPlane = .05f;
+            eyes.farClipPlane = 85;
+            eyes.fieldOfView = 72;
+            var hiker = player.AddComponent<Hiker>();
+            hiker.eyes = eyes;
+            hiker.headBob = headBob;
+            hiker.sensitivity = sensitivity;
+            player.AddComponent<Focus>().eyes = eyes;
+        }
+
+        void OnDisable() => Clear();
+
+        static void Release(Object item)
+        {
+            if (!item) return;
+            if (Application.isPlaying) Destroy(item);
+            else DestroyImmediate(item);
+        }
+
+        void Clear()
+        {
+            if (activeEyes && generated && activeEyes.transform.IsChildOf(generated.transform))
+                activeEyes.transform.SetParent(null,true);
+            Release(generated);
+            foreach (var mesh in meshes) Release(mesh);
+            meshes.Clear();
+            Release(material);
+        }
+    }
+}
+

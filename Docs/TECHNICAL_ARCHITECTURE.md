@@ -1,0 +1,10 @@
+﻿# Trailhead architecture
+Unity 6000.7.1f1, URP 17.7.0 and Input System 6.7.0. Source lives under Assets/SevenDaysNorth. Editor code is isolated by Unity's Editor folder.
+
+BuildTrailhead checks the scene and existing camera and light, creates or reuses a Trailhead component, sets scene fog and sun and selects the owner. Save the scene to keep the recipe. Leave its transform at identity. Keep custom objects outside Wilderness (temporary). That subtree, its meshes and shared material are disposable and excluded from saves. ExecuteAlways reconstructs them on enable. Rebuilding replaces only this owned subtree. The menu reapplies lighting. Keep the original camera tagged MainCamera and the light named Directional Light.
+
+Trailhead.StartDay handles starting Play directly in Day01, including a fallback when the recipe has not been saved. It parents the camera to a capsule at the southern trailhead. Hiker reads keyboard and mouse directly without changing InputSystem_Actions. Movement uses CharacterController.Move, grounded downward pressure, a clearance cast on standing and optional distance-driven bob. Sensitivity is degrees per mouse delta unit. Focus checks the center ray up to 3.5 m. Put IInspectable on a collider or parent to expose a prompt and E response. TrailSign demonstrates this.
+
+Woodland uses seed 709, an 88 by 96 metre warped grid, a sinusoidal path and an elliptical depression. The flat lake has a solid surface for now. Invisible perimeter colliders bound the walk. Facets builds flat triangles with vertex colors. NorthFacets uses one shared opaque URP material for soil, water and plants, vertex sunlight and fog. Sixteen grove meshes allow coarse culling. Trunks and stones use boxes. No realtime shadow casting, reflections or extra packages. Profile frame time and memory before increasing density. No project quality changes.
+
+With Unity closed the batch entry SevenDaysNorth.Editor.BuildTrailhead.ValidateAndSave opens Day01, checks two generations and saves the scene on success. This writes the lighting and owner. Check rendering separately in Game view.
