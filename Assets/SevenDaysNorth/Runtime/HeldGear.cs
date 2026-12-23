@@ -21,6 +21,8 @@ namespace SevenDaysNorth
         readonly Vector3[] folds=new Vector3[10];
         float lastFold=-1;
         Gear folded;
+        Texture2D chart;
+        internal Texture2D TrailChart(TrekSettings cfg)=>chart?chart:chart=Own(FieldPaper.Survey(cfg));
         Material map,book,plain;
         Light lamp;
         Camera eyes;
@@ -150,7 +152,7 @@ namespace SevenDaysNorth
                     WatchModel(go);
                     break;
                 case Gear.Map:
-                    map=Print(Own(FieldPaper.Survey(cfg)));
+                    map=Print(TrailChart(cfg));
                     survey=Sheet(.36f,.291f,true);
                     ShowMesh(go,survey,map);
                     break;

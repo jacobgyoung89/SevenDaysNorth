@@ -322,6 +322,7 @@ namespace SevenDaysNorth
                     if(site==Site.Fire) { Camp.burn=Camp.reserve; Camp.reserve=0; }
                     plan.placed=true;
                     Camp.spots[(int)site]=plan;
+                    if(site==Site.Tent) Report("EstablishCamp");
                     preview=null;
                     State.Equip(Gear.None);
                     break;

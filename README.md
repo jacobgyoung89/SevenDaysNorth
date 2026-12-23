@@ -1,6 +1,18 @@
 ﻿# Seven Days North
 An early-autumn backpacking adventure in Michigan's Upper Peninsula. The original walk and the improved forest are separate scenes.
 
+## Milestone 6 | Dad’s journal
+
+Open Day01_Wilderness and enter Play Mode. The existing trail stands in for Tahquamenon Falls. The world clock and story chapter advance independently.
+
+1. Press J, read the letter and choose Turn to the journal. Use the tabs or left/right arrows. Up/down turns pages and Enter selects. J or Escape returns to the walk. When typing a field note, Escape exits.
+2. Follow the winding path north past the oat bar to the register at Birch Bend. Look across the path for three birches and a green tin with a copper lid. Aim down at it and tap E. Examine the photo and read the folded letter in either order. Select the torn corner and take it. Check Memories and Clues. Reopen the tin and verify one fragment.
+3. Pitch the tent in a clearing. Gather a branch bundle, set down a ring, feed it and light it. Cook a meal on the stove or fire. See the camping guide below. Shut off both heat sources. Lay the bag, enter and zip up the tent, then sleep. Day 2 is a preview. Revisit it from Journey.
+4. Escape → Load story checkpoint restores the most recent automatic checkpoint, including the walk, gear, camp and album index. Save walk and Load walk use a separate manual slot. A new run can replace the automatic checkpoint. Keep an explicit save before testing. For a restart test, quit after taking the fragment or finishing Day 1, return to Play Mode and load the checkpoint.
+5. Optional goals include fishing and taking photos of wildlife and the overlook. N goes straight to Field Guide. Choose Photographs for images and written observations. M still unfolds the map. The old physical notebook remains available in the pack.
+
+For editor testing select the generated player’s Backpack during Play Mode. Use Campaign testing to select a day, reset narrative progress, complete objectives, unlock entries, inspect caches or round-trip a separate Library/StoryTest slot. These commands change the live walk and can trigger a checkpoint. Use a disposable walk. Days 2–7 expose chapter data in the same forest.
+
 ## Milestone 5 | Field walk
 
 Open Day01_Wilderness, press Play and click the Game view. No regeneration is required. Save slots from versions 1 through 3 migrate in memory. Explicit saves now use version 4. Back up a favourite walk before replacing it.
@@ -9,7 +21,7 @@ Open Day01_Wilderness, press Play and click the Game view. No regeneration is re
 
 1. Walk north beyond the stump and look down near the right side of the path around Z −28. Aim at the paired hoof marks and press E. Inspect again and confirm N shows just one entry. Look for a broader trail near the marsh and shoreline signs.
 2. Watch quietly from a distance. Compare walking, sprinting and crouching. Look steadily toward an animal to record it. Give bears and moose room. Check the shoreline from several directions and listen at dusk.
-3. P equips the lowered camera. Hold right mouse to aim. Tap or hold = / + and − to zoom, or use the wheel. The numeric keypad + and − also work. R resets to 1× while aiming. Left-click to save a JPEG. Release right mouse to lower the camera. R remains a quick shot while lowered. N opens the field journal. Browse with Previous and Next, type an observation and choose Record note. Escape closes the journal. J still raises the original notebook.
+3. P equips the lowered camera. Hold right mouse to aim. Tap or hold = / + and − to zoom, or use the wheel. The numeric keypad + and − also work. R resets to 1× while aiming. Left-click to save a JPEG. Release right mouse to lower the camera. R remains a quick shot while lowered. N opens Field Guide. Select Photographs. Browse with Previous and Next, type an observation and choose Record note. Escape closes the journal. J opens Dad’s journal.
 4. Save the walk, reload and check the photo, note, time and location. Photos live in NorthPhotos under Unity’s persistent data directory, normally `%USERPROFILE%\AppData\LocalLow\DefaultCompany\SevenDaysNorth\NorthPhotos`. Keep the folder with the walk. The default limit is 36 files across walks. Restarting preserves existing images. Moving a file elsewhere makes it unavailable in the gallery.
 
 ### Wildlife and viewfinder checks
@@ -69,7 +81,7 @@ Open Day01_Wilderness alone in Unity 6000.7.1f1. Wait for scripts to reload, pre
 
 1. Walk a few steps toward the stump on the left. Get within about two metres of the wrapped bar and look down until a dot and pickup prompt appear. Press E or left-click. Keep looking at the bar until the hand closes. Try looking away mid-reach first, then retry. Tab should show five bars after a successful first pickup.
 2. Press F once, then walk and sprint. The light raises with a switch click. F switches the beam again. Right mouse brings the grip closer. Press C to try the smaller compass. Turn, inspect, then press Q to stow.
-3. Press M to unfold the map and walk slowly. Use right mouse or R to inspect. Press J to open the journal, R to turn a page, then Q to close it.
+3. Press M to unfold the map and walk slowly. Use right mouse or R to inspect. Equip the physical notebook from the pack, use R to turn a page, then Q to stow it.
 4. Equip the compass, open Tab, select Oat bars and click Eat one. Watch the wrapper open. The count and nutrition change at the bite. Try Q or Tab before the bite on a fresh walk. Cancellation before the bite spends nothing. After the bite, cancellation cannot undo it. A completed meal returns to the previous held item.
 5. Press B then R or use Drink in the pack. Check that 200 ml is used at the sip and that the cap returns. Use Escape > Save walk and Load walk to verify the pickup and remaining supplies. Lake water is still untreated. Stay in the shallows through the fill motion.
 6. In Edit Mode, Wilderness > Trek contains Interaction Distance, Handling Motion and Camera Motion. Set Camera Motion to zero to remove the action dip. Head Bob remains independent. Check actual Game view FPS and watch for arm clipping or unreadable text.
@@ -79,7 +91,7 @@ Open Day01_Wilderness alone in Unity 6000.7.1f1. Wait for scripts to reload, pre
 1. Open Unity 6000.7.1f1 and let the scripts import. Open Assets/Scenes/Day01_Wilderness.unity alone. Keep Wilderness > Quality on Low. Press Play and click the Game view. The equipment, pickup and register are created at runtime. No scene save or manual setup is necessary.
 2. Press Tab. Select a row to see mass, quantity and description. Eat an oat bar. Check that nutrition increases and weight falls. Equip the bottle, close the pack and press R to drink. Check the remaining millilitres. At the trailhead, look down at the wrapped bar on the stump on the left, walk close and press E. It can be picked up once. Read the gold blaze on the right with E.
 3. Press M and compare the reddish trail and blue water with the landscape. Hold right mouse to inspect. Press C and turn through a full circle. The red tip tracks north. Q frees your hands. Escape opens the trail break menu, including the optional position marker.
-4. Walk north to Birch Bend. Look at the register beside the tread and press E. Press J and turn pages with R. Approach the lake and check the new journal entry. Try F against a nearby shaded tree, then F again to save battery.
+4. Walk north to Birch Bend. Look at the register beside the tread and press E. Press J and select Maps. Approach the lake and check the new journal entry. Try F against a nearby shaded tree, then F again to save battery.
 5. Save with Escape > Save walk before emptying drinking water. In Tab select Water bottle > Empty bottle > Confirm empty. Close the pack and hold the bottle with B if needed. Wade in and press E. Check the untreated warning, then try R. Drinking must be blocked. Use the Milestone 4 kettle to treat the sample. Return to shore and load the earlier save.
 6. Sprint until winded, walk or stand still and watch stamina recover in Tab. The pack freezes needs while open. The Escape menu lets you save, load, toggle the locator or confirm a restart. Restart does not overwrite the last save. Each new Play session starts fresh until you choose Load walk.
 7. Compare Stats at 1280 by 720 on Low while walking, holding a map and using the flashlight. Note stutter on first use, any clipping, unreadable labels or blocked prompts. Check the Console. Stop Play before adjusting controls, north, labels, capacities and rates under Wilderness > Trek.

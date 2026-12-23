@@ -1,0 +1,297 @@
+{
+  "chapters": [
+    {
+      "day": 1,
+      "location": "Tahquamenon Falls",
+      "title": "The Beginning",
+      "next": 2,
+      "intro": "After Dad died, I found a folded map inside his journal. Seven places in the Upper Peninsula, each circled in pencil. Tucked in the back was a letter.",
+      "directions": "Follow the trail north from the stump for about 20 m. At the Birch Bend register look across the path for three white trunks. Check the ground between them.",
+      "map": "",
+      "landmarks": [
+        {
+          "id": "bend",
+          "label": "Birch Bend • old overlook",
+          "z": -13,
+          "offset": 0,
+          "radius": 3.4,
+          "requires": "begin"
+        }
+      ],
+      "caches": [
+        {
+          "id": "tin",
+          "label": "Dad’s fishing tin",
+          "z": -13,
+          "offset": -1.1,
+          "requires": "lookout",
+          "contents": [
+            "summer",
+            "letter",
+            "one"
+          ]
+        }
+      ],
+      "entries": [
+        {
+          "id": "opening",
+          "kind": "Letter",
+          "title": "Inside the cover",
+          "text": "I always meant to take you up north again. Seems like we were always waiting for the right time.\n\nThere are seven places marked on this map. You've been to some of them before, though you were probably too young to remember.\n\nI've left something for you at the end. You'll know where to look when you get there.\n\nTake your time. Catch a fish. Make some coffee. Watch the sun come up.\n\nDon't spend the whole trip looking for the end.\n\nLove, Dad.",
+          "image": ""
+        },
+        {
+          "id": "route",
+          "kind": "Page",
+          "title": "Dad’s journal",
+          "text": "Day One — Tahquamenon Falls\n\nStart by following the river. You'll hear the falls long before you see them.\n\nI brought you here when you were little. You spent most of the afternoon throwing sticks into the water and watching them disappear downstream.\n\nLook for the three birches near the old overlook. I've left something there for you.\n\nFind somewhere quiet to camp tonight. Tomorrow, we'll head to the river.",
+          "image": ""
+        },
+        {
+          "id": "summer",
+          "kind": "Photo",
+          "title": "August, at the rail",
+          "text": "You probably don't remember this day. I do.",
+          "image": ""
+        },
+        {
+          "id": "letter",
+          "kind": "Letter",
+          "title": "For the stick collector",
+          "text": "You made me wait until each stick went over. Even the crooked little ones that got caught in the foam.\n\nI kept checking my watch. We had a long drive home. I wish now that we'd stayed another hour.\n\nKeep this piece of the map. Six of them together will show you where I buried our time capsule.\n\nDad",
+          "image": ""
+        },
+        {
+          "id": "one",
+          "kind": "Fragment",
+          "title": "I   /   A torn corner",
+          "text": "A strip of Lake Superior in blue pencil. On the back, a line in Dad’s hand.\n\nTomorrow, listen for the Two Hearted.",
+          "image": "",
+          "requires": [
+            "summer",
+            "letter"
+          ]
+        }
+      ],
+      "goals": [
+        {
+          "id": "begin",
+          "event": "ReadLetter",
+          "target": "opening",
+          "description": "Read Dad’s letter and turn to Day One",
+          "needs": [],
+          "optional": false,
+          "count": 1
+        },
+        {
+          "id": "lookout",
+          "event": "DiscoverLandmark",
+          "target": "bend",
+          "description": "Reach the three birches",
+          "needs": [
+            "begin"
+          ],
+          "optional": false,
+          "count": 1
+        },
+        {
+          "id": "open",
+          "event": "DiscoverCache",
+          "target": "tin",
+          "description": "Open the fishing tin",
+          "needs": [
+            "lookout"
+          ],
+          "optional": false,
+          "count": 1
+        },
+        {
+          "id": "picture",
+          "event": "Interact",
+          "target": "summer",
+          "description": "Examine the old photograph",
+          "needs": [
+            "open"
+          ],
+          "optional": false,
+          "count": 1
+        },
+        {
+          "id": "note",
+          "event": "ReadLetter",
+          "target": "letter",
+          "description": "Read the folded letter",
+          "needs": [
+            "open"
+          ],
+          "optional": false,
+          "count": 1
+        },
+        {
+          "id": "piece",
+          "event": "Collect",
+          "target": "one",
+          "description": "Take the map fragment",
+          "needs": [
+            "picture",
+            "note"
+          ],
+          "optional": false,
+          "count": 1
+        },
+        {
+          "id": "camp",
+          "event": "EstablishCamp",
+          "target": "",
+          "description": "Pitch your tent",
+          "needs": [
+            "piece"
+          ],
+          "optional": false,
+          "count": 1
+        },
+        {
+          "id": "fire",
+          "event": "BuildFire",
+          "target": "",
+          "description": "Light a campfire",
+          "needs": [
+            "camp"
+          ],
+          "optional": false,
+          "count": 1
+        },
+        {
+          "id": "meal",
+          "event": "CookMeal",
+          "target": "",
+          "description": "Cook a meal",
+          "needs": [
+            "camp"
+          ],
+          "optional": false,
+          "count": 1
+        },
+        {
+          "id": "night",
+          "event": "Sleep",
+          "target": "",
+          "description": "Sleep in the tent",
+          "needs": [
+            "fire",
+            "meal"
+          ],
+          "optional": false,
+          "count": 1
+        },
+        {
+          "id": "wild",
+          "event": "PhotoWildlife",
+          "target": "",
+          "description": "Photograph wildlife",
+          "needs": [],
+          "optional": true,
+          "count": 1
+        },
+        {
+          "id": "view",
+          "event": "PhotoLandmark",
+          "target": "bend",
+          "description": "Photograph the overlook",
+          "needs": [],
+          "optional": true,
+          "count": 1
+        },
+        {
+          "id": "fish",
+          "event": "CatchFish",
+          "target": "",
+          "description": "Catch a fish",
+          "needs": [],
+          "optional": true,
+          "count": 1
+        }
+      ],
+      "opening": "opening",
+      "page": "route"
+    },
+    {
+      "day": 2,
+      "location": "Two Hearted River",
+      "title": "The Quiet Things",
+      "next": 3,
+      "intro": "The river is next. For now, stay a little longer at the falls.",
+      "directions": "",
+      "map": "",
+      "landmarks": [],
+      "caches": [],
+      "entries": [],
+      "goals": []
+    },
+    {
+      "day": 3,
+      "location": "Seney Wildlife Refuge",
+      "title": "Learning to See",
+      "next": 4,
+      "intro": "",
+      "directions": "",
+      "map": "",
+      "landmarks": [],
+      "caches": [],
+      "entries": [],
+      "goals": []
+    },
+    {
+      "day": 4,
+      "location": "Pictured Rocks",
+      "title": "The Other Side",
+      "next": 5,
+      "intro": "",
+      "directions": "",
+      "map": "",
+      "landmarks": [],
+      "caches": [],
+      "entries": [],
+      "goals": []
+    },
+    {
+      "day": 5,
+      "location": "Sturgeon River Gorge",
+      "title": "Against the Current",
+      "next": 6,
+      "intro": "",
+      "directions": "",
+      "map": "",
+      "landmarks": [],
+      "caches": [],
+      "entries": [],
+      "goals": []
+    },
+    {
+      "day": 6,
+      "location": "Porcupine Mountains",
+      "title": "The Long Way Home",
+      "next": 7,
+      "intro": "",
+      "directions": "",
+      "map": "",
+      "landmarks": [],
+      "caches": [],
+      "entries": [],
+      "goals": []
+    },
+    {
+      "day": 7,
+      "location": "Keweenaw Peninsula",
+      "title": "One More Sunrise",
+      "next": 0,
+      "intro": "",
+      "directions": "",
+      "map": "",
+      "landmarks": [],
+      "caches": [],
+      "entries": [],
+      "goals": []
+    }
+  ]
+}

@@ -68,6 +68,7 @@ namespace SevenDaysNorth
             ReadHabitat();
             BuildCamp();
             soundscape=GetComponent<ForestSound>();
+            BeginCampaign();
             SkyTime();
         }
 
@@ -132,6 +133,7 @@ namespace SevenDaysNorth
             if(State.pickedUp || !State.Add(Gear.Food,1,Kit)) return false;
             State.pickedUp=true;
             snack.SetActive(false);
+            Report("Collect","Food");
             load=State.Weight(Kit);
             Cue(paper);
             return true;
@@ -328,9 +330,12 @@ namespace SevenDaysNorth
                 Open(Blocked?Panel.Walk:Panel.Pause);
                 return;
             }
-            if(panel==Panel.Notes) return;
-            if(!Blocked && kb.nKey.wasPressedThisFrame)
-            {pageOffset=0;photo=Max(0,State.book.pictures.Count-1);Open(Panel.Notes);return;}
+            if(panel==Panel.Notes) { JournalKeys(kb); return; }
+            if(!Blocked && (kb[k.journal].wasPressedThisFrame || kb.nKey.wasPressedThisFrame))
+            {
+                if(!Action.Busy) ShowJournal(kb.nKey.wasPressedThisFrame?3:0);
+                return;
+            }
             if(kb[k.pack].wasPressedThisFrame)
             {
                 TogglePack();
@@ -360,7 +365,6 @@ namespace SevenDaysNorth
             if(Debug.isDebugBuild && kb.f6Key.wasPressedThisFrame) State.minutes+=60;
             if(kb[k.map].wasPressedThisFrame) Toggle(Gear.Map);
             if(kb[k.compass].wasPressedThisFrame) Toggle(Gear.Compass);
-            if(kb[k.journal].wasPressedThisFrame) Toggle(Gear.Journal);
             if(kb[k.bottle].wasPressedThisFrame) Toggle(Gear.Bottle);
             if(kb[k.light].wasPressedThisFrame) Use(Gear.Light);
             if(kb[k.lower].wasPressedThisFrame) Equip(Gear.None);
@@ -401,6 +405,7 @@ namespace SevenDaysNorth
             UpdateHearth(minutes);
             SkyTime();
             Animate(dt,travel,inspect || (Mouse.current?.rightButton.isPressed??false));
+            CampaignTick();
             if(pressingShutter){pressingShutter=false;Shutter();}
         }
 
@@ -438,7 +443,11 @@ namespace SevenDaysNorth
             Retrieve();
             ExitFinder();
             draft=""; loaded=null;
+            bool changeChapter=Story.chapter!=data.journey.chapter;
             State=data;
+            if(changeChapter) BuildStory();
+            pendingSave=transition=false;
+            opened=null;
             fastRest=guiding=false;
             recline=0;
             seatBlend=Camp.seated?1:0;

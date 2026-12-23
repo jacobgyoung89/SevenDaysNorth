@@ -46,7 +46,7 @@ namespace SevenDaysNorth
             for(int i=0;i<count;i++)
             {
                 var hit=sight[i];
-                if(hit.collider.isTrigger && !hit.collider.TryGetComponent<Spoor>(out _)) continue;
+                if(hit.collider.isTrigger && !hit.collider.TryGetComponent<IInspectable>(out _)) continue;
                 if(hit.distance>=nearest || hit.collider.transform.IsChildOf(transform)) continue;
                 nearest=hit.distance;
                 first=hit.collider;
@@ -69,7 +69,7 @@ namespace SevenDaysNorth
             for(int i=0;i<count;i++)
             {
                 var candidate=near[i].collider;
-                if(!candidate.TryGetComponent<IInspectable>(out var action) || candidate.isTrigger && !(action is Spoor)) continue;
+                if(!candidate.TryGetComponent<IInspectable>(out var action) || candidate.isTrigger && !(action is Spoor || action is StoryCache)) continue;
                 var bounds=candidate.bounds;
                 Vector3 delta=bounds.center-eye;
                 bool camp=action is CampPoint;
@@ -83,7 +83,7 @@ namespace SevenDaysNorth
                     aim=target=centerHit.point;
                 }
                 float error=(target-aim).sqrMagnitude;
-                bool pickup=trip && (camp || action is Spoor || action.Verb==FieldVerb.PickUp);
+                bool pickup=trip && (camp || action is StoryCache || action is Spoor || action.Verb==FieldVerb.PickUp);
                 float reach=pickup?delta.x*delta.x+delta.z*delta.z:(target-eye).sqrMagnitude;
                 float score=error+.00025f*delta.sqrMagnitude;
                 if(score>=bestScore) continue;

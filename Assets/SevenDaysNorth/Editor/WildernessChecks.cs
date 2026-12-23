@@ -263,6 +263,29 @@ namespace SevenDaysNorth.Editor
             Test(b.State.book.seen!=0 && b.State.book.pictures.Count==1 && b.State.held==Gear.Camera,"photo restore");
             Debug.Log("North QA cast, miss, tension, release, keep and restore passed");
             Test(b.Restore(b.Fresh()),"reset after fishing");
+            var tin=root.GetComponentInChildren<StoryCache>();
+            Test(tin && tin.Inspect()!=null && !b.Blocked,"cache locked");
+            b.CheckJournalStart();
+            Move(b.DevChapter.landmarks[0].Point);
+            b.SendMessage("CampaignTick");
+            camera.transform.LookAt(tin.GetComponent<Collider>().bounds.center);
+            Test(focus.CanReach(tin.GetComponent<Collider>()),"cache line of sight");
+            Test(tin.Inspect()==null && b.Blocked,"cache opens");
+            b.CheckEntry("one");
+            Test(b.State.journey.fragments.Count==0,"early fragment");
+            b.CheckEntry("letter");
+            b.CheckEntry("summer");
+            b.CheckEntry("one");
+            b.CheckClose();
+            b.SendMessage("CampaignTick");
+            var auto=new TrekSave("Library/CampaignQA","north-checkpoint.json");
+            Test(b.Restore(auto.Read(b.Kit,b.Settings)),"cache checkpoint");
+            tin.Inspect();
+            b.CheckEntry("one");
+            b.CheckClose();
+            Test(b.State.journey.fragments.Count==1 && b.State.journey.caches.Count==1 &&
+                b.State.journey.Count("piece")==1,"single fragment");
+            Debug.Log("North QA journal, overlook, cache targeting, prerequisites and checkpoint passed");
             void Place(Site site)
             {
                 float distance=site==Site.Tent?2.32f:1.34f;
@@ -477,6 +500,14 @@ namespace SevenDaysNorth.Editor
             Capture(camera,"Morning");
             camera.transform.rotation=Quaternion.Euler(81,0,0);
             Capture(camera,"Quilt");
+            Test(b.State.journey.finished.Contains(1) && b.State.journey.unlocked==2,"chapter completion");
+            b.SendMessage("CampaignTick");
+            Test(b.Blocked,"transition");
+            b.CheckClose();
+            var morning=auto.Read(b.Kit,b.Settings);
+            Test(morning!=null && morning.journey.unlocked==2 && morning.journey.fragments.Count==1 &&
+                morning.camp.inside && b.Restore(morning),"completion checkpoint");
+            Debug.Log("North QA Day 1 through camp, meal, sleep and Day 2 unlock passed");
             Debug.Log("North QA rest and overnight passed");
             float remaining=b.Cook.fuel;
             RoundTrip();

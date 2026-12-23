@@ -85,6 +85,8 @@ namespace SevenDaysNorth
                 }
                 Record("Photograph "+book.pictures.Count+(subject==null?"":"   /   "+subject.species+"   "+subject.distance.ToString("F1")+" m"));
                 book.captions.Add(book.notes[book.notes.Count-1]);
+                if(subject!=null) Report("PhotoWildlife",subject.species.ToString());
+                PhotographLandmarks(cam);
                 flash=Time.unscaledTime+.16f;
                 Cue(click);Say("Photo saved   /   N Field journal");
                 return true;
@@ -104,10 +106,7 @@ namespace SevenDaysNorth
         void Album()
         {
             var b=State.book;
-            Ink(new Rect(0,0,1000,664),Card);
-            Ink(new Rect(0,0,1000,85),Pine);
-            Type(new Rect(32,16,500,54),"Field journal",title,Card);
-            if(Button(832,21,136,"Close")) Open(Panel.Walk);
+            // Share the notebook tabs and existing photo index.
             int n=b.notes.Count;
             pageOffset=Clamp(pageOffset,0,Max(0,n-1));
             if(n==0) Type(new Rect(30,106,480,70),"Observe wildlife, inspect prints or write a note.",bodyText,Pine);
@@ -115,6 +114,7 @@ namespace SevenDaysNorth
                 Type(new Rect(30,95+i*78,455,76),b.notes[n-1-i-pageOffset],bodyText,Dark);
             if(pageOffset+5<n && Button(30,498,126,"Older")) pageOffset+=5;
             if(pageOffset>0 && Button(170,498,126,"Newer")) pageOffset-=5;
+            GUI.SetNextControlName("fieldNote");
             draft=GUI.TextField(new Rect(30,582,709,44),draft,84,GUI.skin.textField);
             if(Button(755,582,211,"Record note") && draft.Trim().Length>0)
             {Record(draft.Trim());draft="";pageOffset=0;}

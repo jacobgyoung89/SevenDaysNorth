@@ -96,6 +96,7 @@ namespace SevenDaysNorth
                         Line=CastPhase.Landed;timer=0;reelSound=0;
                         Hands.fishScale=length/32f;Hands.perch=fish==cfg.stock[0];
                         Record(CatchName);
+                        Report("CatchFish",CatchName);
                     }
                     break;
                 case CastPhase.Landed:

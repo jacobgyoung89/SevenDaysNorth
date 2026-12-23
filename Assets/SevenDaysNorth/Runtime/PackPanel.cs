@@ -57,7 +57,7 @@ namespace SevenDaysNorth
             float scale=Mathf.Min(Screen.width/1060f,Screen.height/716f);
             GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1000*scale)/2,(Screen.height-664*scale)/2,0),
                 Quaternion.identity,Vector3.one*scale);
-            if(panel==Panel.Notes) Album();
+            if(panel==Panel.Notes) DrawJournal();
             else if(panel==Panel.Pack) DrawPack();
             else DrawPause();
             GUI.matrix=before;
@@ -157,6 +157,11 @@ namespace SevenDaysNorth
             }
             else
             {
+                if(Button(280,495,440,"Load story checkpoint"))
+                {
+                    if(Restore(checkpoint.Read(Kit,Settings))) { Open(Panel.Walk); Say("Checkpoint restored."); }
+                    else Say("No valid checkpoint here.");
+                }
                 if(Button(280,197,440,"Resume")) Open(Panel.Walk);
                 if(Button(280,258,209,"Save walk")) Say(Save(saves)?"Walk saved locally.":"Could not save here.");
                 if(Button(510,258,210,"Load walk"))
@@ -173,7 +178,7 @@ namespace SevenDaysNorth
                     if(!Settings.coffeeGuide) guiding=false;
                 }
             }
-            Type(new Rect(280,506,440,65),Hint??"",bold,Copper);
+            Type(new Rect(280,548,440,44),Hint??"",bold,Copper);
         }
     }
 }

@@ -94,6 +94,7 @@ namespace SevenDaysNorth
     [Serializable]
     public class TrekState
     {
+        public Journey journey=new Journey();
         public Notebook book=new Notebook();
         public CampState camp=new CampState();
         public int WorldDay => 1+(int)((480+minutes)/1440);
@@ -117,7 +118,7 @@ namespace SevenDaysNorth
 
         public bool Valid(TrailKit kit,TrekSettings cfg)
         {
-            if(version!=4 || book==null || !book.Valid() || camp==null || !camp.Valid(this,cfg) || day!=1 || counts==null || counts.Length!=kit.items.Length ||
+            if(version!=4 || journey==null || !journey.Valid() || book==null || !book.Valid() || camp==null || !camp.Valid(this,cfg) || day!=1 || counts==null || counts.Length!=kit.items.Length ||
                 discoveries<0 || discoveries>7 || page<0 || page>2 ||
                 waterMl<0 || waterMl>cfg.capacityMl || (untreated && waterMl==0) ||
                 !In(battery,cfg.batterySeconds) || !In(minutes,10000000) ||

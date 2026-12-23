@@ -217,7 +217,11 @@ namespace SevenDaysNorth
                     if(Cook.ReturnWater(State,Settings)) { Cue(pourTrack); Say(State.waterMl+" ml in bottle"); }
                     break;
                 case Job.Light:
-                    if(site==Site.Fire) Camp.lit=Camp.burn>0;
+                    if(site==Site.Fire)
+                    {
+                        Camp.lit=Camp.burn>0;
+                        if(Camp.lit) Report("BuildFire");
+                    }
                     else Cook.gas=Cook.fuel>0;
                     break;
                 case Job.Quench:
@@ -270,7 +274,7 @@ namespace SevenDaysNorth
             if(hot && Cook.meal!=Recipe.None && !Cook.Ready)
             {
                 Cook.progress=Clamp01(Cook.progress+minutes/Settings.cookMinutes);
-                if(Cook.Ready) { FoodView(); Cue(clink); Say("Meal ready"); }
+                if(Cook.Ready) { FoodView(); Cue(clink); Say("Meal ready"); Report("CookMeal",Cook.meal.ToString()); }
             }
             bool pouring=Action.Verb==FieldVerb.Camp && (operation==Job.Pour || operation==Job.Decant);
             bool vapor=hot && !pouring && (Cook.heat>.55f || Cook.progress>.35f);

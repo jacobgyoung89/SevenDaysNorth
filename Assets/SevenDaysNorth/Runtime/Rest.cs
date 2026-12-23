@@ -55,6 +55,7 @@ namespace SevenDaysNorth
                 if(!CanSleep) return;
                 float hours=Settings.sleepHours;
                 State.Rest(hours*60,true,Settings);
+                Report("Sleep");
                 Say($"Day {State.WorldDay}   /   {State.Clock/60:00}:{State.Clock%60:00}");
                 return;
             }

@@ -137,3 +137,13 @@ FieldActivities samples the bank, vegetation and clearings once and reads option
 WildlifeSounds provides per-species clip slots. Footfalls and water reuse the project’s ForestSound synthesis. Loon and squirrel calls can use existing stylized synthesis. Missing specialized vocalizations and feeding clips remain silent. Spoor can use supplied visual prefabs at the existing deer, moose and bear sign sites. Their interaction volumes remain project-owned.
 
 WildlifePhoto measures the changed pixels within a candidate’s projected bounds when its renderers are excluded from a second exposure. Extra renders occur only at shutter time. The largest qualifying visible subject is linked by JPEG ID with day, minute, camera position, distance and frame fraction. Notebook.photographed is independent of ordinary sighting flags. The additive version 4 fields default empty for older walks. No album reindexing is required.
+
+## Milestone 6 | Campaign
+
+Resources/Journey.json is the itinerary. Use unique stable IDs across days for goals, landmarks, caches and entries. A chapter's next number identifies its transition. Empty chapters are previews. Keep day 1 as the active forest until a second scene is available. The story chapter lives in TrekState.journey independently of the legacy walk's day field and WorldDay.
+
+Backpack.Report accepts an event name and optional target. The Journey ledger matches eligible goals at the time of the action. A goal's needs list contains goal IDs. Empty target accepts any subject. All required goals must finish before the next chapter unlocks. Completion emits CompleteChapter with the day number. Use that event for optional follow-up work. New activity verbs require only a producer at the successful action and a matching definition. Entry prerequisites contain entry IDs. The cache and landmark requires fields instead refer to a goal ID. Waypoints are expressed as trail Z and a lateral offset in metres.
+
+StoryCache.prefab owns the interaction trigger. Campaign builds the tin and birches under the temporary wilderness root. The existing map texture is shared with the Maps tab unless a chapter supplies its own Resources texture path. Entry image paths replace printed placeholders. The audio field reserves a future recording reference. Photographs and wildlife stay in Notebook. The six-fragment threshold is a readiness flag only.
+
+Version 4 walk saves gain a schema 1 journey ledger. Older files without that field start with a fresh ledger. Successful narrative changes schedule an atomic checkpoint after the current action settles. Manual saves use north-day01.json, checkpoints use north-checkpoint.json, and both rely on the existing NorthPhotos directory. Batch checks redirect checkpoints under Library.

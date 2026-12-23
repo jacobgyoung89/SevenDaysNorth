@@ -19,10 +19,14 @@ Camping refinement and the full approved baseline are backed up through 12d89e3.
 
 The creator approved wildlife, fishing, cooking and photography after successfully playtesting the photography fix. Further development awaits creator direction.
 
+### Milestone 6 — complete and approved
+
+The creator approved the Day 1 narrative prototype after playtesting. Keep the remaining landscapes and final puzzle deferred.
+
 ## Deferred ideas
 
 - Explore scrapbook presentation and weather.
 - Design the narrative bear encounter and whitewater kayaking separately.
-- Connect seven chapters through the storm, environmental storytelling and reunion. Test pacing, accessibility and scalable rendering.
+- Connect the seven chapters through Dad’s trail notes, memories and six pieces of the capsule map. Test pacing, accessibility and scalable rendering.
 
 These are tentative development groups. Chapter content and sequence remain creative decisions.

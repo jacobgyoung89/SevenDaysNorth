@@ -1,9 +1,9 @@
 ﻿# A week in the Upper Peninsula
-A young man sets out alone in early autumn. A storm cuts off his planned route. Across seven connected, semi-open chapters he must find a way back to his girlfriend. The emotional payoff is a renewed appreciation for nature, relationships and small pleasures.
+In early autumn, a grieving child follows a late father’s journal, letter and map through seven places in Michigan’s Upper Peninsula. Familiar outdoor rituals and hidden keepsakes trace a path from regret to appreciation and acceptance. Six pieces of a map will eventually lead to a buried time capsule.
 
 Let a player stop for a quiet morning or a sunset. Balance solitude and danger without conventional combat. Use stylized natural realism, warm light, distant haze, authentic outdoor sound and physical interactions with minimal UI. Give pine, birch and maple distinct silhouettes. Later landscapes include wetlands, cliffs, rivers and falls.
 
-The first walk tests whether a dirt trail, a gold blaze and a lake can guide the player without a waypoint. Ask where they first felt lost, whether they wanted to pause, and how the walking rhythm felt. The marker text and terrain are provisional. No narrative events or audio in this build.
+The first walk tests whether a dirt trail, a gold blaze and a lake can guide the player without a waypoint. Ask where they first felt lost, whether they wanted to pause, and how the walking rhythm felt. The marker text and terrain are provisional. The Day 1 prototype uses Birch Bend as a stand-in for the falls overlook.
 
 ## Milestone 2 | First color
 

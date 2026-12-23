@@ -158,3 +158,15 @@ Final Unity 6000.7.1f1 DX11 suite passed with matching working scripts. The 13-i
 ## Milestone 5 approval
 
 The creator successfully playtested the photography fix and approved Milestone 5 for backup to the private repository. Milestone 6 remains on hold.
+
+## Milestone 6 | Narrative and campaign foundation
+
+The creator’s new premise follows Dad’s journal through seven Upper Peninsula locations. Added an editable itinerary, event goals and a versioned campaign ledger in the existing walk save. The temporary wilderness now places a reusable fishing tin and three birches at Birch Bend. Day 1 uses the real trail, camp and cooking systems. Dad’s journal opens with J and N jumps to Field Guide. The existing album and notes are under Photographs. Manual saves and automatic story checkpoints occupy separate slots.
+
+In an isolated project copy, Unity 6000.7.1f1 on Intel UHD 620 with Direct3D 11 passed WildernessChecks.Run. Regeneration matched twice at Low, Medium and High. The Play Mode test used a controlled player position and journal method calls. It checked the locked cache, opening entry, actual overlook and tin collider targeting, early fragment rejection, both keepsakes, collection, checkpoint restore and duplicate prevention. Tent placement, ignition, cooking and sleep completed Day 1. The transition opened and the morning checkpoint restored inside the tent with one fragment and Day 2 unlocked. The suite also passed migration, water, pickups, supplies, fishing, photography and wildlife checks. No C# errors or runtime exceptions appeared in the passing suite.
+
+Separate hidden Game view runs timed out before simulated keyboard input or screenshots could be confirmed. Manually verify the notebook layout and controls, the walk to the tin, sight lines, checkpoint reload after quitting, and the Day 2 preview. The cache letter is a draft. The block-print childhood image, torn corner, overlook and map are stand-ins. Later environments, recordings and the final puzzle remain deferred. Await creator playtest before publication.
+
+## Milestone 6 approval
+
+The creator successfully playtested Milestone 6 and approved the narrative and campaign foundation for backup to the private repository. Milestone 7 remains on hold.

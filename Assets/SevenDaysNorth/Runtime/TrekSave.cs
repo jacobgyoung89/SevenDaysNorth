@@ -7,7 +7,7 @@ namespace SevenDaysNorth
     public sealed class TrekSave
     {
         readonly string path;
-        public TrekSave(string directory) => path=Path.Combine(directory,"north-day01.json");
+        public TrekSave(string directory,string name="north-day01.json") => path=Path.Combine(directory,name);
 
         public bool Write(TrekState value,TrailKit kit,TrekSettings cfg)
         {
@@ -33,7 +33,9 @@ namespace SevenDaysNorth
             try
             {
                 if(!File.Exists(path) || new FileInfo(path).Length>524288) return null;
-                var value=JsonUtility.FromJson<TrekState>(File.ReadAllText(path));
+                var json=File.ReadAllText(path);
+                var value=JsonUtility.FromJson<TrekState>(json);
+                if(value!=null && !json.Contains("\"journey\"")) value.journey=new Journey();
                 // Upgrade in memory only. Explicit Save still backs up the old file.
                 if(value!=null && value.version==1)
                 {
