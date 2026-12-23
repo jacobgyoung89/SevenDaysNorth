@@ -12,14 +12,16 @@ namespace SevenDaysNorth
         readonly Collider[] obstacles=new Collider[48];
         GameObject door,quilt;
         Transform shelterMesh;
-        CampPoint preview,working,choice;
+        CampPoint preview,working;
+        int rotationStep;
+        static Gear Equipment(Site s)=>s==Site.Stove?Gear.Stove:s==Site.Fire?Gear.Fire:s==Site.Tent?Gear.Tent:Gear.Pack;
         Footprint plan;
         bool allowed;
         string problem;
         Job operation;
         readonly Job[] jobs=new Job[16];
         readonly string[] labels=new string[16];
-        int options,option;
+        int options;
         public bool LockedInPlace=>Sitting || Action.Verb==FieldVerb.Camp || Camp.inside;
         public bool InvalidPreview=>preview && !allowed;
         public bool ContextOnly=>preview || Camp.inside;
@@ -107,7 +109,11 @@ namespace SevenDaysNorth
             }
             why="Find flatter ground";
             if(high-low>(tent?.36f:site==Site.Stove?.105f:.21f)) return false;
-            anchor.y=high+.008f;
+            // Keep cookware level. The small base spans much less than the
+            // obstacle footprint. Sink its lower rim into the local soil.
+            if(site==Site.Stove) anchor.y+=.004f;
+            else if(site==Site.Pack || site==Site.Fire) anchor.y=Mathf.Max(anchor.y,high-.08f);
+            else anchor.y=high+.008f;
             why="Leave more space";
             int n=Physics.OverlapBoxNonAlloc(anchor+up*.75f,new Vector3(w,.77f,h),obstacles,rot,
                 Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
@@ -152,7 +158,8 @@ namespace SevenDaysNorth
             if(Camp.Out(site)) { Locate(site); return; }
             if(LockedInPlace || Blocked && panel!=Panel.Pack || hiker.Water.Wet) { Say("Stand on dry ground."); return; }
             Open(Panel.Walk);
-            Equip(Gear.None);
+            rotationStep=0;
+            Equip(Equipment(site));
             preview=points[(int)site];
             preview.gameObject.SetActive(true);
             preview.GetComponent<Collider>().enabled=false;
@@ -169,8 +176,9 @@ namespace SevenDaysNorth
             var site=preview.site;
             var t=transform;
             var center=t.position+t.forward*(site==Site.Tent?2.32f:1.34f);
-            plan.yaw=t.eulerAngles.y;
+            plan.yaw=Mathf.Repeat(t.eulerAngles.y+rotationStep*30,360);
             allowed=Suitable(site,center,plan.yaw,out plan.point,out problem);
+            if(allowed && !focus.ClearTo(plan.point+up*.23f)) { allowed=false; problem="Path blocked"; }
             if(hiker.Water.Wet) { allowed=false; problem="Stand on dry ground"; }
             preview.transform.SetPositionAndRotation(plan.point,Quaternion.Euler(0,plan.yaw,0));
             door.SetActive(site==Site.Tent || !Camp.open);
@@ -183,7 +191,7 @@ namespace SevenDaysNorth
             if(preview)
             {
                 AimSite();
-                text=(allowed?Keys.interact+"  Place "+preview.site:"Blocked  /  "+problem)+"    /    "+Keys.lower+"  Cancel";
+                text=(allowed?Keys.interact+"  Place "+preview.site:"Blocked  /  "+problem)+"   "+Keys.use+" Rotate   "+Keys.lower+" Cancel";
                 if(pressed && allowed) BeginJob(preview,Job.Place);
                 return true;
             }
@@ -216,7 +224,6 @@ namespace SevenDaysNorth
         {
             options=0;
             if(Sitting) { Offer(Job.Stand,"Stand"); return; }
-            if(choice!=node) { choice=node; option=0; }
             switch(node.site)
             {
                 case Site.Seat: Offer(Job.Sit,"Sit and rest"); break;
@@ -245,25 +252,22 @@ namespace SevenDaysNorth
                     }
                     break;
             }
-            if(option>=options) option=0;
+            Prioritize(node.site);
         }
         public string Describe(CampPoint node)
         {
             Choices(node);
-            if(options>1 && Keyboard.current!=null && Keyboard.current[Keys.cycle].wasPressedThisFrame)
-                Cycle(node);
-            return options==0?"Unavailable":labels[option]+(options>1?"   /   "+Keys.cycle+" More":"");
-        }
-        public void Cycle(CampPoint node)
-        {
-            Choices(node);
-            if(options>0) option=(option+1)%options;
+            return options==0?"Unavailable":labels[0]+"   /   "+Keys.cycle+" Actions";
         }
         public string Interact(CampPoint node)
         {
             Choices(node);
-            if(options==0) return null;
-            var job=jobs[option];
+            return options==0?null:SelectJob(node,jobs[0]);
+        }
+        public string SelectJob(CampPoint node,Job job)
+        {
+            Choices(node);
+            if(System.Array.IndexOf(jobs,job,0,options)<0) return "Action no longer available";
             if(job==Job.Sit || job==Job.Stand) { StartSeat(job==Job.Sit); working=node; return null; }
             if(job==Job.Status && node.site==Site.Fire && Camp.wood==0 && Camp.burn==0) return "Look for forked sticks along the trail.";
             if(job==Job.Status) return Cook.meal!=Recipe.None?"Cooking "+FloorToInt(Cook.progress*100)+"%":WaterLabel();
@@ -282,7 +286,18 @@ namespace SevenDaysNorth
                 if(!CanSleep || !Action.Begin(FieldVerb.Camp,Gear.None,4.6f*Settings.actionDuration,.54f)) return;
                 State.Equip(Gear.None);
             }
-            else if(!Action.Begin(FieldVerb.Camp,job==Job.Serve?Gear.Meal:Gear.Work,seconds*Settings.actionDuration,.72f)) return;
+            else
+            {
+                Gear vessel=job==Job.Kettle?Gear.Kettle:job==Job.Pan?Gear.Pan:job==Job.Pot?Gear.Pot:Gear.None;
+                Hands.handoff=vessel!=Gear.None && State.held==vessel;
+                if(Hands.handoff)
+                {
+                    Hands.landing=node.transform.position+up*Support(node.site);
+                    Hands.alignment=node.transform.rotation;
+                }
+                Gear prop=Hands.handoff?vessel:Gear.Work;
+                if(!Action.Begin(FieldVerb.Camp,prop,seconds*Settings.actionDuration,.72f)) return;
+            }
             operation=job;
             working=node;
             Hands.Task=job;
@@ -303,11 +318,12 @@ namespace SevenDaysNorth
             switch(operation)
             {
                 case Job.Place:
-                    if(!preview || Camp.Out(site) || !Suitable(site,plan.point,plan.yaw,out _,out _)) return;
+                    if(!preview || Camp.Out(site) || !focus.ClearTo(plan.point+up*.23f) || !Suitable(site,plan.point,plan.yaw,out _,out _)) return;
                     if(site==Site.Fire) { Camp.burn=Camp.reserve; Camp.reserve=0; }
                     plan.placed=true;
                     Camp.spots[(int)site]=plan;
                     preview=null;
+                    State.Equip(Gear.None);
                     break;
                 case Job.Gather:
                     int bit=1<<working.index;
@@ -320,6 +336,7 @@ namespace SevenDaysNorth
                 case Job.Feed:
                     if(Camp.wood<=0) return;
                     Camp.wood--;
+                    if(Camp.wood==0 && State.held==Gear.Wood) State.Equip(Gear.None);
                     Camp.burn+=Settings.burnMinutes;
                     break;
                 default: CookEvent(site,operation); break;
@@ -331,9 +348,13 @@ namespace SevenDaysNorth
                         Camp.reserve=Camp.burn;
                         Camp.burn=Camp.glow=0;
                     }
-                    Camp.spots[(int)site].placed=false; break;
-                case Job.Bed: Camp.bed=true; break;
-                case Job.Roll: Camp.bed=false; break;
+                    Camp.spots[(int)site].placed=false;
+                    if(operation==Job.Pack) State.Equip(Equipment(site));
+                    break;
+                case Job.Bed: Camp.bed=true;
+                    if(State.held==Gear.Bag) State.Equip(Gear.None);
+                    break;
+                case Job.Roll: Camp.bed=false; State.Equip(Gear.Bag); break;
                 case Job.Open: Camp.open=true; break;
                 case Job.Close: Camp.open=false; break;
                 case Job.Enter:
@@ -344,7 +365,6 @@ namespace SevenDaysNorth
                     break;
                 case Job.Exit: Camp.inside=false; break;
             }
-            option=0;
             Cue(click);
             SyncCamp();
         }

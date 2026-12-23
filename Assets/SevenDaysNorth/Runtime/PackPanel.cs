@@ -39,7 +39,7 @@ namespace SevenDaysNorth
         {
             if(State==null) return;
             FadeSleep();
-            if(!Blocked) return;
+            if(!Blocked && !guiding) return;
             if(small==null)
             {
                 small=MakeStyle(14,true);
@@ -47,6 +47,8 @@ namespace SevenDaysNorth
                 bold=MakeStyle(17,true);
                 title=MakeStyle(34,true);
             }
+            if(!Blocked) { DrawGuide(); return; }
+            if(panel==Panel.Actions) { DrawActions(); return; }
             GUI.color=new Color(.035f,.07f,.05f,.66f);
             GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
             GUI.color=Color.white;
@@ -67,21 +69,8 @@ namespace SevenDaysNorth
             Type(new Rect(30,18,340,26),"SEVEN DAYS NORTH    /    01",small,Brass);
             Type(new Rect(30,49,220,46),"Trail pack",title,Card);
             Type(new Rect(265,54,126,42),load.ToString("0.00")+" kg",bold,Card);
-            for(int i=0;i<Kit.items.Length;i++)
-            {
-                Gear g=(Gear)i;
-                float y=106+i*37;
-                Rect row=new Rect(19,y,365,36);
-                bool chosen=g==selected;
-                if(chosen || row.Contains(Event.current.mousePosition)) Ink(row,chosen?Sand:Dark);
-                int c=chosen?Dark:Card;
-                Type(new Rect(30,y,36,36),(i+1).ToString("00"),small,chosen?Copper:Brass);
-                Type(new Rect(69,y,205,36),Kit[g].name,bodyText,c);
-                Type(new Rect(273,y,70,36),g==State.held?"HELD":g==Gear.Pack?(Camp.Out(Site.Pack)?"OUT":"WORN"):g==Gear.Tent && Camp.Out(Site.Tent)?"OUT":g==Gear.Bag && Camp.bed?"OUT":"",small,chosen?Copper:Brass);
-                Type(new Rect(346,y,35,36),"x"+State.counts[i],small,c);
-                if(GUI.Button(row,GUIContent.none,GUIStyle.none)) { selected=g; emptyConfirm=false; }
-            }
-            var spec=Kit[selected];
+            Categories();
+            var spec=Entry(selected);
             Type(new Rect(441,22,355,34),spec.category.ToUpperInvariant()+"   /   "+(spec.kg*1000).ToString("0")+" g EACH",small,Copper);
             if(Button(851,18,119,"Close   x")) Open(Panel.Walk);
             Type(new Rect(440,71,525,50),spec.name,title,Pine);
@@ -92,9 +81,9 @@ namespace SevenDaysNorth
                 selected==Gear.Light?"Charge   "+(100*State.battery/Settings.batterySeconds).ToString("0")+"%":
                 selected==Gear.Food?State.counts[(int)Gear.Food]+" remaining":
                 selected==Gear.Journal?"Day 1   /   Page "+(State.page+1):
-                TrekState.Handheld(selected)?"Hold right mouse to inspect":"";
+                TrekState.Handheld(selected) && !TrekState.Portable(selected) && selected<=Gear.Fire?"Hold right mouse to inspect":"";
             Type(new Rect(440,224,530,35),info,bold,Copper);
-            if(TrekState.Handheld(selected))
+            if(TrekState.Handheld(selected) && !TrekState.Portable(selected) && selected<=Gear.Fire)
             {
                 bool held=State.held==selected;
                 if(Button(440,274,144,held?"Stow":"Equip"))
@@ -129,27 +118,7 @@ namespace SevenDaysNorth
             {
                 if(Button(440,274,156,"Eat one")) Use(selected);
             }
-            else if(selected==Gear.Coffee)
-            {
-                Type(new Rect(440,274,520,40),Cook.grounds+" brews left    /    "+Cook.mug+" ml    /    "+Keys.mug+"  Mug",bold,Pine);
-            }
-            else if(selected==Gear.Cook)
-            {
-                if(Button(440,274,204,Camp.Out(Site.Stove)?"Locate stove":"Place stove")) Preview(Site.Stove);
-                Type(new Rect(655,274,314,40),Cook.fuel.ToString("F1")+" fuel   /   Oats "+Cook.oats+"   Hash "+Cook.hash,bold,Pine);
-            }
-            else if(selected==Gear.Fire)
-            {
-                if(Button(440,274,245,Camp.Out(Site.Fire)?"Locate fire":"Place fire ring")) Preview(Site.Fire);
-                Type(new Rect(699,274,250,40),Camp.wood+" sticks   /   "+(Camp.wood*Camp.woodKg).ToString("F2")+" kg",bold,Pine);
-            }
-            else if(selected==Gear.Pack || selected==Gear.Tent)
-            {
-                var site=selected==Gear.Pack?Site.Pack:Site.Tent;
-                if(Button(440,274,240,Camp.Out(site)?"Locate "+site:"Place "+site)) Preview(site);
-            }
-            else if(selected==Gear.Bag) Type(new Rect(440,274,520,40),Camp.bed?"Inside shelter":"Use X at the tent to lay your bag",bold,Pine);
-            else Type(new Rect(440,274,520,40),selected==Gear.Pack?"Worn while hiking":"Packed for a later day",bold,Pine);
+            else CampControls();
             Type(new Rect(440,324,520,42),Hint??"",bodyText,Copper);
             Ink(new Rect(440,385,525,2),Sand);
             Type(new Rect(440,400,530,36),"TRAIL CONDITIONS",small,Copper);
@@ -196,7 +165,11 @@ namespace SevenDaysNorth
                 if(Button(280,319,440,"Map position marker     /     "+(Settings.showPosition?"ON":"OFF")))
                     Settings.showPosition=!Settings.showPosition;
                 if(Button(280,380,440,"Restart from trailhead...",true)) panel=Panel.Reset;
-                Type(new Rect(280,431,445,65),"One local save slot. Saving replaces the last walk. No automatic saves.",bodyText,Dark);
+                if(Button(280,438,440,"Coffee guide    /    "+(Settings.coffeeGuide?"Enabled":"Disabled")))
+                {
+                    Settings.coffeeGuide=!Settings.coffeeGuide;
+                    if(!Settings.coffeeGuide) guiding=false;
+                }
             }
             Type(new Rect(280,506,440,65),Hint??"",bold,Copper);
         }

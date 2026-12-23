@@ -7,7 +7,7 @@ namespace SevenDaysNorth
     [DefaultExecutionOrder(-50)]
     public sealed partial class Backpack : MonoBehaviour
     {
-        enum Panel { Walk, Pack, Pause, Reset }
+        enum Panel { Walk, Pack, Pause, Reset, Actions }
         Panel panel;
         public FieldAction Action {get;}=new FieldAction();
         public bool Blocked => panel!=Panel.Walk;
@@ -145,6 +145,7 @@ namespace SevenDaysNorth
         {
             if(Action.Busy || !State.Equip(item)) return;
             inspect=false;
+            if(Cook.filter) FoodView();
             Cue(item==Gear.Light?click:paper);
         }
 
@@ -153,8 +154,13 @@ namespace SevenDaysNorth
         public void Use(Gear item)
         {
             if(Action.Busy) return;
+            var deploy=Deployable(item);
+            if(deploy.HasValue) { Preview(deploy.Value); return; }
             switch(item)
             {
+                case Gear.Meal:
+                    if(State.held==Gear.Meal && Cook.portion!=Recipe.None) Action.Begin(FieldVerb.Dine,Gear.Meal,1.9f*Settings.actionDuration,.68f);
+                    return;
                 case Gear.Mug:
                     if(State.held==Gear.Mug && Cook.mug>0) Action.Begin(FieldVerb.Sip,Gear.Mug,1.5f*Settings.actionDuration,.62f);
                     return;
@@ -222,6 +228,7 @@ namespace SevenDaysNorth
             {
                 if(Action.Verb==FieldVerb.Camp) CampEvent();
                 if(Action.Verb==FieldVerb.Sip) Sip();
+                if(Action.Verb==FieldVerb.Dine) EatMeal();
                 if(Action.Verb==FieldVerb.PickUp)
                 {
                     if(!focus.CanReach(pickup) || !TakeBar())
@@ -308,6 +315,7 @@ namespace SevenDaysNorth
             var kb=Keyboard.current;
             if(kb==null) return;
             var k=Keys;
+            if(panel==Panel.Actions) { ListInput(kb); return; }
             if(kb[k.menu].wasPressedThisFrame)
             {
                 Open(Blocked?Panel.Walk:Panel.Pause);
@@ -327,13 +335,14 @@ namespace SevenDaysNorth
             if(preview)
             {
                 if(kb[k.lower].wasPressedThisFrame) CancelSite();
+                if(kb[k.use].wasPressedThisFrame) rotationStep=(rotationStep+1)%12;
                 return;
             }
             RestKey(kb);
             if(Action.Busy) return;
             if(kb[k.mug].wasPressedThisFrame)
             {
-                if(Cook.mug>0 && !Cook.waiting) Toggle(Gear.Mug);
+                if(!Cook.waiting) Toggle(Gear.Mug);
                 else Say(Cook.waiting?"Pick up the mug beside the kettle.":"Brew coffee at the kettle.");
             }
             if(kb[k.watch].wasPressedThisFrame) Toggle(Gear.Watch);
@@ -357,8 +366,8 @@ namespace SevenDaysNorth
             if(!Blocked && Cursor.lockState==CursorLockMode.Locked)
             {
                 bool lit=State.beam;
-                if(fastRest) State.Rest(dt*Settings.restMinutesPerSecond,false);
-                else State.Tick(dt,travel>.15f,Sprinting && travel>3.15f,load,Settings);
+                if(fastRest) State.Rest(dt*Settings.restMinutesPerSecond,false,Settings);
+                else if(!Sleeping) State.Tick(dt,travel>.15f,Sprinting && travel>3.15f,load,Settings);
                 if(lit && !State.beam) Say("Battery empty.");
                 if((p-FieldPaper.Post).sqrMagnitude<16) Discover(1);
                 if((p-FieldPaper.Bend).sqrMagnitude<12) Discover(2);
@@ -404,10 +413,9 @@ namespace SevenDaysNorth
             hiker.RestoreLook(data.pitch);
             hiker.Water=new Wading(body,new[]{lake},owner.wading,Northwoods.Spawn);
             State=data;
-            fastRest=false;
+            fastRest=guiding=false;
             recline=0;
             seatBlend=Camp.seated?1:0;
-            option=0;
             SyncCamp();
             if(Camp.inside) hiker.eyes.transform.position=CabinEye;
             if(Sitting) hiker.eyes.transform.position=SeatEye;

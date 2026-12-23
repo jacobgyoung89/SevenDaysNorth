@@ -2,7 +2,7 @@
 
 namespace SevenDaysNorth
 {
-    public enum FieldVerb { Idle, Equip, Unequip, Inspect, Consume, Drink, PickUp, Stow, Open, Close, Read, Collect, Use, Camp, Sip }
+    public enum FieldVerb { Idle, Equip, Unequip, Inspect, Consume, Drink, PickUp, Stow, Open, Close, Read, Collect, Use, Camp, Sip, Dine }
 
     // One finite action at a time. The midpoint is an explicit gameplay event.
     // Progress waits for the required grip, so a slow draw cannot skip the event.

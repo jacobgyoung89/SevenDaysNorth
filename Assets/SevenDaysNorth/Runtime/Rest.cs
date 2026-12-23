@@ -19,21 +19,7 @@ namespace SevenDaysNorth
 
         void Seats()
         {
-            var legs=new Craft();
-            foreach(int i in new[]{-1,1})
-            {
-                var a=right*(i*.127f);
-                var knee=a+forward*.419f+up*.087f;
-                var ankle=a+forward*.79f;
-                legs.Rod(a,knee,.103f,0x514939);
-                legs.Rod(knee,ankle,.078f,0x595342);
-                legs.Rod(ankle,ankle+up*.151f,.083f,0x563822);
-                legs.Rod(ankle-down*.01f+forward*.062f,ankle+up*.151f+forward*.062f,.052f,0x312d25);
-                for(int j=0;j<3;j++) legs.Rod(ankle+up*(.036f*j)+back*.08f-left*.042f,
-                    ankle+up*(.036f*j)+back*.08f+left*.042f,.007f,0xc69552);
-            }
-            boots=Art("Trail boots",legs,points[0].transform.parent).transform;
-            boots.gameObject.SetActive(false);
+            FitTrousers();
             int count=0;
             foreach(var p in owner.restSpots)
             {
@@ -68,7 +54,7 @@ namespace SevenDaysNorth
             {
                 if(!CanSleep) return;
                 float hours=Settings.sleepHours;
-                State.Rest(hours*60,true);
+                State.Rest(hours*60,true,Settings);
                 Say($"Day {State.WorldDay}   /   {State.Clock/60:00}:{State.Clock%60:00}");
                 return;
             }
@@ -83,9 +69,7 @@ namespace SevenDaysNorth
         {
             seatBlend=MoveTowards(seatBlend,Sitting?1:0,dt*1.65f);
             recline=Sleeping?Action.Window(.02f,.36f)*(1-Action.Window(.77f,1)):0;
-            boots.gameObject.SetActive(seatBlend>.75f);
-            if(boots.gameObject.activeSelf)
-                boots.SetPositionAndRotation(Camp.seat+up*.13f,transform.rotation);
+            PoseLegs();
             if(Blocked || !Sitting || Camp.lit || Cook.gas) fastRest=false;
         }
         void FadeSleep()

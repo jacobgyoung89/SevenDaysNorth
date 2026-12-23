@@ -178,6 +178,11 @@ namespace SevenDaysNorth.Editor
                 Test(!b.Action.Busy,"stuck action");
                 Physics.SyncTransforms();
             }
+            void Step(int index)
+            {
+                int actual=b.BrewStep(out var why);
+                Test(actual==index,"guide "+actual+" vs "+index+" / "+why);
+            }
             var slot=new TrekSave("Library/NorthCampTest");
             void RoundTrip()
             {
@@ -193,8 +198,18 @@ namespace SevenDaysNorth.Editor
             Directory.CreateDirectory("Library/NorthLegacyTest");
             File.WriteAllText("Library/NorthLegacyTest/north-day01.json",JsonUtility.ToJson(old));
             var migrated=new TrekSave("Library/NorthLegacyTest").Read(b.Kit,b.Settings);
-            Test(migrated!=null && migrated.version==2 && migrated.camp.kitchen.fuel==90,"legacy import");
+            Test(migrated!=null && migrated.version==3 && migrated.camp.kitchen.fuel==90,"legacy import");
+            old=b.Fresh();
+            old.version=2;
+            old.camp.kitchen.grounds=2;
+            old.camp.kitchen.fuel=37;
+            var weight=old.Weight(b.Kit);
+            File.WriteAllText("Library/NorthLegacyTest/north-day01.json",JsonUtility.ToJson(old));
+            migrated=new TrekSave("Library/NorthLegacyTest").Read(b.Kit,b.Settings);
+            Test(migrated!=null && migrated.version==3 && migrated.camp.kitchen.grounds==2 &&
+                 migrated.camp.kitchen.fuel==37 && Mathf.Approximately(weight,migrated.Weight(b.Kit)),"v2 resources");
             Test(b.Restore(b.Fresh()),"fresh");
+            Step(0);
             b.SendMessage("SkyTime");
             var root=b.GetComponentInParent<Trailhead>();
             var ground=root.GetComponentInChildren<WaterBody>().bed;
@@ -241,7 +256,14 @@ namespace SevenDaysNorth.Editor
             Place(Site.Pack);
             Test(b.Carried>0 && b.Carried<b.Fresh().Weight(b.Kit)-4,"load");
             Place(Site.Tent);
+            for(int i=0;i<10;i++) b.Animate(.04f,0,false);
             Capture(camera,"Shelter");
+            var beforeEye=camera.transform.position;
+            camera.transform.position+=Vector3.right*2.55f;
+            camera.transform.LookAt(b.Camp.At(Site.Tent)+Vector3.up*.55f);
+            Capture(camera,"Fly");
+            camera.transform.position=beforeEye;
+            camera.transform.LookAt(b.Camp.At(Site.Tent)+Vector3.up*.63f);
             var tent=root.GetComponentsInChildren<CampPoint>().Single(c=>c.site==Site.Tent);
             tent.Inspect(); Finish();
             Test(b.Camp.open,"unzip");
@@ -265,6 +287,8 @@ namespace SevenDaysNorth.Editor
             Test(b.Camp.burn==b.Settings.burnMinutes-2,"burn");
             b.Camp.glow=1;
             b.UpdateHearth(0);
+            for(int i=0;i<20;i++) b.Animate(.04f,0,false);
+            b.UpdateHearth(0);
             Capture(camera,"Hearth");
             Move(b.Fresh().position);
             b.UpdateHearth(0);
@@ -274,24 +298,35 @@ namespace SevenDaysNorth.Editor
             var burner=root.GetComponentsInChildren<CampPoint>().Single(c=>c.site==Site.Stove);
             void Use(CampPoint at,string verb)
             {
-                for(int i=0;i<20;i++)
+                for(int i=0;i<b.ActionCount(at);i++)
                 {
-                    if(b.Describe(at).StartsWith(verb,StringComparison.Ordinal))
-                    {
-                        at.Inspect(); Finish(); return;
-                    }
-                    b.Cycle(at);
+                    if(!b.ActionLabel(i).StartsWith(verb,StringComparison.Ordinal)) continue;
+                    b.SelectJob(at,b.ActionAt(i)); Finish(); return;
                 }
                 throw new Exception("Missing "+verb+" at "+at.site);
             }
+            Step(1);
             b.State.waterMl=500;
             b.State.untreated=true;
-            Use(burner,"Set kettle");
+            foreach(var gear in new[]{Gear.Tent,Gear.Wood,Gear.Bag,Gear.Stove,Gear.Mug,Gear.Pan,Gear.Pot,Gear.Kettle})
+            {
+                b.Equip(gear);
+                for(int i=0;i<22;i++) b.Animate(.04f,0,false);
+                if(gear==Gear.Tent || gear==Gear.Stove) { Test(b.State.held!=gear,"deployed duplicate"); continue; }
+                Test(b.Hands.Visible==gear && b.Hands.Raised,"hold "+gear);
+                Capture(camera,"Held"+gear);
+            }
+            Test(b.Describe(burner).StartsWith("Place kettle"),"primary kettle");
+            Step(2);
+            Use(burner,"Place kettle");
+            Step(3);
+            Test(b.State.held==Gear.None && !b.State.Equip(Gear.Kettle),"attach once");
             Use(burner,"Pour water");
             Test(b.Cook.raw && b.Cook.ml==500 && b.State.waterMl==0,"pour");
             Test(!b.Cook.ReturnWater(b.State,b.Settings) && !b.Cook.PourIn(b.State),"raw transfer");
             Use(burner,"Light stove");
             b.Heat(b.Settings.boilMinutes*.5f);
+            Step(4);
             Test(b.Cook.raw && b.Cook.gas,"partial boil");
             RoundTrip();
             Test(b.Cook.raw && b.Cook.gas && b.Cook.heat>.4f && !wood.gameObject.activeSelf,"hot restore");
@@ -304,18 +339,22 @@ namespace SevenDaysNorth.Editor
             Debug.Log("North QA treatment passed");
             Use(burner,"Pour water");
             b.Heat(3);
-            burner.Inspect();
+            Step(5);
+            b.SelectJob(burner,Job.Brew);
             Test(b.Action.Busy,"start coffee");
             b.CancelAction();
             Test(b.Cook.grounds==5 && !b.Cook.filter && b.Cook.ml==500,"cancel coffee");
             Use(burner,"Prepare coffee");
+            Step(6);
             Test(b.Cook.filter && b.Cook.grounds==4,"grounds");
             burner.Inspect();
             for(int i=0;i<90 && b.Action.Phase<.55f;i++) b.Animate(.03f,0,false);
             Capture(camera,"Pour");
             Finish();
             Test(b.Cook.waiting && b.Cook.mug==250 && b.Cook.ml==250,"coffee");
+            Step(7);
             Use(burner,"Pick up coffee");
+            Step(8);
             for(int i=0;i<20;i++) b.Animate(.04f,0,false);
             Test(b.Hands.Visible==Gear.Mug,"carry");
             Capture(camera,"Coffee");
@@ -323,13 +362,19 @@ namespace SevenDaysNorth.Editor
             Test(b.Cook.mug==200 && b.Cook.alert==45,"sip");
             Use(burner,"Return water");
             Use(burner,"Lift off");
-            Use(burner,"Set pot");
+            Use(burner,"Place pot");
             Use(burner,"Pour water");
             Use(burner,"Add maple");
             b.Heat(4);
             Test(b.Cook.Ready && b.Cook.oats==2,"meal");
             b.State.nutrition=30;
-            Use(burner,"Eat ");
+            Use(burner,"Take ");
+            RoundTrip();
+            Test(b.State.nutrition==30 && b.Cook.portion==Recipe.Oats && b.State.held==Gear.Meal,"hold meal");
+            camera.transform.LookAt(burner.GetComponent<Collider>().bounds.center);
+            b.Use(Gear.Meal); b.CancelAction();
+            Test(b.State.nutrition==30 && b.Cook.portion==Recipe.Oats,"cancel meal");
+            b.Use(Gear.Meal); Finish();
             Test(b.State.nutrition==66 && b.Cook.meal==Recipe.None,"eat");
             Use(burner,"Lift off");
             Use(burner,"Close gas");
@@ -343,13 +388,13 @@ namespace SevenDaysNorth.Editor
             }
             Face(fire,1.34f);
             Use(fire,"Strike");
-            Use(fire,"Set frying pan");
+            Use(fire,"Place frying pan");
             b.State.waterMl=250;
             Use(fire,"Pour water");
             Use(fire,"Add potato");
             b.Heat(3);
             Test(b.Cook.Ready && b.Cook.hash==1 && b.Cook.host==Site.Fire,"fire skillet");
-            Use(fire,"Eat ");
+            Use(fire,"Take "); b.Use(Gear.Meal); Finish();
             Use(fire,"Lift off");
             Use(fire,"Extinguish");
             Test(!b.Camp.lit && b.Cook.vessel==Vessel.None,"clear heat");
@@ -357,6 +402,12 @@ namespace SevenDaysNorth.Editor
             Face(bag,1.32f);
             Use(bag,"Sit ");
             Test(b.Sitting,"sit");
+            for(int i=0;i<20;i++) b.Animate(.04f,0,false);
+            b.SendMessage("PoseRest",1f);
+            camera.transform.position=b.SeatEye;
+            camera.transform.rotation=Quaternion.Euler(52,0,0);
+            Capture(camera,"Boots");
+            camera.transform.LookAt(bag.GetComponent<Collider>().bounds.center);
             b.Equip(Gear.Mug);
             b.Use(Gear.Mug); Finish();
             Test(b.Sitting && b.Cook.mug==150,"seated sip");
@@ -379,6 +430,8 @@ namespace SevenDaysNorth.Editor
                 b.Camp.inside && b.Camp.bed && !b.Camp.open,"overnight");
             b.SendMessage("SkyTime");
             Capture(camera,"Morning");
+            camera.transform.rotation=Quaternion.Euler(81,0,0);
+            Capture(camera,"Quilt");
             Debug.Log("North QA rest and overnight passed");
             float remaining=b.Cook.fuel;
             RoundTrip();
@@ -521,7 +574,7 @@ namespace SevenDaysNorth.Editor
             float weight=state.Weight(kit);
             for(int i=0;i<4;i++){ state.nutrition=30; Require(state.Eat(cfg),"consume"); }
             Require(!state.Eat(cfg) && !state.Add(Gear.Food,-1,kit) && !state.Add(Gear.Food,99,kit),"limits");
-            Require(state.Weight(kit)<weight && !state.Equip(Gear.Tent),"load and placeholder");
+            Require(state.Weight(kit)<weight && state.Equip(Gear.Tent),"load and packed tent");
             state.Equip(Gear.Bottle);
             Require(state.Drink(cfg) && state.waterMl==800 && state.hydration>80 && !state.Collect(cfg),"drink");
             state.waterMl=0;
@@ -586,7 +639,7 @@ namespace SevenDaysNorth.Editor
             Debug.Log("North QA action save boundaries passed");
             state.version=99;
             Require(!pack.Restore(state),"future save");
-            state.version=2;
+            state.version=3;
             state.position=FieldPaper.Lake;
             Require(!pack.Restore(state),"unsafe load");
             state.counts[0]=-1;

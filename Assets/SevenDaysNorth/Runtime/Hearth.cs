@@ -9,7 +9,7 @@ namespace SevenDaysNorth
     {
         readonly CampPoint[] sticks=new CampPoint[30];
         GameObject logs;
-        Transform flame,coals,smoke,sparks;
+        Transform core,flame,coals,smoke,sparks;
         AudioSource crackle;
         AudioClip fireTrack;
         AudioClip Noise(string label,float seconds,float filter,float pops,float tone=0)
@@ -81,34 +81,67 @@ namespace SevenDaysNorth
             var tongues=new Craft();
             var mist=new Craft();
             var flecks=new Craft();
-            ring.Drum(0,.4f,.035f,0x30261e);
-            for(int i=0;i<12;i++)
+            ring.Drum(-.075f,.39f,.105f,0x352c29);
+            var heart=new Craft();
+            var rng=new System.Random(306);
+            float R()=> (float)rng.NextDouble();
+            for(int i=0;i<13;i++)
             {
-                var r=Radial(i*PI/6);
-                ring.f.Round(r*.402f-up*.09f,.124f,.21f+i%3*.02f,
-                    Paint(i%2==0?0x72675e:0x585150),.082f,6);
-                embers.f.Round(r*.117f,.078f,.082f,Paint(0xf25a16),.042f);
-                if(i%3==0) timber.Rod(-r*.27f+up*(.08f+i*.012f),r*.25f+up*.12f,.049f,0x5c3924);
-                tongues.f.Round(r*.092f,.071f,.19f+i%5*.055f,Paint(i%2==0?0xffab24:0xff6324),0,5);
-                flecks.f.Round(r*.13f+up*(.043f*i),.007f,.023f,Paint(0xffc242));
-                if(i<5) mist.f.Round(r*.035f+up*.08f*i,.023f,.08f,Paint(0x918779),.012f,5);
+                var v=Radial(i*2*PI/13);
+                var baseRock=v*(.39f+R()*.034f)+up*.046f;
+                ring.Oval(baseRock,new Vector3(.092f+.036f*R(),.087f+.063f*R(),.113f+.024f*R()),
+                    i%3==0?0x817568:i%2==0?0x594d44:0x655e5a,7);
+                var c=v*(.06f+.185f*R());
+                embers.Oval(c+up*.021f,new Vector3(.061f,.035f,.046f),i%2==0?0xe7440e:0xff881f,6);
+                ring.Oval(v*.26f+up*.041f,new Vector3(.059f,.015f,.044f),0xa9a096,6);
+                if(i%3==1)
+                {
+                    var a=v*.294f+up*.075f; var b=-v*.092f+up*(.146f+.07f*R());
+                    timber.Rod(a,b,.048f,0x38261d);
+                    timber.Oval(a,new Vector3(.046f,.041f,.046f),0x96593a,8);
+                    timber.Rod(Vector3.Lerp(a,b,.35f),b,.049f,0x251f1e);
+                    timber.Rod(a+up*.044f,b+up*.044f,.005f,0xbe5118);
+                }
+                if(i<8)
+                {
+                    var p=v*.137f;
+                    var m=p*.7f+up*(.085f+.06f*R());
+                    var q=p*.64f+up*(.174f+R()*.084f)+right*.04f;
+                    var tip=q+up*(.051f+.104f*R())+left*.048f;
+                    Limb(tongues.f,p,m,.073f,.058f,Paint(0xff8017),7);
+                    Limb(tongues.f,m,q,.058f,.025f,Paint(i%2==0?0xff5c12:0xff9b18),7);
+                    Limb(tongues.f,q,tip,.026f,0,Paint(0xf65810),7);
+                    Limb(heart.f,p*.98f,m+v*.066f,.077f,.046f,Paint(0xffd339),7);
+                    Limb(heart.f,m+v*.066f,q+v*.05f,.046f,0,Paint(0xffae14),7);
+                }
+                flecks.f.Round(v*.162f+up*(.033f*i),.005f,.017f,Paint(0xffc242));
+                if(i<8) mist.Oval(up*(.043f*i)+v*.022f,new Vector3(.025f,.061f,.017f),
+                    i%2==0?0x98948a:0xaaa59c,6);
+            }
+            for(int i=0;i<3;i++)
+            {
+                var d=Radial(i*PI*2/3);
+                ring.Rod(d*.185f+up*.024f,d*.185f+up*.319f,.009f,0x312b25);
+                ring.Rod(d*.185f+up*.319f,d*.067f+up*.319f,.011f,0x514840);
             }
             var node=MakeSite(Site.Fire,ring,new Vector3(.89f,.44f,.89f)).transform;
             logs=Art("Split wood",timber,node);
             flame=Art("Flame",tongues,node).transform;
+            core=Art("Golden heart",heart,node).transform;
+            core.localPosition=up*.097f;
             coals=Art("Embers",embers,node).transform;
             smoke=Art("Wood smoke",mist,node).transform;
             sparks=Art("Sparks",flecks,node).transform;
             flame.localPosition=up*.124f;
             coals.localPosition=up*.05f;
-            fireTrack=Noise("Cedar crackle",4,.067f,17);
+            fireTrack=Noise("Cedar crackle",4,.08f,23);
             crackle=Loop(node,fireTrack);
         }
 
         void FireOptions()
         {
             if(!Camp.lit && Camp.burn>0) Offer(Job.Light,"Strike ferro rod");
-            if(Camp.wood>0) Offer(Job.Feed,"Add wood  ("+Camp.wood+")");
+            if(Camp.wood>0) Offer(Job.Feed,"Add firewood  ("+Camp.wood+")");
             else if(!Camp.lit && Camp.burn==0) Offer(Job.Status,"Gather fallen wood first");
             CookOptions(Site.Fire);
         }
@@ -138,9 +171,12 @@ namespace SevenDaysNorth
             logs.SetActive(Camp.burn>0);
             flame.gameObject.SetActive(height>0);
             coals.gameObject.SetActive(strength>0);
-            sparks.gameObject.SetActive(height>.55f && owner.quality!=Trailhead.Detail.Low);
+            core.gameObject.SetActive(height>0);
+            core.localScale=new Vector3(1,height*strength*(.98f+.2f*Sin(t*10)),.92f);
+            core.localRotation=Quaternion.Euler(0,-t*43,8*Sin(t*6));
+            sparks.gameObject.SetActive(height>.55f && (owner.quality!=Trailhead.Detail.Low || Repeat(t,3.48f)<.58f));
             smoke.gameObject.SetActive(strength>.01f);
-            flame.localScale=new Vector3(pulse,height*strength*pulse,1);
+            flame.localScale=new Vector3(pulse,height*strength*pulse*(Cook.On(Site.Fire)?.48f:1),1);
             flame.localRotation=Quaternion.Euler(0,t*62,6*Sin(t*6));
             smoke.localPosition=up*(.39f+Repeat(t*.29f,.51f))+right*.053f*Sin(t*3);
             smoke.localScale=one*(.46f+.4f*Sin(t*3.57f));

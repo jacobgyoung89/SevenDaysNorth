@@ -47,6 +47,9 @@ namespace SevenDaysNorth
             grounds.Drum(-.042f,.034f,.101f,0x813619);
             grounds.Drum(.059f,.035f,.008f,0xc1a76a);
             grounds.Drum(-.02f,.035f,.043f,0xf4dfb0);
+            grounds.Hoop(.061f,.034f,.004f,0x563825);
+            for(int j=0;j<3;j++)
+                grounds.Oval(new Vector3(.012f*(j-1),.002f,-.034f),new Vector3(.005f,.009f,.003f),0x67351a,7);
             Tool(root,Job.Brew,grounds);
             var pouch=new Craft();
             pouch.Block(zero,new Vector3(.094f,.14f,.04f),0xd8923d);
@@ -56,6 +59,9 @@ namespace SevenDaysNorth
             tools[Job.Decant]=tools[Job.Kettle];
             Tool(root,Job.Pot,CookArt.Make(Vessel.Pot));
             Tool(root,Job.Pan,CookArt.Make(Vessel.Pan));
+            var quilt=new Craft(); quilt.Roll();
+            Tool(root,Job.Bed,quilt);
+            tools[Job.Roll]=tools[Job.Bed];
             var stick=new Craft();
             stick.Rod(left*.21f,right*.21f,.022f,0x8b5c3c);
             stick.Rod(up*.013f,right*.11f+up*.06f,.014f,0x674332);
@@ -65,6 +71,8 @@ namespace SevenDaysNorth
             striker.Rod(left*.14f,left*.038f,.018f,0x983e18);
             striker.Rod(left*.04f,right*.039f,.008f,0x807f76);
             striker.Rod(right*.03f,right*.136f,.017f,0x473127);
+            for(int i=0;i<6;i++) striker.Rod(left*(.058f+i*.012f),left*(.062f+i*.012f),.019f,0x522816);
+            striker.Rod(right*.039f,up*.037f+right*.014f,.006f,0xb8b6a4);
             Tool(root,Job.Light,striker);
             var r=new Craft(); r.Rucksack();
             ruck=Part("Shoulder straps",root.transform).transform;
@@ -118,7 +126,8 @@ namespace SevenDaysNorth
                 tool.gameObject.SetActive(Task==Job.Gather?u>=.7f:Task!=Job.Feed || u<.72f);
                 tool.localPosition=zero;
                 tool.localRotation=Quaternion.identity;
-                if(Task==Job.Kettle || Task==Job.Pot || Task==Job.Pan) tool.gameObject.SetActive(u<.72f);
+                if(Task==Job.Roll) tool.gameObject.SetActive(u>=.72f);
+                if(Task==Job.Bed || Task==Job.Kettle || Task==Job.Pot || Task==Job.Pan) tool.gameObject.SetActive(u<.72f);
                 if(Task==Job.Brew || Task==Job.Add)
                 {
                     tool.localPosition=right*.085f+up*.063f;

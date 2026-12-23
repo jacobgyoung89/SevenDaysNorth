@@ -25,7 +25,7 @@ Use the same olive jacket and warm skin palette across equipment. Keep the trail
 
 ## Milestone 4 | A night by the lake
 
-A campsite belongs to the walk. Aim at the things you placed and cycle their available actions. The pack remains the place to choose equipment. The watch and the change in natural light carry time without a clock overlay. Day 01 of the journal can span multiple nights.
+A campsite belongs to the walk. Aim at equipment to see the primary action for what you hold. Hold E or press X to choose another action. Individual cookware moves from the pack to the hand to a compatible heat source and back. An optional guide follows coffee preparation while the player performs each step. The pack remains the place to choose equipment. The watch and the change in natural light carry time without a clock overlay. Day 01 of the journal can span multiple nights.
 
 The morning ritual shares a single kettle, mug and supplies across both heat sources. A filter costs one portion of grounds. A cup holds 250 ml. Sips modestly reduce fatigue drain for up to 45 game minutes without adding sleep energy. A pot makes maple oats, a skillet makes potato hash. Unattended heat shuts down beyond twelve metres. The simplified mechanics are for gameplay only.
 

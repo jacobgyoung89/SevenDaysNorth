@@ -54,6 +54,24 @@ namespace SevenDaysNorth
                 var ray=ForestForms.Radial(i*PI*2/3);
                 s.Rod(up*.21f,ray*.113f+up*.274f,.008f,0x8e8b7f);
             }
+            s.Hoop(.017f,.089f,.006f,0x605957);
+            s.Hoop(.105f,.091f,.004f,0xefaf51);
+            s.Drum(.237f,.049f,.006f,0x71695b);
+            s.Drum(.243f,.028f,.004f,0x302c28);
+            for(int i=0;i<16;i++)
+            {
+                var v=ForestForms.Radial(i*PI/8);
+                s.Rod(v*.032f+up*.244f,v*.052f+up*.244f,.0026f,0x292d28);
+            }
+            for(int i=0;i<3;i++)
+            {
+                var d=ForestForms.Radial(i*PI*2/3);
+                s.Rod(d*.113f+up*.274f,d*.068f+up*.274f,.006f,0xb3aa94);
+                s.Rod(d*.099f+up*.266f,d*.099f+up*.241f,.006f,0x786d5f);
+            }
+            s.Oval(up*.182f+back*.1f,new Vector3(.029f,.022f,.018f),0x342920);
+            s.Block(up*.067f+back*.091f,new Vector3(.078f,.045f,.003f),0xf3cf83);
+            for(int i=-1;i<=1;i++) s.Block(up*.067f+back*.094f+right*.019f*i,new Vector3(.009f,.03f,.002f),0xa34827);
             return s;
         }
 
@@ -68,7 +86,11 @@ namespace SevenDaysNorth
             {
                 a.Drum(h+.008f,r,.025f,0x334f4b,.077f);
                 a.Drum(h+.033f,.022f,.025f,0x302c22);
-                a.Rod(left*.08f+up*.06f,left*.194f+up*.17f,.029f,0x657d75);
+                a.Hoop(.163f,.092f,.005f,0xb8bba7);
+                a.Oval(up*.195f,new Vector3(.03f,.014f,.03f),0x2a2925);
+                ForestForms.Limb(a.f,left*.075f+up*.054f,left*.151f+up*.102f,.048f,.025f,ForestForms.Paint(0x476e67),12);
+                ForestForms.Limb(a.f,left*.145f+up*.096f,left*.186f+up*.163f,.026f,.018f,ForestForms.Paint(0x68857e),12);
+                a.Oval(left*.187f+up*.165f,new Vector3(.018f,.006f,.019f),0x27332d);
                 for(int i=-1;i<=1;i+=2)
                     a.Rod(right*.102f*i+up*.09f,right*.059f*i+up*.252f,.007f,0x30302a);
                 a.Rod(left*.061f+up*.252f,right*.061f+up*.252f,.014f,0x965732);
@@ -76,8 +98,18 @@ namespace SevenDaysNorth
             else
             {
                 a.Drum(h+.008f,r-.007f,.001f,0x282e2e);
-                a.Rod(right*r+up*h,right*(r+.19f)+up*(h+.028f),.017f,0x563b27);
+                var baseGrip=right*(r-.008f)+up*(h-.018f);
+                for(int j=-1;j<=1;j+=2)
+                {
+                    var tab=baseGrip+forward*.024f*j;
+                    a.Rod(tab,baseGrip+right*.085f+up*.038f,.006f,0xbbb6a3);
+                    a.Oval(tab,new Vector3(.011f,.011f,.011f),0x4f4f47,8);
+                }
+                a.Rod(baseGrip+right*.07f+up*.038f,baseGrip+right*.203f+up*.054f,.017f,0x523f2e);
+                a.Oval(baseGrip+right*.204f+up*.054f,new Vector3(.021f,.017f,.017f),0x735239,8);
+                a.Hoop(h+.009f,r,.005f,0xd9d6bd);
             }
+            a.Hoop(.01f,r*.894f,.005f,0x393a32);
             return a;
         }
     }
@@ -130,16 +162,16 @@ namespace SevenDaysNorth
                 {
                     if(!Cook.raw && !State.untreated && State.waterMl<Settings.capacityMl)
                         Offer(Job.Decant,"Return water to bottle");
-                    Offer(Job.Status,WaterLabel());
+                    Offer(Job.Status,Cook.boiled?"Inspect hot water":WaterLabel());
                     Offer(Job.Empty,"Discard water");
                 }
                 if(!reserved && Cook.ml==0) Offer(Job.Clear,"Lift off "+Cook.vessel);
             }
             else if(Cook.vessel==Vessel.None)
             {
-                Offer(Job.Kettle,"Set kettle");
-                Offer(Job.Pot,"Set pot");
-                Offer(Job.Pan,"Set frying pan");
+                Offer(Job.Kettle,"Place kettle");
+                Offer(Job.Pot,"Place pot");
+                Offer(Job.Pan,"Place frying pan");
             }
             if(burning) Offer(Job.Quench,fire?"Extinguish":"Close gas valve");
             else if(!Cook.On(site))
@@ -164,12 +196,15 @@ namespace SevenDaysNorth
                     if(Cook.vessel!=Vessel.None) return;
                     Cook.vessel=job==Job.Kettle?Vessel.Kettle:job==Job.Pot?Vessel.Pot:Vessel.Pan;
                     Cook.host=site;
+                    if(State.held==VesselGear(Cook.vessel)) State.Equip(Gear.None);
                     Cue(clink);
                     break;
                 case Job.Clear:
                     if(!Cook.On(site)) return;
                     if(Cook.ml>0) { Say("Return the water or empty cookware first."); return; }
+                    Gear retrieved=VesselGear(Cook.vessel);
                     Cook.vessel=Vessel.None;
+                    State.Equip(retrieved);
                     Cue(clink);
                     break;
                 case Job.Empty:
@@ -192,6 +227,7 @@ namespace SevenDaysNorth
             }
         }
 
+        static float Support(Site host)=>host==Site.Fire?.33f:.28f;
         void KitchenView()
         {
             for(int i=1;i<pans.Length;i++) pans[i].gameObject.SetActive(i==(int)Cook.vessel);
@@ -199,7 +235,7 @@ namespace SevenDaysNorth
             {
                 var pan=pans[(int)Cook.vessel];
                 var heat=points[(int)Cook.host].transform;
-                pan.SetPositionAndRotation(heat.position+up*(Cook.host==Site.Fire?.33f:.276f),heat.rotation);
+                pan.SetPositionAndRotation(heat.position+up*Support(Cook.host),heat.rotation);
             }
             blue.gameObject.SetActive(Cook.gas);
             FoodView();

@@ -11,14 +11,14 @@ namespace SevenDaysNorth
         public int grounds=5, oats=3, hash=2, mug;
         public bool filter,waiting;
         public float alert,progress;
-        public Recipe meal;
+        public Recipe meal,portion;
         public bool Ready=>meal!=Recipe.None && progress>=1;
         public bool CanBrew=>vessel==Vessel.Kettle && boiled && !raw && ml>=250 && mug==0;
         public int Available(Recipe dish)=>dish==Recipe.Oats?oats:hash;
         public Recipe Choice=>vessel==Vessel.Pot?Recipe.Oats:vessel==Vessel.Pan?Recipe.Hash:Recipe.None;
         public bool AddMeal()
         {
-            if(Choice==Recipe.None || meal!=Recipe.None || Available(Choice)<=0 || ml<250 || raw) return false;
+            if(portion!=Recipe.None || Choice==Recipe.None || meal!=Recipe.None || Available(Choice)<=0 || ml<250 || raw) return false;
             meal=Choice;
             if(meal==Recipe.Oats) oats--; else hash--;
             ml-=250;
@@ -46,6 +46,8 @@ namespace SevenDaysNorth
             }
             for(int i=-1;i<=1;i++) mug.f.Round(new Vector3(i*.015f,.028f,-.054f),.013f,
                 i==0?.049f:.031f,Paint(0x25554d),0,5);
+            mug.Hoop(.098f,.054f,.0038f,0x254445);
+            mug.Hoop(.004f,.051f,.0028f,0x364c47);
             return mug;
         }
         public static Craft Steam()
@@ -83,8 +85,8 @@ namespace SevenDaysNorth
                 dripper=Art("Filter",cone,parent).transform;
                 contents=Art("Supper",CookArt.Dish(),parent).transform;
             }
-            waitingCup.gameObject.SetActive(Cook.waiting || Cook.filter);
-            dripper.gameObject.SetActive(Cook.filter);
+            waitingCup.gameObject.SetActive(Cook.waiting || (Cook.filter && State.held!=Gear.Mug));
+            dripper.gameObject.SetActive(Cook.filter && State.held!=Gear.Mug);
             contents.gameObject.SetActive(Cook.meal!=Recipe.None);
             if(Cook.vessel==Vessel.None) return;
             var pan=pans[(int)Cook.vessel];
@@ -97,11 +99,11 @@ namespace SevenDaysNorth
         void FoodMenu()
         {
             if(Cook.waiting) Offer(Job.Lift,"Pick up coffee");
-            else if(Cook.filter) Offer(Job.Pour,"Pour through filter");
+            else if(Cook.filter) Offer(Job.Pour,"Pour coffee");
             else if(Cook.CanBrew && Cook.grounds>0) Offer(Job.Brew,"Prepare coffee");
             if(Cook.meal!=Recipe.None)
-                Offer(Cook.Ready?Job.Serve:Job.Status,Cook.Ready?"Eat "+Cook.meal:"Cooking "+FloorToInt(Cook.progress*100)+"%");
-            else if(Cook.Choice!=Recipe.None && Cook.ml>=250 && !Cook.raw && Cook.Available(Cook.Choice)>0)
+                Offer(Cook.Ready?Job.Serve:Job.Status,Cook.Ready?"Take "+Cook.meal:"Cooking "+FloorToInt(Cook.progress*100)+"%");
+            else if(Cook.portion==Recipe.None && Cook.Choice!=Recipe.None && Cook.ml>=250 && !Cook.raw && Cook.Available(Cook.Choice)>0)
                 Offer(Job.Add,Cook.Choice==Recipe.Oats?"Add maple oats":"Add potato hash");
         }
         void FoodEvent(Job job)
@@ -117,6 +119,7 @@ namespace SevenDaysNorth
                     Cook.ml-=250;
                     if(Cook.ml==0) { Cook.boiled=false; Cook.heat=0; }
                     Cook.filter=false; Cook.waiting=true; Cook.mug=250;
+                    if(State.held==Gear.Mug) State.Equip(Gear.None);
                     Cue(pourTrack);
                     break;
                 case Job.Lift:
@@ -129,17 +132,30 @@ namespace SevenDaysNorth
                 case Job.Add: Cook.AddMeal(); break;
                 case Job.Serve:
                     if(!Cook.Ready) return;
-                    State.nutrition=Min(100,State.nutrition+(Cook.meal==Recipe.Oats?36:46));
+                    Cook.portion=Cook.meal;
                     Cook.meal=Recipe.None; Cook.progress=0;
-                    Cue(bite);
-                    Say("Warm meal   /   "+State.nutrition.ToString("F0")+"% nutrition");
+                    State.Equip(Gear.Meal);
+                    Cue(clink);
+                    Say(Keys.use+"  Eat "+Cook.portion);
                     break;
+            }
+        }
+        void EatMeal()
+        {
+            if(State.held==Gear.Meal && Cook.portion!=Recipe.None)
+            {
+                State.nutrition=Min(100,State.nutrition+(Cook.portion==Recipe.Oats?36:46));
+                Cook.portion=Recipe.None;
+                State.Equip(Gear.None);
+                Cue(bite);
+                Say("Warm meal   /   "+State.nutrition.ToString("F0")+"% nutrition");
             }
         }
         void Sip()
         {
             if(State.held!=Gear.Mug || Cook.mug<=0 || Cook.waiting) return;
             Cook.mug-=50;
+            guiding=false;
             State.hydration=Min(100,State.hydration+2);
             Cook.alert=45;
             Cue(swallow);

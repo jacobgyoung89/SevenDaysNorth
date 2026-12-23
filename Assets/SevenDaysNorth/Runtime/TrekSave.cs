@@ -40,6 +40,13 @@ namespace SevenDaysNorth
                     value.camp=new CampState();
                     value.version=2;
                 }
+                if(value!=null && value.version==2 && value.camp?.kitchen!=null)
+                {
+                    // The old two kits already own the cookware. Only the new
+                    // lifted meal state is absent. No new stacks or supplies.
+                    value.camp.kitchen.portion=Recipe.None;
+                    value.version=3;
+                }
                 return value!=null && value.Valid(kit,cfg)?value:null;
             }
             catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)

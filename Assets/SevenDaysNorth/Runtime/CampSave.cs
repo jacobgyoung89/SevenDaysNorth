@@ -23,7 +23,7 @@ namespace SevenDaysNorth
             var k=kitchen;
             if(lit && burn<=0 || burn>0 && !Out(Site.Fire) ||
                 k.gas && (!Out(Site.Stove) || k.fuel<=0) || !Range(k.fuel,90)) return false;
-            if(!Range((int)k.vessel,3) || !Range((int)k.meal,2) || !Range(k.heat,1) || !Range(k.progress,1) ||
+            if(!Range((int)k.vessel,3) || !Range((int)k.portion,2) || (k.portion!=Recipe.None && k.meal!=Recipe.None) || !Range((int)k.meal,2) || !Range(k.heat,1) || !Range(k.progress,1) ||
                 !Range(k.ml,cfg.capacityMl) || !Range(k.mug,250) || k.mug%50!=0 ||
                 !Range(k.oats,3) || !Range(k.hash,2) || !Range(k.grounds,5) || !Range(k.alert,45)) return false;
             if(k.vessel!=Vessel.None && ((k.host!=Site.Fire && k.host!=Site.Stove) || !Out(k.host))) return false;
@@ -31,7 +31,7 @@ namespace SevenDaysNorth
                 k.vessel!=Vessel.Kettle && k.ml>250 || k.raw && k.boiled ||
                 k.ml==0 && (k.raw || k.boiled || k.heat>0) || k.boiled!=(k.heat==1)) return false;
             if(k.filter && !k.CanBrew || k.waiting && (k.mug!=250 || k.vessel!=Vessel.Kettle) ||
-                player.held==Gear.Mug && (k.mug==0 || k.waiting)) return false;
+                !Available(player.held)) return false;
             if(k.meal!=Recipe.None && (k.meal!=k.Choice || k.ml>0) || k.meal==Recipe.None && k.progress>0) return false;
             return true;
         }

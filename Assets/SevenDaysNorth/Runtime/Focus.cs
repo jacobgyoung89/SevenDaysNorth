@@ -109,6 +109,12 @@ namespace SevenDaysNorth
             return best;
         }
 
+        public bool ClearTo(Vector3 position)
+        {
+            var delta=position-eyes.transform.position;
+            return delta.sqrMagnitude>.001f && !FirstWorldHit(eyes.transform.position,delta.normalized,delta.magnitude);
+        }
+
         public bool CanReach(Collider item) => item && item.enabled && item.gameObject.activeInHierarchy &&
             Find(eyes.transform.position,eyes.transform.forward)==item;
 
@@ -117,6 +123,37 @@ namespace SevenDaysNorth
             if(!debug || observed) return;
             observed=candidate;
             reason="no - "+why;
+        }
+
+        IInspectable pending;
+        float downAt;
+
+        bool Route(IInspectable target,Collider hit,Keyboard keyboard,ref bool pressed)
+        {
+            if(target==null || !trip) { pending=null; return false; }
+            if(pending!=target) pending=null;
+            if(keyboard==null) return false;
+            var control=keyboard[key];
+            if(control.wasPressedThisFrame)
+            {
+                pending=target;
+                downAt=Time.unscaledTime;
+                pressed=false;
+            }
+            if(keyboard[trip.Keys.cycle].wasPressedThisFrame ||
+                (pending!=null && control.isPressed && Time.unscaledTime-downAt>=.32f))
+            {
+                pending=null;
+                prompt=null;
+                trip.ShowActions(target,hit);
+                return true;
+            }
+            if(pending!=null && control.wasReleasedThisFrame)
+            {
+                pending=null;
+                pressed=true;
+            }
+            return false;
         }
 
         void LateUpdate()
@@ -149,14 +186,15 @@ namespace SevenDaysNorth
                 if(!eyes || !eyes.isActiveAndEnabled) reason="no - camera inactive";
                 else if(blocked) reason=trip.Blocked?"no - menu open":"no - action running";
                 else if(!locked) reason="no - click Game view";
-                else if(!scan) reason="water interaction";
+                else if(!scan) reason=trip.ContextOnly?"camp interaction":"water interaction";
                 else if(full) reason="no - food pouch full";
                 else if(focused) reason=null;
                 else if(!observed && direct) reason=direct.TryGetComponent<IInspectable>(out _)?
                     "no - outside reach":"no - no interaction on center hit";
             }
-            if(!available)
+            if(!available || (trip && trip.ConsumedFrame==Time.frameCount))
             {
+                pending=null;
                 prompt=null;
                 fill=false;
                 waitForRelease=true;
@@ -165,6 +203,8 @@ namespace SevenDaysNorth
             bool pressed=(keyboard!=null && keyboard[key].wasPressedThisFrame) ||
                 (!waitForRelease && mouse!=null && mouse.leftButton.wasPressedThisFrame);
             if(mouse==null || !mouse.leftButton.isPressed) waitForRelease=false;
+            var targetAction=trip && trip.Interior?(IInspectable)trip.Interior:focused?focused.GetComponent<IInspectable>():null;
+            if(Route(targetAction,focused,keyboard,ref pressed)) return;
             if(trip && trip.ContextOnly && trip.SpecialFocus(pressed,out prompt)) { fill=false; return; }
             if(!scan)
             {
@@ -175,7 +215,7 @@ namespace SevenDaysNorth
             }
             fill=false;
             if(!focused) { prompt=null; return; }
-            var action=focused.GetComponent<IInspectable>();
+            var action=targetAction;
             prompt=action.Verb==FieldVerb.PickUp?(full?"Oat bar\nFood pouch full":pickupPrompt):prefix+action.Prompt;
             if(pressed && !full)
             {

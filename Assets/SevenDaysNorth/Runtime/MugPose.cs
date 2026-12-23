@@ -6,13 +6,17 @@ namespace SevenDaysNorth
 {
     public sealed partial class HeldGear
     {
-        Transform spoon,wisp,pourCup;
+        Transform spoon,wisp,pourCup,coffee;
         void Tableware(GameObject go,Gear gear)
         {
             bool mug=gear==Gear.Mug;
-            ShowMesh(go,(mug?CookArt.Cup(true):CookArt.Dish()).f.Finish(gear.ToString()),plain);
+            ShowMesh(go,(mug?CookArt.Cup(false):CookArt.Dish()).f.Finish(gear.ToString()),plain);
             if(mug)
             {
+                var surface=new Craft();
+                surface.Drum(.1015f,.05f,.001f,0x502716);
+                coffee=Part("Coffee surface",go.transform).transform;
+                ShowMesh(coffee.gameObject,surface.f.Finish("Coffee"),plain);
                 wisp=Part("Warm coffee",go.transform).transform;
                 ShowMesh(wisp.gameObject,CookArt.Steam().f.Finish("Vapour"),plain);
             }
@@ -20,14 +24,15 @@ namespace SevenDaysNorth
             {
                 var s=new Craft();
                 s.Rod(zero,right*.159f,.006f,0xb8bbb3);
-                s.Drum(0,.024f,.008f,0xa7aba3);
+                s.Oval(zero,new Vector3(.032f,.008f,.022f),0xa7aba3);
+                s.Oval(right*.14f,new Vector3(.034f,.006f,.012f),0xb8bbb3);
                 s.Drum(.007f,.019f,.016f,0xd6994b);
                 spoon=Part("Spoon",go.transform).transform;
                 ShowMesh(spoon.gameObject,s.f.Finish("Spoon"),plain);
             }
         }
 
-        void TablePose()
+        void TablePose(int ml)
         {
             var t=models[visible].transform;
             float drop=.46f*(1-SmoothStep(0,1,lift));
@@ -40,7 +45,8 @@ namespace SevenDaysNorth
                 arms.Attach(t,false,TrailArms.Grip.Torch,new Vector3(.092f,.054f,0),Quaternion.identity);
                 wisp.localPosition=up*(.109f+Repeat(Time.time*.046f,.043f));
                 wisp.localScale=one*(.77f+.16f*Sin(Time.time*4));
-                wisp.gameObject.SetActive(sip<.55f);
+                wisp.gameObject.SetActive(ml>0 && sip<.55f);
+                coffee.gameObject.SetActive(ml>0);
             }
             else
             {

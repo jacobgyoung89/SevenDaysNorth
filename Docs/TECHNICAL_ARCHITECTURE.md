@@ -86,7 +86,7 @@ Focus uses a reusable 24-hit buffer and 0.16 m sphere sweep with a separate visi
 
 ## Milestone 4 | Camping
 
-The Day01_Wilderness player owns the simulation through partial Backpack classes. CampPoint implements IInspectable. Focus retains its player exclusion, sight ray and cursor checks. Camp points measure proximity to the accessible face of a collider. The preview and tent interior use the same focus input and prompt. Job options are rebuilt from current ownership. X cycles, E or a left click begins one FieldAction. The commit checks eligibility and reach again. Menus and Q cancel in-flight work. Look beyond the prop for movement and timing problems during a manual review.
+The Day01_Wilderness player owns the simulation through partial Backpack classes. CampPoint implements IInspectable. Focus retains its player exclusion, sight ray and cursor checks. Camp points measure proximity to the accessible face of a collider. The preview and tent interior use the same focus input and prompt. Job options are rebuilt from current ownership. Hold E or press X for ActionList. A short E release or left click begins the primary FieldAction. The commit checks eligibility and reach again. Menus and Q cancel in-flight work. Look beyond the prop for movement and timing problems during a manual review.
 
 CampState holds four fixed slots in Site order (pack, tent, fire and stove). An inactive model also serves as its placement preview with collision disabled. Nine ground samples test footprint relief and clearance. The placement check also tests shoreline distance, generated obstacles, nearby vegetation and minimum separation. Pack and tent models use batched local facets. The controller stays at the exterior return point during the tent camera transition. Seat and sleep poses share the same player camera. Cooking, rest and camp visuals have no secondary camera.
 
@@ -97,3 +97,9 @@ Kitchen owns one vessel on a specified heat source. It tracks integer water volu
 TrekSave migrates a v1 walk to v2 in memory and preserves the explicit write and backup flow. The four deployment slots and the 30-bit windfall collection mask are persistent identifiers. Never reorder them without migration. A preview or unfinished action is discarded on load. A committed action survives once. ClearForRestore checks the saved footprint arrangement and player clearance before replacing the walk. Current sites are temporarily excluded. Serialized data rejects inconsistent heat, sleeping, vessel and supply states.
 
 Run WildernessChecks.Run with the normal batch arguments for all checks or add -northCamp for the camp sequence. QA writes under Library, including the legacy, intermediate and packed test slots. Controlled player placement and direct action steps cover state transitions. Live input and subjective comfort need separate review.
+
+### Camping 4.1
+
+PackCatalog presents individual cooking items over the original ownership counts. Component masses partition the original kits. Carry and CampHands share the existing action events with Camp, which rechecks placement and transfers ownership at commit. CoffeeGuide derives its next instruction from kitchen state. Prepared food survives stowing. Version 3 reads version 2 camp data and version 1 walks. Ordinary elapsed time and the explicit sleep interval charge needs separately.
+
+TrailLegs solves boot contacts and knee bends. CampCraft builds the shelter and gear locally. Hearth animates shared-material meshes near the fire. WildernessChecks exercises Day01_Wilderness including old save imports, action cancellation and meal recovery.

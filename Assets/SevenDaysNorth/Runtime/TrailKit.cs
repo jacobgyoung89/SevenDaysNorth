@@ -6,7 +6,7 @@ using static UnityEngine.Mathf;
 namespace SevenDaysNorth
 {
     // Slot numbers are part of save version 1 and match TrailKit.json.
-    public enum Gear { None=-1, Pack, Map, Compass, Bottle, Food, Light, Journal, Tent, Bag, Coffee, Cook, Rod, Aid, Fire, Watch, Work, Mug, Meal }
+    public enum Gear { None=-1, Pack, Map, Compass, Bottle, Food, Light, Journal, Tent, Bag, Coffee, Cook, Rod, Aid, Fire, Watch, Work, Mug, Meal, Stove, Gas, Kettle, Pot, Pan, Spoon, Grounds, Wood, Oats, Hash }
 
     [Serializable]
     public class Bindings
@@ -34,6 +34,7 @@ namespace SevenDaysNorth
         [Range(0,1.4f)] public float handlingMotion=1;
         [Range(0,1)] public float cameraMotion=.3f;
         [Range(-180,180)] public float northYaw;
+        public bool coffeeGuide=true;
         public bool showPosition, highBeamShadows;
         public string trailLabel="Trailhead", lakeLabel="Loon Lake", bendLabel="Birch Bend";
         [Range(.4f,2)] public float actionDuration=1;
@@ -49,7 +50,8 @@ namespace SevenDaysNorth
         [Min(1)] public int sipMl=200;
         [Min(1)] public float batterySeconds=900;
         [Min(0)] public float gameMinutesPerSecond=.2f;
-        [Min(0)] public float waterPerHour=18, nutritionPerHour=11, fatiguePerHour=8, restPerHour=28;
+        [Min(0)] public float waterPerHour=5, nutritionPerHour=3.5f, fatiguePerHour=4, restPerHour=4;
+        [Min(0)] public float seatedWater=2.6f,seatedFood=2,seatedEnergy=2,sleepWater=1.7f,sleepFood=1.25f,sleepEnergy=10;
         [Min(0)] public float sprintCost=6, recovery=7, walkCost=.3f, loadPenalty=.006f;
         [Range(1,50)] public float lowThreshold=25;
         [Range(1,50)] public float resumeSprint=20;
@@ -97,7 +99,7 @@ namespace SevenDaysNorth
         public static TrekState New(TrailKit kit,TrekSettings cfg,Vector3 start,float heading)
         {
             return new TrekState {
-                version=2,day=1,held=Gear.None,position=start,yaw=heading,
+                version=3,day=1,held=Gear.None,position=start,yaw=heading,
                 counts=Array.ConvertAll(kit.items,i=>i.count),waterMl=cfg.capacityMl,
                 battery=cfg.batterySeconds,hydration=80,nutrition=78,energy=90,stamina=100
             };
@@ -105,7 +107,7 @@ namespace SevenDaysNorth
 
         public bool Valid(TrailKit kit,TrekSettings cfg)
         {
-            if(version!=2 || camp==null || !camp.Valid(this,cfg) || day!=1 || counts==null || counts.Length!=kit.items.Length ||
+            if(version!=3 || camp==null || !camp.Valid(this,cfg) || day!=1 || counts==null || counts.Length!=kit.items.Length ||
                 discoveries<0 || discoveries>7 || page<0 || page>2 ||
                 waterMl<0 || waterMl>cfg.capacityMl || (untreated && waterMl==0) ||
                 !In(battery,cfg.batterySeconds) || !In(minutes,10000000) ||
@@ -120,11 +122,13 @@ namespace SevenDaysNorth
 
         static bool In(float value,float max) => value>=0 && value<=max;
         public static bool Handheld(Gear g) => g==Gear.Map || g==Gear.Compass || g==Gear.Bottle ||
-            g==Gear.Light || g==Gear.Journal || g==Gear.Watch || g==Gear.Mug;
+            g==Gear.Light || g==Gear.Journal || g==Gear.Watch || g==Gear.Mug || g==Gear.Meal || Portable(g);
+        public static bool Portable(Gear g)=>g==Gear.Tent || g==Gear.Bag || g==Gear.Fire || g==Gear.Pack ||
+            g==Gear.Stove || g==Gear.Kettle || g==Gear.Pot || g==Gear.Pan || g==Gear.Wood;
         public bool Equip(Gear g)
         {
             if(g!=Gear.None && (!Handheld(g) || (g<=Gear.Fire && counts[(int)g]<1))) return false;
-            if(g==Gear.Mug && (camp.kitchen.mug<=0 || camp.kitchen.waiting)) return false;
+            if(!camp.Available(g)) return false;
             held=g;
             if(g!=Gear.Light) beam=false;
             return true;
@@ -173,16 +177,16 @@ namespace SevenDaysNorth
         public float Pace(float load,TrekSettings cfg) =>
             Clamp(1-load*cfg.loadPenalty,.82f,1)*Lerp(.88f,1,energy/cfg.lowThreshold);
 
-        public void Rest(float elapsed,bool sleep)
+        public void Rest(float elapsed,bool sleep,TrekSettings cfg)
         {
             minutes+=elapsed;
             camp.kitchen.alert=Max(0,camp.kitchen.alert-elapsed);
             float hours=elapsed/60;
-            hydration=Max(0,hydration-hours*(sleep?1.7f:2.6f));
-            nutrition=Max(0,nutrition-hours*(sleep?1.25f:2));
-            energy=Min(100,energy+hours*(sleep?10:2));
-            stamina=Min(100,stamina+elapsed*3);
-            if(stamina>=40) tired=false;
+            hydration=Max(0,hydration-hours*(sleep?cfg.sleepWater:cfg.seatedWater));
+            nutrition=Max(0,nutrition-hours*(sleep?cfg.sleepFood:cfg.seatedFood));
+            energy=Min(100,energy+hours*(sleep?cfg.sleepEnergy:cfg.seatedEnergy));
+            stamina=Min(100,stamina+elapsed*cfg.recovery*.5f);
+            if(stamina>=cfg.resumeSprint) tired=false;
         }
 
         public void Tick(float dt,bool moving,bool running,float load,TrekSettings cfg)
@@ -191,9 +195,9 @@ namespace SevenDaysNorth
             minutes+=elapsed;
             camp.kitchen.alert=Max(0,camp.kitchen.alert-elapsed);
             float hours=elapsed/60;
-            hydration=Max(0,hydration-hours*cfg.waterPerHour*(running?1.6f:1));
-            nutrition=Max(0,nutrition-hours*cfg.nutritionPerHour);
-            energy=Clamp(energy+hours*(moving?-cfg.fatiguePerHour*(camp.kitchen.alert>0?.8f:1):camp.seated?Min(6,cfg.restPerHour):Min(2,cfg.restPerHour)),0,100);
+            hydration=Max(0,hydration-hours*(camp.seated?cfg.seatedWater:cfg.waterPerHour)*(running?1.6f:1));
+            nutrition=Max(0,nutrition-hours*(camp.seated?cfg.seatedFood:cfg.nutritionPerHour));
+            energy=Clamp(energy+hours*(moving?-cfg.fatiguePerHour*(camp.kitchen.alert>0?.8f:1):camp.seated?cfg.seatedEnergy:cfg.restPerHour),0,100);
             float recharge=cfg.recovery*Lerp(.45f,1,Min(energy,Min(hydration,nutrition))/cfg.lowThreshold);
             float cost=running?cfg.sprintCost*(1+load*cfg.loadPenalty*2):
                 moving?cfg.walkCost-recharge*.55f:-recharge;

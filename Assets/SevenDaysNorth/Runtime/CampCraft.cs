@@ -31,64 +31,183 @@ namespace SevenDaysNorth
             }
             Pair(x,y,z); Pair(z,x,y); Pair(y,z,x);
         }
+        public void Oval(Vector3 p,Vector3 radius,int color,int count=12)
+        {
+            Vector3 V(int i,int j)
+            {
+                float u=i*PI*2/count,v=j*PI/6;
+                return p+Vector3.Scale(radius,new Vector3(Cos(u)*Sin(v),Cos(v),Sin(u)*Sin(v)));
+            }
+            for(int i=0;i<count;i++) for(int j=0;j<6;j++)
+            {
+                var a=V(i,j); var b=V(i+1,j); var c=V(i+1,j+1); var d=V(i,j+1);
+                f.Triangle(a,b,c,Paint(color)); f.Triangle(a,c,d,Paint(color));
+            }
+        }
+        public void Hoop(float y,float radius,float thickness,int color,int n=20)
+        {
+            for(int j=0;j<n;j++) Rod(up*y+Radial(j*2*PI/n)*radius,up*y+Radial((j+1)*2*PI/n)*radius,thickness,color);
+        }
         public void Rucksack()
         {
-            Drum(0,.18f,.09f,0x263329,.215f);
-            Drum(.09f,.215f,.43f,0x4f6542,.19f);
-            Drum(.52f,.20f,.085f,0x2e493a,.175f);
-            Block(new Vector3(0,.24f,-.19f),new Vector3(.26f,.235f,.105f),0x6c704b);
-            Block(new Vector3(0,.35f,-.20f),new Vector3(.276f,.044f,.11f),0x364c38);
+            Oval(up*.31f,new Vector3(.198f,.36f,.152f),0x485e3f);
+            Oval(up*.123f,new Vector3(.201f,.117f,.163f),0x263d34);
+            Oval(up*.55f,new Vector3(.213f,.116f,.173f),0x587052);
+            Oval(up*.32f+back*.107f,new Vector3(.152f,.184f,.10f),0x687050);
+            Oval(up*.431f+back*.165f,new Vector3(.143f,.054f,.046f),0x344839);
             for(int i=-1;i<=1;i+=2)
             {
-                float x=i*.095f;
-                Rod(new Vector3(x,.1f,.17f),new Vector3(x,.42f,.31f),.029f,0x252f24);
-                Rod(new Vector3(x,.42f,.31f),new Vector3(x,.55f,.13f),.029f,0x252f24);
-                Block(new Vector3(x,.437f,-.185f),new Vector3(.034f,.29f,.026f),0x302e23);
-                Block(new Vector3(x,.39f,-.207f),new Vector3(.048f,.046f,.027f),0xc88a49);
+                var x=right*(i*.093f);
+                Oval(x*1.91f+up*.224f,new Vector3(.067f,.146f,.084f),0x394b33);
+                for(int j=0;j<10;j++)
+                {
+                    Vector3 Strap(float t)=>x+up*(.11f+.43f*t)+forward*(.106f+.138f*Sin(PI*t));
+                    Rod(Strap(j*.1f),Strap((j+1)*.1f),.024f,0x28342b);
+                }
+                Rod(x+up*.38f+back*.189f,x+up*.56f+back*.149f,.012f,0x242a20);
+                Rod(x+up*.56f+back*.149f,x+up*.65f,.012f,0x282b26);
+                Block(x+up*.405f+back*.199f,new Vector3(.039f,.048f,.019f),0xc69956);
+                Block(x+up*.405f+back*.211f,new Vector3(.022f,.021f,.007f),0x282921);
+                for(int j=0;j<4;j++)
+                    Rod(right*(.066f*i)+up*(.21f+.051f*j)+back*.193f,left*(.066f*i)+up*(.261f+.051f*j)+back*.193f,.0045f,0xbbb082);
             }
-            Rod(new Vector3(-.26f,.65f,0),new Vector3(.26f,.65f,0),.085f,0xb58149);
+            Rod(left*.244f+up*.66f,right*.244f+up*.66f,.073f,0xb88249);
+            foreach(int i in new[]{-1,1})
+            {
+                var end=right*.245f*i+up*.66f;
+                Oval(end,new Vector3(.005f,.073f,.073f),0x986034);
+                for(int j=0;j<29;j++)
+                {
+                    Vector3 P(int k)=>end+right*.006f*i+(up*Cos(.49f*k)+forward*Sin(.49f*k))*(k*.0024f);
+                    Rod(P(j),P(j+1),.004f,0xdeb471);
+                }
+                Rod(right*i*.095f+up*.66f,right*i*.119f+up*.66f,.078f,0x323327);
+            }
+        }
+        // Tensioned tunnel with a swept front arch and low rear hoop.
+        static Vector3 Fly(int j,int row)
+        {
+            float a=PI*j/16,t=row/8f;
+            float span=.805f-.21f*t+.048f*Sin(PI*t);
+            float h=1.09f-.45f*t+.285f*Sin(PI*t);
+            float tension=.018f*Sin(a*6)*Sin(PI*t);
+            return new Vector3((span+tension)*Cos(a),.065f+Sin(a)*(h+tension),
+                -1.1f+2.2f*t+(.24f-.36f*t)*Sin(a));
         }
         public void Shelter()
         {
-            Block(down*.16f,new Vector3(1.66f,.39f,2.26f),0x443e32);
-            Vector3 Arch(float t,float z)=>new Vector3(.82f*Cos(t),.04f+1.25f*Sin(t),z);
-            for(int i=0;i<12;i++)
+            for(int i=0;i<16;i++)
             {
-                float a=i*PI/12,b=(i+1)*PI/12;
-                var l=Arch(a,-1.1f); var r=Arch(b,-1.1f);
-                var m=Arch(a,1.1f); var n=Arch(b,1.1f);
-                Panel(l,r,n,m,i<2||i>=10?0x90421f:i%3==0?0xcc5d25:0xe17a2e);
-                Panel(m,n,forward*1.1f,forward*1.1f,0xb55322);
-                Rod(l,r,.024f,0x382e27); Rod(m,n,.021f,0x362e22);
-                Rod(Arch(a,0),Arch(b,0),.014f,0xe4c296);
-                if(i==2||i==10) Rod(l,m,.012f,0x673623);
+                for(int k=0;k<8;k++)
+                {
+                    var a=Fly(i,k); var b=Fly(i+1,k); var c=Fly(i+1,k+1); var d=Fly(i,k+1);
+                    Panel(a,b,c,d,i<2||i>=14?0x913e21:(i+k)%4==0?0xd86828:0xdf732c);
+                    if(i==2||i==14||i==8) Rod(a,d,.007f,0x7b351c);
+                    if(k==0||k==3||k==7)
+                    {
+                        Rod(a,b,.015f,0x393532);
+                        Rod(a+up*.009f,b+up*.009f,.006f,0xc49867);
+                    }
+                }
+                var e=Fly(i,8); var g=Fly(i+1,8);
+                var center=new Vector3(0,.055f,1.1f);
+                var l=Vector3.Lerp(e,center,.36f); var r=Vector3.Lerp(g,center,.36f);
+                Panel(e,g,r,l,i>=5 && i<=10?0x424747:0xc45823);
+                Panel(l,r,center,center,0xba5221);
+                Rod(l,r,.006f,0x693421);
             }
-            Rod(new Vector3(0,1.29f,-1.13f),new Vector3(0,1.29f,1.13f),.021f,0x533d30);
-            for(int x=-1;x<=1;x+=2) for(int z=-1;z<=1;z+=2)
+            for(int k=0;k<8;k++)
             {
-                var stake=new Vector3(1.04f*x,0,1.15f*z);
-                Rod(stake-up*.09f,stake+up*.085f,.014f,0x999587);
-                Rod(stake+up*.07f,new Vector3(.71f*x,.67f,1.09f*z),.006f,0xeccc82);
+                var a=Fly(0,k); var b=Fly(16,k); var c=Fly(16,k+1); var d=Fly(0,k+1);
+                Panel(a,b,c,d,0x3c3931);
+                foreach(int j in new[]{0,16})
+                {
+                    a=Fly(j,k); b=Fly(j,k+1);
+                    Panel(a,b,b+down*.42f,a+down*.42f,0x423b2f);
+                    Rod(a,b,.014f,0x292b22);
+                }
+            }
+            foreach(int k in new[]{0,8})
+            {
+                var a=Fly(0,k); var b=Fly(16,k);
+                Panel(a,b,b+down*.4f,a+down*.4f,0x44382e);
+                foreach(int j in new[]{2,14})
+                {
+                    var p=Fly(j,k);
+                    var stake=new Vector3(j==2?1.038f:-1.038f,0,k==0?-1.14f:1.14f);
+                    Rod(stake+down*.27f,stake+up*.063f,.013f,0x857d6c);
+                    Rod(stake+up*.05f,p,.005f,0xf4c064);
+                    Rod(p,Vector3.Lerp(p,stake,.17f),.009f,0x633820);
+                }
             }
         }
         public void Door()
         {
-            for(int i=0;i<12;i++)
+            var center=new Vector3(0,.066f,-1.1f);
+            for(int i=0;i<16;i++)
             {
-                Vector3 Edge(int j)=>new Vector3(.82f*Cos(j*PI/12),.04f+1.25f*Sin(j*PI/12),-1.10f);
-                Panel(Edge(i),Edge(i+1),back*1.10f,back*1.10f,i<6?0xc45721:0xbb501e);
+                var a=Fly(i,0); var b=Fly(i+1,0);
+                var l=Vector3.Lerp(a,center,.24f); var r=Vector3.Lerp(b,center,.24f);
+                Panel(a,b,r,l,i>=4&&i<12?0x393f3b:0xa84922);
+                Panel(l,r,center,center,i<8?0xce6026:0xdc712c);
+                Rod(l+back*.005f,r+back*.005f,.011f,0x532c21);
+                if(i>=4&&i<12)
+                    for(int n=0;n<4;n++)
+                    {
+                        float u=n*.25f;
+                        Rod(Vector3.Lerp(a,b,u),Vector3.Lerp(l,r,u),.002f,0x776f5a);
+                    }
             }
-            Rod(back*1.105f,back*1.105f+up*1.29f,.017f,0x36291e);
-            Block(new Vector3(0,.42f,-1.13f),new Vector3(.038f,.12f,.017f),0xffcc77);
+            var tip=Fly(8,0)+back*.012f;
+            Rod(center+back*.012f,tip,.013f,0x382a24);
+            for(int j=0;j<23;j++)
+            {
+                var p=Vector3.Lerp(center,tip,j/24f)+back*.014f;
+                Rod(p-left*.008f,p+left*.008f,.003f,0xb5a28c);
+            }
+            var zip=Vector3.Lerp(center,tip,.43f)+back*.02f;
+            Rod(zip,zip+down*.071f+right*.03f,.006f,0xffc34c);
+            Rod(zip,zip+down*.071f+left*.012f,.006f,0xffc34c);
         }
+
         public void Quilt()
         {
-            for(int i=0;i<14;i++)
+            // Separate crown and side widths keep the footbox rounded and the back flat.
+            Vector3 Shell(float t,float a)
             {
-                float z=-.88f+i*.13f,w=.24f+.12f*i/14;
-                Rod(new Vector3(-w,.115f,z),new Vector3(w,.115f,z),.08f,i%2==0?0x386268:0x416e70);
+                float width=.205f+.162f*SmoothStep(0,1,t*1.46f);
+                float end=Sqrt(Clamp01(Min(t*15,(1-t)*9)));
+                float loft=.10f+.022f*Sin(PI*t)+.016f*Sin(PI*26*t);
+                return new Vector3(width*Cos(a)*end,.171f+loft*end*Sin(a),-1.035f+2.045f*t);
             }
-            Block(new Vector3(0,.14f,.91f),new Vector3(.57f,.17f,.3f),0xd2ad72);
+            for(int k=0;k<52;k++)
+            {
+                float t=k/52f,s=(k+1)/52f;
+                for(int i=0;i<16;i++)
+                {
+                    float a=i*PI/8,b=(i+1)*PI/8;
+                    var p=Shell(t,a); var q=Shell(t,b);
+                    Panel(p,q,Shell(s,b),Shell(s,a),k>43?0x223b42:i>=8?0x23383a:k%4<2?0x35676b:0x41777a);
+                    if(k%4==3 && i<8) Rod(p,q,.0025f,0x233e43);
+                }
+                if(k>6 && k<44) Rod(Shell(t,.42f),Shell(s,.42f),.009f,0xe7ac55);
+            }
+            for(int j=0;j<24;j++)
+            {
+                Vector3 Hood(float a)=>new Vector3(.26f*Cos(a),.274f+.045f*Sin(a),.727f+.217f*Sin(a));
+                Rod(Hood(j*PI/12),Hood((j+1)*PI/12),.072f,0x406e72);
+            }
+            Rod(new Vector3(.324f,.226f,.58f),new Vector3(.337f,.247f,.51f),.012f,0xf8c05e);
+        }
+        public void Roll()
+        {
+            for(int j=0;j<6;j++) Rod(left*(.15f-j*.05f),left*(.098f-j*.05f),.085f+.004f*Sin(j),0x396568);
+            foreach(float x in new[]{-.106f,.106f}) Rod(right*x,right*(x+.019f),.092f,0x243331);
+            for(int i=0;i<45;i++)
+            {
+                Vector3 Spiral(int n)=>new Vector3(.154f,.0018f*n*Sin(n*.42f),.0018f*n*Cos(n*.42f));
+                Rod(Spiral(i),Spiral(i+1),.005f,0x80a29b);
+            }
         }
     }
 }

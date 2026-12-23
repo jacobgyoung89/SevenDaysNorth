@@ -7,9 +7,13 @@
 
 First-person equipment handling, eating, drinking and contextual pickups are complete. The creator successfully playtested the corrected oat bar pickup in Day01_Wilderness and approved both milestones for backup.
 
-### Milestone 4 — implemented locally, awaiting playtest
+### Milestone 4 — camping, coffee and cooking playtested
 
-Camping, coffee and cooking are ready for a creator walk through Day01_Wilderness. Check equipment placement, fire and stove use, water accounting, seated coffee, overnight transitions, packing, save compatibility and Low frame pacing. Hold publication until approval.
+The creator confirmed the core camping loop works.
+
+### Milestone 4.1 — implemented locally, awaiting creator review
+
+Check the new lower body, tent, sleeping bag, fire and gear at close range. Walk through held placement, action selection, guided coffee, both recipes, needs and save recovery using README.md. Review Low frame pacing on the target laptop. Hold GitHub publication and further milestones for approval.
 
 ## Deferred ideas
 

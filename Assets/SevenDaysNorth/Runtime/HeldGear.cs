@@ -134,6 +134,7 @@ namespace SevenDaysNorth
             var f=new Facets();
             void Ring(float y,float r,float height,float top,int color)
                 => f.Round(Vector3.up*y,r,height,Paint(color),top,24);
+            if(TrekState.Portable(g)) { PortableModel(go,g); return go; }
             switch(g)
             {
                 case Gear.Meal:
@@ -270,7 +271,8 @@ namespace SevenDaysNorth
             else lift=MoveTowards(lift,1,dt*rate);
             action=Max(0,action-dt);
             arms.BeginFrame();
-            if(visible==Gear.Mug || visible==Gear.Meal) { TablePose(); arms.EndFrame(); return; }
+            if(TrekState.Portable(visible)) { CarryPose(inspect,dt); arms.EndFrame(); return; }
+            if(visible==Gear.Mug || visible==Gear.Meal) { TablePose(state.camp.kitchen.mug); arms.EndFrame(); return; }
             if(visible==Gear.Work) { WorkPose(); arms.EndFrame(); return; }
             if(visible==Gear.Watch) { ReadWatch(state); arms.EndFrame(); return; }
             if(visible==Gear.None) { arms.EndFrame(); return; }
