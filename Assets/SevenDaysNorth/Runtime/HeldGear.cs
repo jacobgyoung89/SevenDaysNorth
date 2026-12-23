@@ -273,7 +273,7 @@ namespace SevenDaysNorth
             else lift=MoveTowards(lift,1,dt*rate);
             action=Max(0,action-dt);
             arms.BeginFrame();
-            if(visible==Gear.Camera){FrameShot(inspect,dt);arms.EndFrame();return;}
+            if(visible==Gear.Camera){FrameShot();arms.EndFrame();return;}
             if(visible==Gear.Rod){ RodPose(); arms.EndFrame(); return; }
             if(TrekState.Portable(visible)) { CarryPose(inspect,dt); arms.EndFrame(); return; }
             if(visible==Gear.Mug || visible==Gear.Meal) { TablePose(state.camp.kitchen.mug); arms.EndFrame(); return; }

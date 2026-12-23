@@ -40,6 +40,7 @@ namespace SevenDaysNorth
         [Range(.01f,.4f)] public float sensitivity = .09f;
         public bool headBob = true;
         internal readonly List<Vector3> restSpots=new List<Vector3>();
+        internal readonly WildlifeMap wildlifeMap=new WildlifeMap();
         internal readonly List<Vector3> brush=new List<Vector3>();
         readonly List<Mesh> meshes = new List<Mesh>();
         Material material;
@@ -170,6 +171,7 @@ namespace SevenDaysNorth
             foreach (var mesh in meshes) Release(mesh);
             meshes.Clear();
             brush.Clear();
+            wildlifeMap.Clear();
             restSpots.Clear();
             foreach (var m in shared) Release(m);
             shared.Clear();

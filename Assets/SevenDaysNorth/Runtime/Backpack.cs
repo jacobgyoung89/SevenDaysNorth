@@ -65,6 +65,7 @@ namespace SevenDaysNorth
             breath=Sound(4,.95f);
             PlaceStops();
             Signs();
+            ReadHabitat();
             BuildCamp();
             soundscape=GetComponent<ForestSound>();
             SkyTime();
@@ -145,6 +146,7 @@ namespace SevenDaysNorth
         public void Equip(Gear item)
         {
             if(Action.Busy || !State.Equip(item)) return;
+            if(item!=Gear.Camera) ExitFinder();
             if(item!=Gear.Rod) Retrieve();
             inspect=false;
             if(Cook.filter) FoodView();
@@ -160,7 +162,9 @@ namespace SevenDaysNorth
             if(deploy.HasValue) { Preview(deploy.Value); return; }
             switch(item)
             {
-                case Gear.Camera: Shutter(); return;
+                case Gear.Camera:
+                    if(!Framing && !(Mouse.current?.rightButton.isPressed??false)) Shutter();
+                    return;
                 case Gear.Meal:
                     if(State.held==Gear.Meal && Cook.portion!=Recipe.None) Action.Begin(FieldVerb.Dine,Gear.Meal,1.9f*Settings.actionDuration,.68f);
                     return;
@@ -304,7 +308,7 @@ namespace SevenDaysNorth
 
         void Open(Panel value)
         {
-            if(value!=Panel.Walk) { CancelAction(); Retrieve(); }
+            if(value!=Panel.Walk) { ExitFinder(); CancelAction(); Retrieve(); }
             panel=value;
             Cursor.lockState=Blocked?CursorLockMode.None:CursorLockMode.Locked;
             Cursor.visible=Blocked;
@@ -370,6 +374,7 @@ namespace SevenDaysNorth
             var p=transform.position;
             float dt=Time.deltaTime;
             PoseRest(dt);
+            FinderInput(dt);
             Survey(dt);
             travel=new Vector2(body.velocity.x,body.velocity.z).magnitude;
             if(!Blocked && Cursor.lockState==CursorLockMode.Locked)
@@ -396,6 +401,7 @@ namespace SevenDaysNorth
             UpdateHearth(minutes);
             SkyTime();
             Animate(dt,travel,inspect || (Mouse.current?.rightButton.isPressed??false));
+            if(pressingShutter){pressingShutter=false;Shutter();}
         }
 
         public bool Save(TrekSave target)
@@ -415,6 +421,14 @@ namespace SevenDaysNorth
                Abs(ground.point.y-p.y)>.7f) return false;
             p.y=ground.point.y+.12f;
             if(!ClearForRestore(data,p)) return false;
+            // Ambient residents are transient. Never load the capsule or camp
+            // inside a blocker belonging to the previous walk.
+            foreach(var resident in residents)
+            {
+                resident.awake=false;
+                resident.rig.root.gameObject.SetActive(false);
+            }
+            survey=0;
             body.enabled=false;
             transform.SetPositionAndRotation(p,Quaternion.Euler(0,data.yaw,0));
             body.enabled=true;
@@ -422,6 +436,7 @@ namespace SevenDaysNorth
             hiker.RestoreLook(data.pitch);
             hiker.Water=new Wading(body,new[]{lake},owner.wading,Northwoods.Spawn);
             Retrieve();
+            ExitFinder();
             draft=""; loaded=null;
             State=data;
             fastRest=guiding=false;
@@ -438,7 +453,11 @@ namespace SevenDaysNorth
             return true;
         }
 
-        void Cue(AudioClip sound) => voice.PlayOneShot(sound,owner.ambience*.47f);
+        void Cue(AudioClip sound)
+        {
+            voice.PlayOneShot(sound,owner.ambience*.47f);
+            WildlifeNoise(transform.position,sound==click?.72f:.35f);
+        }
         static AudioClip Sound(int type,float duration)
         {
             const int rate=16000;

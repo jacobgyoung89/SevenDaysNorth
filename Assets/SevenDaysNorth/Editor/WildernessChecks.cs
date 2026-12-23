@@ -520,9 +520,57 @@ namespace SevenDaysNorth.Editor
                 camera.transform.position=target+new Vector3(2.32f,.42f,1.13f)*scale;
                 camera.transform.LookAt(target);
                 Capture(camera,"Wild"+kind);
+                if(kind==WildKind.Whitetail)
+                {
+                    b.Equip(Gear.Camera);
+                    var folder="Library/WildPhoto"+Guid.NewGuid().ToString("N");
+                    int recordsBefore=b.State.book.subjects.Count;
+                    Test(b.Shutter(folder) && b.State.book.subjects.Count==recordsBefore+1 &&
+                        b.State.book.subjects[recordsBefore].species==kind,"visible subject");
+                    var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    wall.transform.position=camera.transform.position+camera.transform.forward*.8f;
+                    wall.transform.rotation=camera.transform.rotation;
+                    wall.transform.localScale=new Vector3(10,10,.12f);
+                    Test(b.Shutter(folder) && b.State.book.subjects.Count==recordsBefore+1,"hidden subject");
+                    wall.transform.position+=camera.transform.right*5;
+                    int mask=b.State.book.photographed;
+                    Test(b.Shutter(folder) && b.State.book.subjects.Count==recordsBefore+2 &&
+                        b.State.book.photographed==mask,"partial subject and duplicate discovery");
+                    wall.SetActive(false);
+                    UnityEngine.Object.Destroy(wall);
+                    camera.transform.rotation=Quaternion.LookRotation(camera.transform.position-target);
+                    Test(b.Shutter(folder) && b.State.book.subjects.Count==recordsBefore+2,"behind lens");
+                    Test(b.Save(slot) && slot.Read(b.Kit,b.Settings).book.subjects[recordsBefore].distance>0,"photo metadata");
+                    var lens=camera.fieldOfView;
+                    var origin=camera.transform.position;
+                    camera.transform.LookAt(target);
+                    var rotation=camera.transform.rotation;
+                    int beforeEdges=b.State.book.pictures.Count;
+                    foreach(float zoom in new[]{1f,b.Settings.maxZoom})
+                    {
+                        camera.fieldOfView=2*Mathf.Rad2Deg*Mathf.Atan(Mathf.Tan(lens*Mathf.Deg2Rad*.5f)/zoom);
+                        float half=Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f)*Vector3.Distance(origin,target);
+                        foreach(var edge in new[]{Vector3.up,Vector3.down,Vector3.left*camera.aspect,Vector3.right*camera.aspect})
+                        {
+                            camera.transform.position=origin+rotation*edge*half;
+                            Test(b.Shutter(folder),"clipped image "+edge);
+                        }
+                    }
+                    camera.transform.SetPositionAndRotation(origin,rotation);
+                    camera.fieldOfView=lens;
+                    var companion=b.SampleAnimal(4,pos+camera.transform.right*.86f,.06f);
+                    Test(b.Shutter(folder) && b.State.book.subjects.Count>recordsBefore+2,"multiple animals");
+                    companion.gameObject.SetActive(false);
+                    Test(b.State.book.pictures.Count==beforeEdges+9 &&
+                        b.State.book.pictures.Count==b.State.book.captions.Count &&
+                        Directory.GetFiles(folder,"*.jpg").Length==13,"consecutive JPEGs");
+                    Debug.Log("North QA photo edges, partial, duplicate, multiple, hidden and metadata passed");
+                    b.Equip(Gear.None);
+                }
                 animal.gameObject.SetActive(false);
             }
             Debug.Log("North QA evidence targeting and animal poses passed");
+            b.CheckRoutes();
         }
 
         static void CheckPickup(Backpack pack,Camera camera)

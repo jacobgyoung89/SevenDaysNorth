@@ -22,6 +22,7 @@ namespace SevenDaysNorth
                 for(int k=0;k<=5;k++) owner.brush.Add(Vector3.Lerp(start,end,k*.2f));
                 if(!stump) owner.restSpots.Add(Vector3.Lerp(start,end,.5f)+Y*.086f);
                 float radius=stump?.27f:R(.09f,.2f);
+                owner.wildlifeMap.Add(start,end,radius);
                 Limb(debris,start,end,radius,radius*.89f,Paint(0x544032),8);
                 Limb(debris,end,end+(end-start).normalized*.006f,radius*.87f,0,Paint(0xb29060),9);
                 for(int j=0;j<4;j++)
@@ -107,7 +108,7 @@ namespace SevenDaysNorth
 
         void Rock(Facets f,Vector3 p,float r)
         {
-            if(r>.21f) owner.brush.Add(p);
+            if(r>.21f) { owner.brush.Add(p); owner.wildlifeMap.Add(p,p,r); }
             if(r>.36f) owner.restSpots.Add(p+Y*r*.5f);
             forms.Tuft(f,p,new Vector3(r,r*.66f,r*.78f),Paint(0x777269)*R(.72f,1.12f),8);
             if(r>.33f && p.y>.3f)

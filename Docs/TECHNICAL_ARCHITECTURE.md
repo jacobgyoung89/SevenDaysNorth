@@ -113,3 +113,27 @@ Fishery queries WaterBody.DepthAt and tests segmented flight and line clearance.
 Version 4 upgrades older walks on read. JPEG files live outside JSON. The field journal loads one selected image at a time. Album.Shutter uses the gameplay camera and a temporary render target only during capture. A backup of a personal walk must include NorthPhotos. The project repository contains no player archive.
 
 All new models, animations and sounds are original procedural work using project code. No third-party asset licences, attribution or paid services were added. Synthesized calls are stylized approximations.
+
+### Wildlife movement and camera framing
+
+Range owns the only position and orientation updates for wildlife. Short validated routes suit the generated terrain and moving neighbours without requiring baked navigation data. WildlifeMap indexes substantial rocks, stumps and fallen timber from Understory. Physics queries check solid colliders while ignoring evidence triggers and the ground mesh. Reeds remain decorative. Water routes sample the lake depth and bank clearance. Each step rechecks the corridor. Recovery remembers a blocked heading and waits before choosing another.
+
+Viewfinder adjusts the active eye camera in LateUpdate. While framing, Focus suppresses interaction and the pack overlay draws the grid after scene rendering. The shutter uses the current vertical field of view and derives image height from the camera aspect ratio. Gear visibility and render targets are restored in a finally block. The original journal, JPEG path and save format are unchanged.
+
+### Wildlife pass 2
+
+Range owns movement. A planned leg integrates heading over traveled metres. SmoothStep limits peak curvature to the reciprocal of the species turn radius. Speed is bounded by turn rate during the bend. Movement checks each candidate step against static clearance, resident positions and a buffer around the hiker. The fallback in a tight space is a short backing step. Fauna animates the local neck and legs separately from body orientation.
+
+Each generated animal has a gravity-free kinematic Rigidbody and paired solid capsules on the built-in Ignore Raycast layer. The project matrix permits contact with the Default player. This keeps the controller physically blocked while ordinary focus rays and camp validation ignore transient bodies. Animal geometry remains visible on child renderers. Restoring a walk retires old residents before moving the controller.
+
+WildlifePerception maintains a 0–100 awareness score per resident. Sight uses a forward cone, solid physics ray and sampled understory occlusion. Noise events, movement and player proximity contribute independently. Thresholds have a nine-point release margin. Range applies reaction cooldowns, directs alert head tracking and selects species responses. The optional Scene overlay is editor-only. No NavMesh, layer matrix, prefab, fishing or save schema edits are required.
+
+### Wildlife pass 3
+
+Fauna retains the generated body, neck and leg transforms. Leg phases advance in proportion to displacement and blend stance, swing and gait spacing. A terrain slope estimate drives torso pitch and roll. The ears use the existing deer geometry with independent pivots. The loon body dips relative to its validated water-surface root.
+
+FieldActivities samples the bank, vegetation and clearings once and reads optional WildlifePoint and WildlifeHabitat components on startup. A point is reserved only at a valid position or after checking a curved approach and the final stopping point. Interruption or recovery releases it. Ecology controls population and spacing. Normal spawning samples outside the current gaze. Development F7 and F8 bypass habitat preferences but retain terrain, capacity and collision tests.
+
+WildlifeSounds provides per-species clip slots. Footfalls and water reuse the project’s ForestSound synthesis. Loon and squirrel calls can use existing stylized synthesis. Missing specialized vocalizations and feeding clips remain silent. Spoor can use supplied visual prefabs at the existing deer, moose and bear sign sites. Their interaction volumes remain project-owned.
+
+WildlifePhoto measures the changed pixels within a candidate’s projected bounds when its renderers are excluded from a second exposure. Extra renders occur only at shutter time. The largest qualifying visible subject is linked by JPEG ID with day, minute, camera position, distance and frame fraction. Notebook.photographed is independent of ordinary sighting flags. The additive version 4 fields default empty for older walks. No album reindexing is required.

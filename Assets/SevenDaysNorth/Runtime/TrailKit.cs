@@ -29,6 +29,11 @@ namespace SevenDaysNorth
     [Serializable]
     public class TrekSettings
     {
+        public bool toggleCameraAim;
+        [Range(.5f,6)] public float keyboardZoomRate=2;
+        [Range(1,8)] public float maxZoom=4;
+        [Range(.1f,1)] public float zoomStep=.5f;
+        [Range(.08f,.65f)] public float raiseSeconds=.24f;
         [Range(480,1920)] public int photoWidth=960;
         [Range(1,120)] public int photoLimit=36;
         public Fishery fishery=new Fishery();

@@ -19,10 +19,12 @@ namespace SevenDaysNorth
     }
     [System.Serializable] public class Notebook
     {
-        public int seen,tackle=3;
+        public int seen,tackle=3,photographed;
+        public System.Collections.Generic.List<WildlifePhoto> subjects=new();
         public System.Collections.Generic.List<string> captions=new();
         public bool Valid()
         {
+            subjects??=new System.Collections.Generic.List<WildlifePhoto>();
             if(notes==null || captions==null || pictures==null || pictures.Count!=captions.Count ||
                 pictures.Count>120 || notes.Count>120 || tackle<1 || tackle>3) return false;
             foreach(var id in pictures) if(!System.Guid.TryParseExact(id,"N",out _)) return false;
@@ -75,6 +77,17 @@ namespace SevenDaysNorth
                     }
                 }
                 var go=owner.Draw("Field sign",a.f,false);
+                if(j<3 && Settings.ecology.customEvidence)
+                {
+                    var kind=j==0?WildKind.Whitetail:j==1?WildKind.Moose:WildKind.Bear;
+                    foreach(var spec in Settings.ecology.profiles)
+                    {
+                        if(spec.kind!=kind || !spec.evidencePrefab) continue;
+                        var replacement=Instantiate(spec.evidencePrefab,p,Quaternion.identity,go.transform);
+                        foreach(var col in replacement.GetComponentsInChildren<Collider>()) col.enabled=false;
+                        go.GetComponent<MeshRenderer>().enabled=false;break;
+                    }
+                }
                 var box=go.AddComponent<BoxCollider>();
                 var bounds=go.GetComponent<MeshFilter>().sharedMesh.bounds;
                 box.center=bounds.center+up*.07f;
@@ -108,17 +121,10 @@ namespace SevenDaysNorth
         {
             var animal=a.rig;
             int id=(int)animal.spec.kind;
-            if(d<36 && (State.book.seen&(1<<id))==0 && Vector3.Dot(hiker.eyes.transform.forward,
+            if(animal.dive==0 && d<36 && (State.book.seen&(1<<id))==0 && Vector3.Dot(hiker.eyes.transform.forward,
                 (animal.neck.position-hiker.eyes.transform.position).normalized)>.988f && focus.ClearTo(animal.neck.position))
                 Record(speciesNotes[id],id);
-            if(now<a.nextCall || d>36) return;
-            a.nextCall=now+Random.Range(.55f,1.65f)*animal.spec.callSeconds;
-            if(!a.source)
-            {
-                a.source=animal.root.gameObject.AddComponent<AudioSource>();
-                a.source.spatialBlend=1;a.source.minDistance=5;a.source.maxDistance=42;a.source.dopplerLevel=0;
-            }
-            a.source.PlayOneShot(Call(id),owner.ambience*.68f);
+            AnimalSound(a,now,d);
         }
     }
 }

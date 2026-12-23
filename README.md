@@ -9,8 +9,29 @@ Open Day01_Wilderness, press Play and click the Game view. No regeneration is re
 
 1. Walk north beyond the stump and look down near the right side of the path around Z −28. Aim at the paired hoof marks and press E. Inspect again and confirm N shows just one entry. Look for a broader trail near the marsh and shoreline signs.
 2. Watch quietly from a distance. Compare walking, sprinting and crouching. Look steadily toward an animal to record it. Give bears and moose room. Check the shoreline from several directions and listen at dusk.
-3. P raises the camera. Hold the right mouse button for a clearer view and tap R to save a JPEG. N opens the field journal. Browse with Previous and Next, type an observation and choose Record note. Escape closes the journal. J still raises the original notebook.
+3. P equips the lowered camera. Hold right mouse to aim. Tap or hold = / + and − to zoom, or use the wheel. The numeric keypad + and − also work. R resets to 1× while aiming. Left-click to save a JPEG. Release right mouse to lower the camera. R remains a quick shot while lowered. N opens the field journal. Browse with Previous and Next, type an observation and choose Record note. Escape closes the journal. J still raises the original notebook.
 4. Save the walk, reload and check the photo, note, time and location. Photos live in NorthPhotos under Unity’s persistent data directory, normally `%USERPROFILE%\AppData\LocalLow\DefaultCompany\SevenDaysNorth\NorthPhotos`. Keep the folder with the walk. The default limit is 36 files across walks. Restarting preserves existing images. Moving a file elsewhere makes it unavailable in the gallery.
+
+### Wildlife and viewfinder checks
+
+- Walk along the forest edge. Compare a feeding deer with a disturbed one. Check that stationary animals hold their body orientation, and watch turns and pauses near trunks, logs and nearby animals. Use F7 for test encounters and observe loons near the bank.
+- Try 1× and 2× photos with a landmark along a grid line. Compare all four edges with the journal. The photo should omit hands, grid, prompts and reticle. Open Tab or N while zoomed and check the normal view returns. Check Q while aiming.
+- Wilderness → Trek exposes Toggle Camera Aim, Keyboard Zoom Rate, Max Zoom, Zoom Step and Raise Seconds. Enable Toggle Camera Aim to raise and lower with separate right clicks. Keyboard Zoom Rate is magnification per second after the initial tap. Test a landscape first, then frame wildlife crossing each edge at 1× and maximum zoom. Open N to review and explicitly save the walk before quitting so the album index and discoveries are restored. Ecology → Profiles contains per-species radius, stopping distance, acceleration, turn rate, personal space, aquatic mode and shore buffer. Leave the default profiles in place for the editor checks.
+- For wildlife diagnostics in Play Mode, turn on Wilderness → Trek → Ecology → Debug Wildlife, enable Scene view Gizmos and select the generated player with Backpack. Green shows sight, yellow hearing and red player space. Cyan shows the destination and intended direction. Labels include awareness, state, sight and recovery status. Turn the option off for normal play.
+- Compare the same encounter from a crouch and a sprint. Look for an alert head turn, a curved departure or backing step if forward space is blocked, and eventual calming when you move away. Check that animals stop or redirect if the player occupies their path. Check controller contact on uneven ground in a development scene.
+- In Ecology → Profiles, Player Space controls the response to intrusion. Personal Space pads the gap between animals. Turn Radius, Turn Rate and Heading Dead Zone shape turns. Range, Sight, Field Of View, Hearing Range, Hearing, Caution, Cautious At, Alert At, Avoid At and Decay tune perception. Keep the three thresholds in increasing order.
+
+### Pass 3 field walk
+
+Open Day01_Wilderness and click Play. No scene regeneration or asset import is needed beyond Unity’s normal script refresh.
+
+1. Start with normal spawning. Look for deer feeding in clearings and pausing to scan. Watch the ears and front feet on slopes. Compare a walk, a startled run and a moose changing direction. Bears may forage near brush or fallen wood.
+2. Visit the west bank. Look for moose browsing or wading along shallow edges. Watch a loon in deeper water for a short dive and return. Listen near dawn or dusk. The wildlife sounds use available project clips and optional species slots.
+3. Photograph a clearly visible animal. Check its species and estimated distance in N. Compare a distant speck or an animal entirely behind a trunk. Save and load to check the caption. Only the largest qualifying subject is tagged. A normal landscape photo still saves without a species tag.
+4. In the Editor or development build, use F7 for one species or F8 for a group near the player. Loons require lake water. These controls bypass normal encounter probabilities. Use Debug Wildlife to review the selected site, habitat, current speed and audio status.
+5. Check pacing during a longer walk, while taking photos of a group, at camp and after reloading. Verify foot contact in rough terrain and that animals clear one another at shared sites.
+
+Wilderness → Trek → Ecology contains Spawn Scale, Min Photo Fraction, Custom Evidence and the species profiles. To author an extra site before Play, attach WildlifePoint to an empty object, select the activity and set its radius, species, capacity and duration. WildlifeHabitat marks a local rectangle for a habitat override. River is available as a classification for future use. It does not generate water. Species Sounds fields and Evidence Prefab are optional. Leave Custom Evidence off to use the procedural signs.
 
 ### A lake supper
 

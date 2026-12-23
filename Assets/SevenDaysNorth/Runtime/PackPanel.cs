@@ -39,6 +39,7 @@ namespace SevenDaysNorth
         {
             if(State==null) return;
             FadeSleep();
+            if(Framing){FinderOverlay();return;}
             if(!Blocked && !guiding) return;
             if(small==null)
             {

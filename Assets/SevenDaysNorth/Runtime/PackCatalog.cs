@@ -25,7 +25,7 @@ namespace SevenDaysNorth
             }
             switch(g)
             {
-                case Gear.Camera: Set("Digital camera",.23f,"P to raise. Hold right mouse to clear the view. R takes a picture. N opens your field journal."); break;
+                case Gear.Camera: Set("Digital camera",.23f,"P to raise. Right mouse aims. Zoom with + / − or scroll. R resets. Left click to shoot. N opens your field journal."); break;
                 case Gear.Tackle: Set("Tackle",0,Settings.fishery.tackle+" • reusable lures carried in the rod sleeve.",State.book.tackle); break;
                 case Gear.Stove: Set("Portable stove",.15f,"Fold-out burner. Place on clear, level ground. The fuel canister travels with it."); break;
                 case Gear.Gas: Set("Fuel canister",.16f,"Screws onto the stove. Check fuel before heating water or starting dinner."); break;
@@ -132,7 +132,7 @@ namespace SevenDaysNorth
                 {
                     Toggle(selected);
                     Open(Panel.Walk);
-                    if(!held) Say(selected==Gear.Camera?"R  Photograph    N  Journal":target.HasValue?Keys.use+"  Placement preview":"Look at a compatible camp object");
+                    if(!held) Say(selected==Gear.Camera?"Right mouse  Aim    N  Journal":target.HasValue?Keys.use+"  Placement preview":"Look at a compatible camp object");
                 }
                 if(target.HasValue && Button(583,274,130,"Place")) Preview(target.Value);
             }

@@ -32,6 +32,8 @@ namespace SevenDaysNorth
             return s;
         }
 
+        internal AudioClip Spray=>clips.TryGetValue(Voice.Splash,out var c)?c:null;
+        internal AudioClip Footfall(bool wet)=>clips.TryGetValue(wet?Voice.Wade:Voice.Duff,out var c)?c:null;
         void Start()
         {
             last=transform.position;

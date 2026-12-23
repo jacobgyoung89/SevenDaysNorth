@@ -15,9 +15,9 @@ The creator confirmed the core camping loop works.
 
 Camping refinement and the full approved baseline are backed up through 12d89e3.
 
-### Milestone 5 — local implementation, awaiting field playtest
+### Milestone 5 — complete and approved
 
-Review wildlife movement, habitat, calls, prints, the fishing and cooking loop, photography, journal recovery and laptop performance. Hold publication for creator approval.
+The creator approved wildlife, fishing, cooking and photography after successfully playtesting the photography fix. Further development awaits creator direction.
 
 ## Deferred ideas
 

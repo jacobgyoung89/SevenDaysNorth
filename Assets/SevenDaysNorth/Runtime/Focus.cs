@@ -159,7 +159,7 @@ namespace SevenDaysNorth
 
         void LateUpdate()
         {
-            bool blocked=trip && (trip.Blocked || trip.Action.Busy);
+            bool blocked=trip && (trip.Blocked || trip.Action.Busy || trip.Framing);
             bool locked=Cursor.lockState==CursorLockMode.Locked;
             bool available=eyes && eyes.isActiveAndEnabled && locked && !blocked;
             var keyboard=Keyboard.current;
@@ -250,7 +250,7 @@ namespace SevenDaysNorth
         void OnGUI()
         {
             DrawDebug();
-            if(trip && (trip.Blocked || trip.Action.Busy)) return;
+            if(trip && (trip.Blocked || trip.Action.Busy || trip.Framing)) return;
             string note=Time.time<until && message!=null?message:trip?trip.Hint:null;
             float center=Screen.width*.5f;
             if(prompt!=null)
