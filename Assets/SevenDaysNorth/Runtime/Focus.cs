@@ -3,8 +3,11 @@ using UnityEngine.InputSystem;
 
 namespace SevenDaysNorth
 {
+    // Objects describe their verb. Immediate actions can return a message, timed ones
+    // delegate to the player's action clock and return null.
     public interface IInspectable
     {
+        FieldVerb Verb { get; }
         string Prompt { get; }
         string Inspect();
     }
@@ -13,38 +16,106 @@ namespace SevenDaysNorth
     {
         public Camera eyes;
         Backpack trip;
-        void Start() => trip=GetComponent<Backpack>();
-        string prompt, message;
+        readonly RaycastHit[] near=new RaycastHit[24];
+        string prompt, message, prefix;
         float until;
+        Key key;
+        Collider focused;
+        bool fill,waitForRelease;
+        float Range => trip?trip.Settings.interactionDistance:3.5f;
+
+        void Start()
+        {
+            trip=GetComponent<Backpack>();
+            key=trip?trip.Keys.interact:Key.E;
+            prefix=key+"  —  ";
+        }
+
+        // The broad pass offers aim assistance only. A thin ray to the actual
+        // collider is mandatory, so a nearby trunk cannot be selected through.
+        public Collider Find(Vector3 eye,Vector3 forward)
+        {
+            float range=Range;
+            int count=Physics.SphereCastNonAlloc(eye,trip?.145f:.04f,forward,near,range,
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            Collider best=null;
+            float bestScore=float.PositiveInfinity;
+            for(int i=0;i<count;i++)
+            {
+                var candidate=near[i].collider;
+                if(!candidate.TryGetComponent<IInspectable>(out _)) continue;
+                var bounds=candidate.bounds;
+                float along=Vector3.Dot(bounds.center-eye,forward);
+                if(along<=0) continue;
+                Vector3 aim=eye+forward*along;
+                Vector3 target=candidate.ClosestPoint(aim);
+                Vector3 delta=target-eye;
+                float error=(target-aim).sqrMagnitude;
+                if(error>.0225f || error>along*along*.027f || delta.sqrMagnitude>range*range) continue;
+                float score=error+.00025f*delta.sqrMagnitude;
+                if(score>=bestScore) continue;
+                // Move a fraction inside the box to avoid grazing-edge precision loss.
+                Vector3 point=Vector3.Lerp(target,bounds.center,.03f);
+                if(!Physics.Raycast(eye,point-eye,out var hit,range,Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore) || hit.collider!=candidate) continue;
+                bestScore=score;
+                best=candidate;
+            }
+            return best;
+        }
+
+        public bool CanReach(Collider item) => item && item.enabled && item.gameObject.activeInHierarchy &&
+            Find(eyes.transform.position,eyes.transform.forward)==item;
 
         void LateUpdate()
         {
-            prompt = null;
-            if (Cursor.lockState != CursorLockMode.Locked || (trip && trip.Blocked)) return;
-            Key key=trip?trip.Keys.interact:Key.E;
-            if(trip && trip.CanFill)
+            if(Cursor.lockState!=CursorLockMode.Locked || (trip && (trip.Blocked || trip.Action.Busy)))
             {
-                prompt="["+key+"]  "+trip.FillPrompt;
-                if(Keyboard.current!=null && Keyboard.current[key].wasPressedThisFrame) trip.Fill();
+                focused=null;
+                prompt=null;
+                fill=false;
+                waitForRelease=true;
                 return;
             }
-            if (!Physics.Raycast(eyes.transform.position, eyes.transform.forward, out var hit, 3.5f)) return;
-            var target = hit.collider.GetComponentInParent<IInspectable>();
-            if (target == null) return;
-            prompt = "["+key+"]  " + target.Prompt;
-            if (Keyboard.current != null && Keyboard.current[key].wasPressedThisFrame)
+            var mouse=Mouse.current;
+            bool pressed=(Keyboard.current!=null && Keyboard.current[key].wasPressedThisFrame) ||
+                (!waitForRelease && mouse!=null && mouse.leftButton.wasPressedThisFrame);
+            if(mouse==null || !mouse.leftButton.isPressed) waitForRelease=false;
+            if(trip && trip.CanFill)
             {
-                message = target.Inspect();
-                until = Time.time + 4;
+                if(!fill) prompt=prefix+trip.FillPrompt;
+                fill=true;
+                focused=null;
+                if(pressed) { trip.Fill(); fill=false; prompt=null; }
+                return;
+            }
+            var next=Find(eyes.transform.position,eyes.transform.forward);
+            if(fill || next!=focused)
+            {
+                fill=false;
+                focused=next;
+                prompt=next?prefix+next.GetComponent<IInspectable>().Prompt:null;
+            }
+            if(pressed && next)
+            {
+                message=next.GetComponent<IInspectable>().Inspect();
+                until=Time.time+3.4f;
             }
         }
 
         void OnGUI()
         {
-            if (trip && trip.Blocked) return;
-            string line = Time.time < until ? message : (trip?trip.Hint:null) ?? prompt;
-            if (line != null)
-                GUI.Box(new Rect(Screen.width / 2 - 220, Screen.height * .82f, 440, 30), line);
+            if(trip && (trip.Blocked || trip.Action.Busy)) return;
+            string note=Time.time<until && message!=null?message:trip?trip.Hint:null;
+            float center=Screen.width*.5f;
+            if(prompt!=null)
+            {
+                GUI.color=new Color(1,.92f,.69f,.9f);
+                GUI.DrawTexture(new Rect(center-2,Screen.height*.5f-2,4,4),Texture2D.whiteTexture);
+                GUI.color=Color.white;
+                GUI.Box(new Rect(center-180,Screen.height*.70f,360,28),prompt);
+            }
+            if(note!=null) GUI.Box(new Rect(center-225,Screen.height*.82f,450,30),note);
         }
     }
 }

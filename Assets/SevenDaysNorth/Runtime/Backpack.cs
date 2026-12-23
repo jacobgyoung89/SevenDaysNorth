@@ -9,6 +9,7 @@ namespace SevenDaysNorth
     {
         enum Panel { Walk, Pack, Pause, Reset }
         Panel panel;
+        public FieldAction Action {get;}=new FieldAction();
         public bool Blocked => panel!=Panel.Walk;
         public TrekState State { get; private set; }
         public TrekSettings Settings { get; private set; }
@@ -26,6 +27,8 @@ namespace SevenDaysNorth
         WaterBody lake;
         Trailhead owner;
         GameObject snack;
+        Collider pickup;
+        Focus focus;
         AudioSource voice;
         AudioClip paper,click,swallow,bite,breath;
         string message;
@@ -38,6 +41,7 @@ namespace SevenDaysNorth
             owner=root;
             saves=new TrekSave(Application.persistentDataPath);
             hiker=player;
+            focus=GetComponent<Focus>();
             body=GetComponent<CharacterController>();
             Settings=root.trek;
             if(!Keys.Valid())
@@ -50,6 +54,7 @@ namespace SevenDaysNorth
             load=State.Weight(Kit);
             lake=root.GetComponentInChildren<WaterBody>();
             Hands=hiker.eyes.gameObject.AddComponent<HeldGear>();
+            Hands.Action=Action;
             Hands.Setup(hiker.eyes,root.quality==Trailhead.Detail.High && Settings.highBeamShadows);
             voice=hiker.eyes.gameObject.AddComponent<AudioSource>();
             voice.playOnAwake=false;
@@ -108,7 +113,16 @@ namespace SevenDaysNorth
             Say("Journal updated   /   "+(bit==1?Settings.trailLabel:bit==2?Settings.bendLabel:Settings.lakeLabel));
         }
 
-        public bool TakeBar()
+        public bool ReachFor(Collider target)
+        {
+            if(Action.Busy || Blocked || State.pickedUp || !target || target.gameObject!=snack ||
+                State.counts[(int)Gear.Food]>=Kit[Gear.Food].limit || !focus.CanReach(target)) return false;
+            pickup=target;
+            Hands.ReachPoint=target.bounds.center;
+            return Action.Begin(FieldVerb.PickUp,Gear.Food,.84f,.51f);
+        }
+
+        bool TakeBar()
         {
             if(State.pickedUp || !State.Add(Gear.Food,1,Kit)) return false;
             State.pickedUp=true;
@@ -120,16 +134,13 @@ namespace SevenDaysNorth
 
         public void Fill()
         {
-            if(!CanFill || !State.Collect(Settings)) { Say(FillPrompt); return; }
-            load=State.Weight(Kit);
-            Hands.Use();
-            Cue(swallow);
-            Say("Untreated water collected. Do not drink.");
+            if(Action.Busy || !CanFill || State.waterMl!=0) { Say(FillPrompt); return; }
+            Action.Begin(FieldVerb.Collect,Gear.Bottle,.83f,.6f);
         }
 
         public void Equip(Gear item)
         {
-            if(!State.Equip(item)) return;
+            if(Action.Busy || !State.Equip(item)) return;
             inspect=false;
             Cue(item==Gear.Light?click:paper);
         }
@@ -138,32 +149,36 @@ namespace SevenDaysNorth
 
         public void Use(Gear item)
         {
+            if(Action.Busy) return;
             switch(item)
             {
                 case Gear.Food:
-                    if(!State.Eat(Settings)) { Say(State.counts[(int)item]==0?"No bars left.":"Already full."); return; }
-                    Cue(bite);
-                    Say("Ate an oat bar.");
-                    break;
+                    if(State.counts[(int)item]<=0 || State.nutrition>=100)
+                    {
+                        Say(State.counts[(int)item]==0?"No bars left.":"Already full.");
+                        return;
+                    }
+                    Open(Panel.Walk);
+                    if(Action.Begin(FieldVerb.Consume,item,1.8f,.57f)) Cue(paper);
+                    return;
                 case Gear.Bottle:
-                    if(!State.Drink(Settings))
+                    if(State.untreated || State.waterMl==0 || State.hydration>=100)
                     {
                         Say(State.untreated?"Untreated water. Do not drink.":State.waterMl==0?"Bottle empty.":"Already hydrated.");
                         return;
                     }
-                    Cue(swallow);
-                    Say(State.waterMl+" ml of drinking water left.");
-                    break;
+                    Open(Panel.Walk);
+                    if(State.held!=item) Equip(item);
+                    Action.Begin(FieldVerb.Drink,item,1.95f,.53f);
+                    return;
                 case Gear.Light:
                     if(State.held!=Gear.Light) Equip(Gear.Light);
                     if(State.battery<=0){ Say("Battery empty."); return; }
-                    State.beam=!State.beam;
-                    Cue(click);
-                    break;
+                    Action.Begin(FieldVerb.Use,Gear.Light,.26f,.47f);
+                    return;
                 case Gear.Journal:
-                    State.page=(State.page+1)%3;
-                    Cue(paper);
-                    break;
+                    if(State.held==Gear.Journal && Action.Begin(FieldVerb.Read,item,.48f,.51f)) Cue(paper);
+                    return;
                 case Gear.Map:
                 case Gear.Compass:
                     inspect=!inspect;
@@ -177,8 +192,66 @@ namespace SevenDaysNorth
 
         public void TogglePack() => Open(panel==Panel.Pack?Panel.Walk:Panel.Pack);
 
+        public void CancelAction()
+        {
+            if(Action.Verb==FieldVerb.PickUp && !Action.Committed) Hands.AbortReach();
+            pickup=null;
+            Action.End();
+        }
+
+        public void Animate(float dt,float motion,bool closeView)
+        {
+            bool ready=Hands.Visible==Action.Prop && Hands.Raised;
+            float before=Action.Phase;
+            if(Action.Advance(dt,ready))
+            {
+                if(Action.Verb==FieldVerb.PickUp)
+                {
+                    if(!focus.CanReach(pickup) || !TakeBar())
+                    {
+                        Hands.AbortReach();
+                        CancelAction();
+                        Say("Pickup cancelled.");
+                    }
+                    else Say("Packed one oat bar.");
+                }
+                if(Action.Verb==FieldVerb.Collect && CanFill && State.Collect(Settings))
+                {
+                    Cue(swallow);
+                    Say("Untreated water collected. Do not drink.");
+                }
+                if(Action.Verb==FieldVerb.Consume && State.Eat(Settings))
+                {
+                    Cue(bite);
+                    Say("Ate an oat bar.");
+                }
+                if(Action.Verb==FieldVerb.Drink && State.Drink(Settings))
+                {
+                    Cue(swallow);
+                    Say(State.waterMl+" ml of drinking water left.");
+                }
+                load=State.Weight(Kit);
+                if(Action.Verb==FieldVerb.Read) State.page=(State.page+1)%3;
+                if(Action.Verb==FieldVerb.Use)
+                {
+                    State.beam=!State.beam && State.battery>0;
+                    Cue(click);
+                }
+            }
+            if(Action.Verb==FieldVerb.Consume || Action.Verb==FieldVerb.Drink)
+            {
+                if((before<.18f && Action.Phase>=.18f) || (before<.87f && Action.Phase>=.87f))
+                    Cue(Action.Verb==FieldVerb.Drink?click:paper);
+            }
+            Hands.Running=Sprinting;
+            Hands.Crouched=body.height<1.5f;
+            Hands.Present(State,Settings,dt,motion,closeView,Blocked);
+            if(Action.Phase>=1) CancelAction();
+        }
+
         void Open(Panel value)
         {
+            if(value!=Panel.Walk) CancelAction();
             panel=value;
             Cursor.lockState=Blocked?CursorLockMode.None:CursorLockMode.Locked;
             Cursor.visible=Blocked;
@@ -203,6 +276,11 @@ namespace SevenDaysNorth
                 return;
             }
             if(Blocked || Cursor.lockState!=CursorLockMode.Locked) return;
+            if(Action.Busy)
+            {
+                if(kb[k.lower].wasPressedThisFrame) { CancelAction(); Equip(Gear.None); }
+                return;
+            }
             if(kb[k.map].wasPressedThisFrame) Toggle(Gear.Map);
             if(kb[k.compass].wasPressedThisFrame) Toggle(Gear.Compass);
             if(kb[k.journal].wasPressedThisFrame) Toggle(Gear.Journal);
@@ -236,7 +314,7 @@ namespace SevenDaysNorth
                     nextReminder=Time.time+(Hint==null?2:32);
                 }
             }
-            Hands.Present(State,Settings,dt,travel,inspect || (Mouse.current?.rightButton.isPressed??false),Blocked);
+            Animate(dt,travel,inspect || (Mouse.current?.rightButton.isPressed??false));
         }
 
         public bool Save(TrekSave target)
@@ -264,6 +342,7 @@ namespace SevenDaysNorth
             }
             transform.SetPositionAndRotation(p,Quaternion.Euler(0,data.yaw,0));
             body.enabled=true;
+            CancelAction();
             hiker.RestoreLook(data.pitch);
             hiker.Water=new Wading(body,new[]{lake},owner.wading,Northwoods.Spawn);
             State=data;

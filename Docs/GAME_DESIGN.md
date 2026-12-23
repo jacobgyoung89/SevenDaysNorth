@@ -18,3 +18,7 @@ Use the first walk to teach three small decisions. Check the register and match 
 Read the landscape with a paper survey and magnetic card. Default north is world +Z. A red tip and a fixed brass housing give a heading without a permanent overlay. The optional location mark is off initially. Loon Lake and Birch Bend are working names. The notebook contains three short, provisional entries about a solo walk and the intended reunion. Approaching the post, register and lake records a place. There are no major plot triggers.
 
 The starter pack weighs the equipment, remaining bars and actual water. No routine depletion causes death. Walking restores stamina, waiting with the interface closed recovers energy, and an exhausted hiker can still walk. The food pouch, battery and bottle have finite capacity. Test the prompts with no gear equipped, then with a bottle in the shallows.
+
+## Milestone 3.1 | Physical presence
+
+Use the same olive jacket and warm skin palette across equipment. Keep the trail visible over a lowered map. Let gear pose, a short sound and the changing supply count tell the player what happened. The character pockets the wrapper. Nothing is dropped in the forest. Treat the hand poses as stylized first-person assets, with the torso and upper arms outside the frame.

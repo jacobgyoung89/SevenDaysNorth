@@ -30,6 +30,9 @@ namespace SevenDaysNorth
     public class TrekSettings
     {
         public Bindings keys=new Bindings();
+        [Range(1.2f,3.5f)] public float interactionDistance=2.05f;
+        [Range(0,1.4f)] public float handlingMotion=1;
+        [Range(0,1)] public float cameraMotion=.3f;
         [Range(-180,180)] public float northYaw;
         public bool showPosition, highBeamShadows;
         public string trailLabel="Trailhead", lakeLabel="Loon Lake", bendLabel="Birch Bend";

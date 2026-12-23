@@ -6,6 +6,7 @@ namespace SevenDaysNorth
     {
         public Backpack trip;
         public bool food;
+        public FieldVerb Verb => food?FieldVerb.PickUp:FieldVerb.Inspect;
         public string Prompt => food?"Pick up oat bar":"Inspect the trail register";
         public string Inspect()
         {
@@ -14,9 +15,7 @@ namespace SevenDaysNorth
                 trip.Discover(2);
                 return "A pencil note in the margin. Two loons, just after dawn.";
             }
-            if(!trip.TakeBar()) return "No room in the food pouch.";
-            gameObject.SetActive(false);
-            return "Packed one oat bar.";
+            return trip.ReachFor(GetComponent<Collider>())?null:"Move closer or check the food pouch.";
         }
     }
 }

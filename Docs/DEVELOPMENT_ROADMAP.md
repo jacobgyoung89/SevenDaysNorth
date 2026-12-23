@@ -3,6 +3,10 @@
 2. Wilderness art and immersion. Creator approved the improved scene. Milestone 2.1 added terrain-based wading and a depth boundary.
 3. Backpacking and navigation. Playtest handheld navigation, supply management, fatigue, the notebook, local saves and frame pacing. Wait for explicit approval before publishing this milestone or starting the next.
 
+### Milestone 3.1
+
+Playtest the jacket and grip silhouettes, close inspection, cap and wrapper timing, forgiving aim and cancellation boundaries. Check movement and Low performance. Hold the combined local backup and any camping work until approval.
+
 ## Deferred ideas
 
 - Extend field notes to authored observations, photographs and memories.

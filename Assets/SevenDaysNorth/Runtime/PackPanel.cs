@@ -102,10 +102,14 @@ namespace SevenDaysNorth
                 }
                 if(Button(594,274,159,selected==Gear.Light?"Switch":selected==Gear.Bottle?"Drink":"Inspect"))
                 {
-                    if(!held) Equip(selected);
-                    Open(Panel.Walk);
-                    if(selected==Gear.Light || selected==Gear.Bottle) Use(selected);
-                    else inspect=true;
+                    if(selected==Gear.Bottle) Use(selected);
+                    else
+                    {
+                        if(!held) Equip(selected);
+                        Open(Panel.Walk);
+                        if(selected==Gear.Light) Use(selected);
+                        else inspect=true;
+                    }
                 }
                 if(selected==Gear.Bottle && State.waterMl>0 && Button(763,274,197,emptyConfirm?"Confirm empty":"Empty bottle",true))
                 {

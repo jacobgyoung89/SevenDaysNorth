@@ -1,6 +1,17 @@
 ﻿# Seven Days North
 An early-autumn backpacking adventure in Michigan's Upper Peninsula. The original walk and the improved forest are separate scenes.
 
+## Milestone 3.1 | First-person handling
+
+Open Day01_Wilderness alone in Unity 6000.7.1f1. Wait for scripts to reload, press Play and click the Game view. No manual rig setup or scene rebuild is needed. Keep Low active and try these steps before loading an older save.
+
+1. Walk a few steps toward the stump on the left. Get within about two metres of the wrapped bar and look down until a dot and pickup prompt appear. Press E or left-click. Keep looking at the bar until the hand closes. Try looking away mid-reach first, then retry. Tab should show five bars after a successful first pickup.
+2. Press F once, then walk and sprint. The light raises with a switch click. F switches the beam again. Right mouse brings the grip closer. Press C to try the smaller compass. Turn, inspect, then press Q to stow.
+3. Press M to unfold the map and walk slowly. Use right mouse or R to inspect. Press J to open the journal, R to turn a page, then Q to close it.
+4. Equip the compass, open Tab, select Oat bars and click Eat one. Watch the wrapper open. The count and nutrition change at the bite. Try Q or Tab before the bite on a fresh walk. Cancellation before the bite spends nothing. After the bite, cancellation cannot undo it. A completed meal returns to the previous held item.
+5. Press B then R or use Drink in the pack. Check that 200 ml is used at the sip and that the cap returns. Use Escape > Save walk and Load walk to verify the pickup and remaining supplies. Lake water is still untreated. Stay in the shallows through the fill motion.
+6. In Edit Mode, Wilderness > Trek contains Interaction Distance, Handling Motion and Camera Motion. Set Camera Motion to zero to remove the action dip. Head Bob remains independent. Check actual Game view FPS and watch for arm clipping or unreadable text.
+
 ## Milestone 3 | Day 01 field test
 
 1. Open Unity 6000.7.1f1 and let the scripts import. Open Assets/Scenes/Day01_Wilderness.unity alone. Keep Wilderness > Quality on Low. Press Play and click the Game view. The equipment, pickup and register are created at runtime. No scene save or manual setup is necessary.
@@ -15,7 +26,7 @@ An early-autumn backpacking adventure in Michigan's Upper Peninsula. The origina
 | --- | --- |
 | WASD, mouse, left Shift, left Ctrl | Walk, look, sprint, crouch |
 | Tab, Escape | Open or close pack, close interface or take a trail break |
-| E | Read, collect an item or fill an empty held bottle in the shallows |
+| E or left click | Read, collect an item or fill an empty held bottle in the shallows |
 | M, C, J, B | Toggle map, compass, journal or bottle |
 | F | Equip and switch on flashlight, then toggle beam |
 | R | Drink, turn page, switch beam or toggle close view for map and compass |

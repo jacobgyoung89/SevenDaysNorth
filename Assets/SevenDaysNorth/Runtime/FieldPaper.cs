@@ -168,7 +168,7 @@ namespace SevenDaysNorth
                 new[]{"WE AGREED TO MEET","ON THE OTHER SIDE","OF THIS STRETCH.","","SHE HAS THE CAR.","I HAVE BOTH SETS","OF CAMP SPOONS.","","GOOD START."}
             };
             int y=403;
-            foreach(var line in entries[state.page]) { p.Print(30,y,line); y-=34; }
+            foreach(var line in entries[state.page]) { p.Print(99,y,line); y-=34; }
             p.Print(486,455,"PLACES FOUND",3,Rust);
             string[] labels={cfg.trailLabel,cfg.bendLabel,cfg.lakeLabel};
             for(int i=0;i<3;i++)

@@ -69,7 +69,13 @@ namespace SevenDaysNorth
             if (trip) trip.Sprinting=sprint && !low;
             fall = Grounded ? -3 : Mathf.Max(-35, fall - 18 * dt);
             Vector3 direction = transform.TransformDirection(input);
-            if (trip) direction*=trip.Pace;
+            if (trip)
+            {
+                bool reading=trip.State.held==Gear.Map || trip.State.held==Gear.Journal;
+                if(reading || trip.Action.Busy) sprint=trip.Sprinting=false;
+                if(trip.Action.Verb==FieldVerb.PickUp) direction=Vector3.zero;
+                direction*=trip.Pace*(reading?.56f:1);
+            }
             if (Water != null)
             {
                 int before = Water.Recoveries;
@@ -84,7 +90,8 @@ namespace SevenDaysNorth
             float pace = new Vector2(body.velocity.x, body.velocity.z).magnitude;
             phase += pace * dt * 3;
             bob = Mathf.Lerp(bob, headBob && Grounded && pace > .2f ? .022f : 0, dt * 9);
-            eyes.transform.localPosition = Vector3.up * (height - .15f + bob * Mathf.Sin(phase));
+            float dip=trip && trip.Action.Busy ? .012f*trip.Settings.cameraMotion*Mathf.Sin(Mathf.PI*trip.Action.Phase) : 0;
+            eyes.transform.localPosition = Vector3.up * (height - .15f + bob * Mathf.Sin(phase) - dip);
         }
     }
 }

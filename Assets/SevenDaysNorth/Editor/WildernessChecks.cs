@@ -12,6 +12,7 @@ namespace SevenDaysNorth.Editor
     // Run with -batchmode -force-d3d11 -executeMethod SevenDaysNorth.Editor.WildernessChecks.Run.
     public static class WildernessChecks
     {
+        static bool Preview => Environment.GetCommandLineArgs().Contains("-northPreview");
         const string Key="North.PlayCheck";
         public static void Run()
         {
@@ -19,7 +20,7 @@ namespace SevenDaysNorth.Editor
             ShaderUtil.allowAsyncCompilation=false;
             EditorSceneManager.OpenScene(Trailhead.WildernessPath);
             var root=Object.FindAnyObjectByType<Trailhead>();
-            foreach(Trailhead.Detail quality in Enum.GetValues(typeof(Trailhead.Detail)))
+            foreach(Trailhead.Detail quality in Preview ? System.Array.Empty<Trailhead.Detail>() : Enum.GetValues(typeof(Trailhead.Detail)))
             {
                 root.quality=quality;
                 root.Rebuild();
@@ -85,18 +86,56 @@ namespace SevenDaysNorth.Editor
                     hit.collider.GetComponent<TrailSign>()!=marker) throw new Exception("Trail sign blocked");
                 var kitPlayer=player.GetComponent<Backpack>();
                 var equipment=kitPlayer.Hands;
+                if(Preview)
+                {
+                    kitPlayer.Use(Gear.Light);
+                    for(int i=0;i<24;i++) kitPlayer.Animate(.033f,0,false);
+                    Capture(camera,"Grip");
+                    equipment.Present(kitPlayer.State,kitPlayer.Settings,.4f,0,true,false);
+                    Capture(camera,"GripClose");
+
+                    if(!equipment.Illuminating || kitPlayer.Action.Busy || !equipment.Raised)
+                        throw new Exception("Flashlight grip or switch failed");
+                    kitPlayer.Use(Gear.Light);
+                    kitPlayer.Animate(.05f,0,true);
+                    kitPlayer.CancelAction();
+                    if(!kitPlayer.State.beam) throw new Exception("Early switch event");
+
+                    kitPlayer.Equip(Gear.None);
+                    kitPlayer.Animate(.35f,0,false);
+                    if(equipment.Visible!=Gear.None || equipment.Illuminating)
+                        throw new Exception("Stow failed");
+                    foreach(var g in new[]{Gear.Compass,Gear.Map,Gear.Journal})
+                    {
+                        kitPlayer.Equip(g);
+                        for(int i=0;i<32;i++) kitPlayer.Animate(.033f,0,false);
+                        Capture(camera,"Held"+g);
+                        kitPlayer.Animate(.4f,0,true);
+                        Capture(camera,"Read"+g);
+                    }
+                    kitPlayer.Use(Gear.Journal);
+                    kitPlayer.Animate(.28f,0,true);
+                    Capture(camera,"PageTurn");
+                    kitPlayer.Animate(.3f,0,true);
+                    if(kitPlayer.State.page!=1 || kitPlayer.Action.Busy) throw new Exception("Journal turn failed");
+                    CheckSupplies(kitPlayer,camera);
+                    CheckPickup(kitPlayer,camera);
+                    Debug.Log("North QA grip, paper and supply checks passed");
+                    EditorApplication.Exit(0);
+                    return;
+                }
                 // Compare both states before any repeated camera submissions in Capture.
                 player.GetComponentInParent<Trailhead>().GetComponentInChildren<TreeBatches>()?.Submit();
                 Benchmark(camera,"stowed");
                 kitPlayer.Equip(Gear.Map);
-                for(int i=0;i<20;i++) equipment.Present(kitPlayer.State,kitPlayer.Settings,.033f,0,false,false);
+                for(int i=0;i<20;i++) kitPlayer.Animate(.033f,0,false);
                 Benchmark(camera,"map");
                 kitPlayer.Equip(Gear.None);
                 equipment.Present(kitPlayer.State,kitPlayer.Settings,.4f,0,false,false);
                 Capture(camera,"Spawn");
                 camera.transform.SetPositionAndRotation(new Vector3(7.4f,2.3f,4),Quaternion.Euler(4,77,0));
                 Capture(camera,"Lake");
-                foreach(string name in new[]{"NorthGrove","NorthLake","NorthSky","NorthFacets","NorthGear"})
+                foreach(string name in new[]{"NorthGrove","NorthLake","NorthSky","NorthFacets","NorthGear","NorthSleeve"})
                 {
                     Shader shader=Resources.Load<Shader>(name);
                     if(!shader || !shader.isSupported || ShaderUtil.ShaderHasError(shader))
@@ -108,6 +147,96 @@ namespace SevenDaysNorth.Editor
                 EditorApplication.Exit(0);
             }
             catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}
+        }
+
+        static void CheckPickup(Backpack pack,Camera camera)
+        {
+            var root=pack.GetComponentInParent<Trailhead>();
+            var target=root.GetComponentsInChildren<FieldStop>().Single(x=>x.food);
+            var item=target.GetComponent<Collider>();
+            var focus=pack.GetComponent<Focus>();
+            Vector3 position=camera.transform.localPosition;
+            var rotation=camera.transform.localRotation;
+            Vector3 p=item.bounds.center;
+            Vector3 eye=p+new Vector3(0,1.05f,-1.14f);
+            Vector3 aim=(p-eye).normalized;
+            camera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(aim));
+            Physics.SyncTransforms();
+            if(focus.Find(eye,aim)!=item || focus.Find(eye,(aim+Vector3.up*.10f).normalized)!=item ||
+                focus.Find(eye,Vector3.right)==item || focus.Find(eye-aim*1.5f,aim)==item)
+                throw new Exception("Pickup aim or range");
+            var blocker=new GameObject("QA obstruction");
+            blocker.transform.position=(p+eye)/2;
+            var wall=blocker.AddComponent<BoxCollider>();
+            Physics.SyncTransforms();
+            if(focus.Find(eye,aim)==item) throw new Exception("Pickup through obstruction");
+            wall.enabled=false;
+            int before=pack.State.counts[(int)Gear.Food];
+            float kg=pack.State.Weight(pack.Kit);
+            if(!pack.ReachFor(item) || pack.ReachFor(item)) throw new Exception("Duplicate reach");
+            for(int i=0;i<50 && pack.Action.Phase<.28f;i++) pack.Animate(.025f,0,false);
+            // Stop before the transfer even if another item had to be lowered.
+            if(pack.Action.Committed) throw new Exception("Reach committed too early");
+            camera.transform.forward=Vector3.right;
+            for(int i=0;i<34;i++) pack.Animate(.025f,0,false);
+            if(!target.gameObject.activeSelf || pack.State.pickedUp) throw new Exception("Lost sight");
+            camera.transform.forward=aim;
+            if(!pack.ReachFor(item)) throw new Exception("Pickup retry");
+            for(int i=0;i<50 && pack.Action.Phase<.39f;i++) pack.Animate(.025f,0,false);
+            Capture(camera,"Reach");
+            for(int i=0;i<11;i++) pack.Animate(.025f,0,false);
+            Capture(camera,"Grasp");
+            for(int i=0;i<40;i++) pack.Animate(.025f,0,false);
+            if(target.gameObject.activeSelf || pack.ReachFor(item) || pack.State.counts[(int)Gear.Food]!=before+1 ||
+                pack.State.Weight(pack.Kit)<=kg || !pack.State.pickedUp) throw new Exception("Pickup transfer");
+            Object.Destroy(blocker);
+            camera.transform.SetLocalPositionAndRotation(position,rotation);
+            Debug.Log("North QA contextual pickup passed");
+        }
+
+        static void CheckSupplies(Backpack pack,Camera camera)
+        {
+            void Step(int n) { for(int i=0;i<n;i++) pack.Animate(.025f,0,false); }
+            void WaitForGrip()
+            {
+                for(int i=0;i<55 && pack.Action.Phase==0;i++) Step(1);
+                if(pack.Action.Phase==0) throw new Exception("No timed grip");
+            }
+            var state=pack.State;
+            var previous=state.held;
+            int count=state.counts[(int)Gear.Food];
+            state.nutrition=42;
+            pack.Use(Gear.Food);
+            WaitForGrip();
+            Step(12);
+            Capture(camera,"Unwrap");
+            pack.CancelAction();
+            if(state.counts[(int)Gear.Food]!=count || state.nutrition!=42)
+                throw new Exception("Early bite");
+            pack.Use(Gear.Food);
+            WaitForGrip();
+            Step(24);
+            Capture(camera,"ReadyToEat");
+            pack.Use(Gear.Food);
+            Step(22);
+            pack.CancelAction();
+            Step(40);
+            if(state.counts[(int)Gear.Food]!=count-1 || state.nutrition!=66 ||
+                pack.Hands.Visible!=previous) throw new Exception("Bite transfer");
+            state.hydration=61;
+            int ml=state.waterMl;
+            pack.Use(Gear.Bottle);
+            WaitForGrip();
+            Step(25);
+            Capture(camera,"Uncap");
+            if(state.waterMl!=ml) throw new Exception("Early sip");
+            Step(20);
+            Capture(camera,"Drink");
+            Step(42);
+            Capture(camera,"Recap");
+            if(pack.Action.Busy || state.waterMl!=ml-200 || state.hydration!=74)
+                throw new Exception("Sip transfer");
+            Debug.Log("North QA supply events passed");
         }
 
         static void CheckTrip(Hiker hiker,Camera camera)
@@ -156,18 +285,38 @@ namespace SevenDaysNorth.Editor
                 Require(Physics.Raycast(origin,collider.bounds.center-origin,out var first,3.5f)
                     && first.collider==collider,"unobstructed stop");
             }
-            Require(pack.TakeBar() && !pack.TakeBar(),"one pickup");
+            CheckPickup(pack,camera);
             pack.Use(Gear.Bottle);
+            for(int i=0;i<85;i++) pack.Animate(.033f,0,false);
             Require(state.waterMl==800,"bottle use");
             pack.Discover(2);
             pack.Equip(Gear.Journal);
             pack.Use(Gear.Journal);
+            for(int i=0;i<44;i++) pack.Animate(.033f,0,false);
             var storage=new TrekSave("Library/NorthSaveTest");
             Require(pack.Save(storage) && pack.Save(storage),"save and replace");
             var saved=storage.Read(kit,cfg);
             Require(saved!=null && saved.page==1 && saved.held==Gear.Journal && saved.pickedUp &&
                 saved.counts[(int)Gear.Food]==5 && saved.waterMl==800 && saved.hydration==93 &&
                 saved.discoveries==2 && pack.Restore(saved),"restore");
+            var collected=stops.Single(s=>s.food);
+            Require(!collected.gameObject.activeSelf && !pack.ReachFor(collected.GetComponent<Collider>()),
+                "pickup restored twice");
+            var checkpoint=new TrekSave("Library/ActionSaveTest");
+            pack.State.nutrition=36;
+            pack.Use(Gear.Food);
+            for(int i=0;i<40 && pack.Action.Phase<.27f;i++) pack.Animate(.033f,0,false);
+            Require(pack.Save(checkpoint) && pack.Restore(checkpoint.Read(kit,cfg)) &&
+                !pack.Action.Busy && pack.State.counts[(int)Gear.Food]==5 && pack.State.nutrition==36,
+                "pre-event save");
+            pack.Use(Gear.Food);
+            for(int i=0;i<70 && !pack.Action.Committed;i++) pack.Animate(.033f,0,false);
+            Require(pack.Save(checkpoint) && pack.Restore(checkpoint.Read(kit,cfg)) && !pack.Action.Busy,
+                "post-event save");
+            for(int i=0;i<70;i++) pack.Animate(.033f,0,false);
+            Require(pack.State.counts[(int)Gear.Food]==4 && pack.State.nutrition==60 &&
+                !collected.gameObject.activeSelf,"post-event replay");
+            Debug.Log("North QA action save boundaries passed");
             state.version=2;
             Require(!pack.Restore(state),"future save");
             state.version=1;
@@ -180,7 +329,7 @@ namespace SevenDaysNorth.Editor
             {
                 pack.Equip(item);
                 if(item==Gear.Light) pack.Use(item);
-                for(int i=0;i<25;i++) hands.Present(pack.State,cfg,.033f,0,true,false);
+                for(int i=0;i<25;i++) pack.Animate(.033f,0,true);
                 Require(hands.Visible==item && hands.Raised && hands.Illuminating==(item==Gear.Light),"equip "+item);
                 Capture(camera,item.ToString());
                 if(item==Gear.Map)
@@ -207,6 +356,7 @@ namespace SevenDaysNorth.Editor
             Require(hands.Visible==Gear.None,"stow");
             Require(!ShaderUtil.ShaderHasError(Resources.Load<Shader>("NorthGrove")),"beam shader");
             Require(!ShaderUtil.ShaderHasError(Resources.Load<Shader>("NorthGear")),"equipment shader");
+            CheckSupplies(pack,camera);
             Debug.Log("North QA backpack passed");
         }
 
@@ -282,6 +432,7 @@ namespace SevenDaysNorth.Editor
                 pack.State.waterMl=0;
                 pack.State.untreated=false;
                 pack.Fill();
+                for(int j=0;j<52;j++) pack.Animate(.033f,0,false);
                 if(!pack.State.untreated || pack.State.Drink(pack.Settings))
                     throw new Exception("Unsafe lake refill");
                 for(int i=0;i<150 && wade.Depth>0;i++)
