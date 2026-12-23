@@ -349,7 +349,7 @@ namespace SevenDaysNorth
         void Survey(float dt)
         {
             var env=Settings.ecology;
-            if(env.density==Density.Off || env.profiles.Length==0)
+            if(OnRiver || env.density==Density.Off || env.profiles.Length==0)
             {
                 foreach(var resident in residents) if(resident.awake)
                 {resident.awake=false;resident.rig.root.gameObject.SetActive(false);}

@@ -22,7 +22,7 @@ namespace SevenDaysNorth
         readonly Job[] jobs=new Job[16];
         readonly string[] labels=new string[16];
         int options;
-        public bool LockedInPlace=>Afloat || ChangingSeat || Sitting || Action.Verb==FieldVerb.Camp || Camp.inside;
+        public bool LockedInPlace=>Carrying || Afloat || ChangingSeat || Sitting || Action.Verb==FieldVerb.Camp || Camp.inside;
         public bool InvalidPreview=>preview && !allowed;
         public bool ContextOnly=>preview || Camp.inside;
         public Vector3 CabinEye=>Camp.At(Site.Tent)+up*.72f;
@@ -156,6 +156,7 @@ namespace SevenDaysNorth
         public void Preview(Site site)
         {
             if(Camp.Out(site)) { Locate(site); return; }
+            if(OnRiver){Say("Return to the lake to set up camp.");return;}
             if(LockedInPlace || Blocked && panel!=Panel.Pack || hiker.Water.Wet) { Say("Stand on dry ground."); return; }
             Open(Panel.Walk);
             rotationStep=0;

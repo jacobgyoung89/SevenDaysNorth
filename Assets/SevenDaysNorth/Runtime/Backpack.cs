@@ -148,6 +148,7 @@ namespace SevenDaysNorth
 
         public void Equip(Gear item)
         {
+            if(Carrying && item!=Gear.None)return;
             if(Afloat && item!=Gear.None && item!=Gear.Camera)return;
             if(Action.Busy || !State.Equip(item)) return;
             if(item!=Gear.Camera) ExitFinder();
@@ -161,7 +162,7 @@ namespace SevenDaysNorth
 
         public void Use(Gear item)
         {
-            if(Afloat && item!=Gear.Camera)return;
+            if(Carrying || Afloat && item!=Gear.Camera)return;
             if(Action.Busy) return;
             var deploy=Deployable(item);
             if(deploy.HasValue) { Preview(deploy.Value); return; }
@@ -345,7 +346,15 @@ namespace SevenDaysNorth
                 return;
             }
             if(Blocked || Cursor.lockState!=CursorLockMode.Locked || ChangingSeat) return;
+            if(kb.f9Key.wasPressedThisFrame){VisitRiver();return;}
+            if(OnRiver && kb.f10Key.wasPressedThisFrame){RecoverRiver();return;}
+            if(Carrying){if(kb.kKey.wasPressedThisFrame)EndCarry();return;}
             if(Afloat){BoatKeys(kb);return;}
+            if(OnRiver && kb.kKey.wasPressedThisFrame)
+            {
+                if(!BeginCarry())Say("Aim at the kayak beside the left portage post.");
+                return;
+            }
             if(Action.Busy)
             {
                 if(kb[k.lower].wasPressedThisFrame) { CancelAction(); Equip(Gear.None); }
@@ -381,12 +390,14 @@ namespace SevenDaysNorth
             if(!hiker) return;
             var p=transform.position;
             float dt=Time.deltaTime;
-            BoatFrame(dt);
+            RiverFrame(dt);
+            if(!Carrying)BoatFrame(dt);
+            Hands.portageGrip=Carrying;
             Hands.shaft=Afloat && !ChangingSeat && State.held==Gear.None?Kayak.paddle:null;
             PoseRest(dt);
             FinderInput(dt);
             Survey(dt);
-            travel=Afloat?0:new Vector2(body.velocity.x,body.velocity.z).magnitude;
+            travel=Afloat || Carrying?0:new Vector2(body.velocity.x,body.velocity.z).magnitude;
             if(!Blocked && Cursor.lockState==CursorLockMode.Locked)
             {
                 bool lit=State.beam;
@@ -427,10 +438,12 @@ namespace SevenDaysNorth
         {
             if(data==null || !data.Valid(Kit,Settings)) return false;
             Vector3 p=data.position;
+            if(data.boat.river && (!BuildRiver() || !lake.River(p) || !lake.River(data.boat.point)))return false;
+            if(data.boat.carrying && (!AtTakeout(new Vector3(data.boat.fromX,0,data.boat.fromZ)) || !float.IsFinite(data.boat.fromX) || (p-TrailPoint(data.boat,data.boat.carry)).sqrMagnitude>.05f))return false;
             if(!data.boat.aboard)
             {
                 if(lake.DepthAt(p)>hiker.Water.Limit ||
-                   !lake.bed.Raycast(new Ray(new Vector3(p.x,10,p.z),Vector3.down),out var ground,20) ||
+                   !lake.Bed(p).Raycast(new Ray(new Vector3(p.x,10,p.z),Vector3.down),out var ground,20) ||
                    Abs(ground.point.y-p.y)>.7f) return false;
                 p.y=ground.point.y+.12f;
             }
@@ -445,7 +458,7 @@ namespace SevenDaysNorth
                     data.boat.heading=0;
                 }
             }
-            if(Abs(data.boat.point.y-lake.SurfaceHeight)>.01f)return false;
+            if(Abs(data.boat.point.y-lake.Level(data.boat.point))>.01f)return false;
             if(!ClearForRestore(data,p)) return false;
             // Ambient residents are transient. Never load the capsule or camp
             // inside a blocker belonging to the previous walk.
@@ -460,16 +473,18 @@ namespace SevenDaysNorth
             body.enabled=true;
             CancelAction();
             hiker.RestoreLook(data.pitch);
-            hiker.Water=new Wading(body,new[]{lake},owner.wading,Northwoods.Spawn);
+            hiker.Water=new Wading(body,new[]{lake},owner.wading,data.boat.river?River.Bank(River.launch)+Vector3.up*.1f:Northwoods.Spawn);
             Retrieve();
             ExitFinder();
             draft=""; loaded=null;
             bool changeChapter=Story.chapter!=data.journey.chapter;
             State=data;
+            LandingActive=false;
             seatTime=0;waterPitch=data.pitch;
             Kayak.ResetPose(Boat);
-            Hands.shaft=null;
-            body.enabled=!Afloat;
+            Hands.shaft=null;Hands.portageGrip=Carrying;
+            body.enabled=!Afloat && !Carrying;
+            if(Carrying){Kayak.hull.enabled=false;CarryPose();}
             if(Afloat)SeatView();
             if(changeChapter) BuildStory();
             pendingSave=transition=false;

@@ -63,7 +63,7 @@ namespace SevenDaysNorth
 
         void PoseLegs()
         {
-            bool show=Afloat && !ChangingSeat && !Framing || !Afloat && !Camp.inside && !hiker.Water.Wet && (seatBlend>0 || hiker.Pitch>49 && body.velocity.sqrMagnitude<.05f && body.height>1.7f);
+            bool show=Afloat && !ChangingSeat && !Framing || !Afloat && !Carrying && !Camp.inside && !hiker.Water.Wet && (seatBlend>0 || hiker.Pitch>49 && body.velocity.sqrMagnitude<.05f && body.height>1.7f);
             boots.gameObject.SetActive(show);
             if(!show) return;
             float blend=Afloat?1:SmoothStep(0,1,seatBlend);

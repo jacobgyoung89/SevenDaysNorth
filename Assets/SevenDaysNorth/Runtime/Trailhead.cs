@@ -12,6 +12,11 @@ namespace SevenDaysNorth
         public Detail quality;
         [Range(.5f,1.5f)] public float density = 1;
         [Range(0,1)] public float ambience = .65f;
+        [Range(2,8)] public int dotSize=4;
+        [Range(.1f,1)] public float dotOpacity=.78f;
+        public Color dotColor=new Color(1,.96f,.79f);
+        public RiverProfile river=new RiverProfile();
+        void OnDrawGizmosSelected(){if(Improved && river!=null)river.Draw();}
         public Paddling paddling=new Paddling();
         public TrekSettings trek = new TrekSettings();
         public WadingSettings wading = new WadingSettings();

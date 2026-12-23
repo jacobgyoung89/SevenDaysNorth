@@ -48,4 +48,7 @@ MonoBehaviour:
 
   seat: {x: 0, y: 0.14, z: -0.3}
   eye: {x: 0, y: 0.88, z: -0.32}
-  landingReach: 1.35
+  landingReach: 3.8
+  landingSearch: 0.85
+  landingDebug: 0
+  landingGizmos: 0

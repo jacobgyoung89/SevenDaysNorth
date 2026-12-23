@@ -72,6 +72,7 @@ namespace SevenDaysNorth
                 var b=data.boat;
                 if(!Kayak.motion.Clear(b.point,b.heading))return false;
                 if(b.aboard)return true;
+                if(b.carrying)return ClearCarry(b,b.carry);
                 var local=Quaternion.Euler(0,-b.heading,0)*(p-b.point);
                 local.z-=Clamp(local.z,-Watercraft.Half,Watercraft.Half);
                 if(local.x*local.x+local.z*local.z<.69f*.69f)return false;

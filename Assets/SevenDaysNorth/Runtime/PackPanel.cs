@@ -38,6 +38,8 @@ namespace SevenDaysNorth
         void OnGUI()
         {
             if(State==null) return;
+            RiverOverlay();
+            LandingOverlay();
             FadeSleep();
             if(Framing){FinderOverlay();return;}
             if(!Blocked && !guiding) return;
@@ -85,7 +87,7 @@ namespace SevenDaysNorth
                 selected==Gear.Journal?"Day 1   /   Page "+(State.page+1):
                 TrekState.Handheld(selected) && !TrekState.Portable(selected) && selected<=Gear.Fire?"Hold right mouse to inspect":"";
             Type(new Rect(440,224,530,35),info,bold,Copper);
-            if(Afloat) Type(new Rect(440,274,520,42),"Inventory   /   Land to use supplies. P equips the camera.",bodyText,Pine);
+            if(Afloat || Carrying) Type(new Rect(440,274,520,42),"Inventory   /   Land to use supplies. P equips the camera.",bodyText,Pine);
             else if(TrekState.Handheld(selected) && !TrekState.Portable(selected) && selected<=Gear.Fire)
             {
                 bool held=State.held==selected;
@@ -158,6 +160,17 @@ namespace SevenDaysNorth
             }
             else
             {
+                if(Button(18,198,204,OnRiver?"Return to lake":"River practice"))
+                {if(VisitRiver())Open(Panel.Walk);return;}
+                if(OnRiver && Button(18,251,204,"Recover to bank"))
+                {if(RecoverRiver())Open(Panel.Walk);return;}
+                if(OnRiver && Button(18,304,204,River.reduceMotion?"Motion reduced":"Reduce motion")) River.reduceMotion=!River.reduceMotion;
+                if(Button(18,357,204,"Load river checkpoint"))
+                {
+                    if(Restore(riverCheckpoint.Read(Kit,Settings)))Open(Panel.Walk);
+                    else Say("No valid river checkpoint.");
+                    return;
+                }
                 if(Button(280,495,440,"Load story checkpoint"))
                 {
                     if(Restore(checkpoint.Read(Kit,Settings))) { Open(Panel.Walk); Say("Checkpoint restored."); }

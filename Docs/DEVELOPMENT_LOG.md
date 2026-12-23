@@ -182,3 +182,37 @@ The automated sequence uses controlled positions and direct stroke inputs. Manua
 ## Milestone 7 approval
 
 The creator approved the Loon Lake kayaking foundation and requested a separate commit before river development.
+
+## Milestone 8 | Copper Falls river practice
+
+Committed approved Milestone 7 locally as 66d65cd1a263dfa9a8358bedde85aa004bc352a3 before starting this pass. Added a practice reach accessible from Day01_Wilderness without campaign progression. RiverProfile and RiverScene provide a curved station path, variable water levels, a shallow bank, current, rapids, boulders, snag, eddy, waterfall, carry trail and lower pool. The existing water queries and touring kayak now sample the local profile. Day 1 requirements and the original lake surface are unchanged.
+
+Cascade generates the waterfall curtain and bounded mist. NorthRiver and RiverMist handle flowing foam and spray. The first camera check exposed visible seams where neighbouring faces used different displacement amplitudes. Using per-vertex samples fixed them. Explicitly building the generated curtain at course setup also makes it visible in same-frame test captures. The test reach uses synthesized water audio pending dedicated field recordings.
+
+The carry is a guided bank route. It checks swept travel in small increments, restricts gear and permits placement only at the lower post. F10 recovers to the most recent stage without replacing the current inventory or story. River autosaves are separate from the Day 1 checkpoint. No new narrative chapter or survival mechanic was added.
+
+### Milestone 8 verification
+
+Unity 6000.7.1f1 ran WildernessChecks.Run in an isolated copy using DX11 and Intel UHD 620. Compared 83 scripts, shaders, data and prefabs against the workspace and verified 111 metadata GUIDs. Automated steering paddled continuously from the launch through the rapid gates to Z 1.25 with a save round trip during the run. A separate hazard test stopped at Z 7.89 before the lip at Z 12. Controlled positions tested upper and lower recovery, landing, early placement rejection, mid-carry restore, downstream placement and reboarding, photographing the falls, final landing, single kayak identity and returning to the forest. NorthRiver and RiverMist passed shader checks. Inspected the pool, rapids, carry and waterfall renders in Docs/Previews.
+
+The full suite passed including repeated generation at all three quality levels, calm lake kayaking, wading, inventory, pickups, fishing, wildlife, photography, camp cooking, sleep, campaign completion and save migration. No compiler errors, shader errors or runtime exceptions appeared in the final run. Still playtest manual steering, transitions, audio, visual comfort, saving across a full restart and take-out marker visibility. Await approval before proceeding.
+
+## Milestone 8.1 | Kayak handling, grips and interaction
+
+The old solver discarded motion along a world axis at contact and let full current oppose the weak part of each stroke. Added rounded capsule sweeps, tangent sliding, a brief filter against inward pressure and a clearance-tested corrective push. Thrust now approaches a signed target along the craft with a configurable minimum against adverse flow. Corrective draw and low-speed turn authority apply on both the lake and river. The original manual recovery options remain.
+
+The former one-sided paddle probe snapped the shaft to a fixed angle. Both halves and blades now check clearance, brace and ease back. The thinner shaft has mirrored anchors and a dedicated procedural hand mesh. The previous proximity-based landing check could offer an exit while looking away. Focus now draws a shared dot independently of the prompt. Boarding requires a direct hull hit. Land kayak requires a clear dry terrain hit and repeats the same safety checks on E.
+
+Unity 6000.7.1f1 on Direct3D 11 and UHD 620 passed the expanded WildernessChecks.Run in the isolated project. Verified 83 source, shader, data and prefab files against the workspace. Calm cruise measured 2.90 m/s and reverse 1.69 m/s. In the final strong-current run both upstream directions covered 2.40 m in 85 simulated frames at 30 Hz and finished at 0.99 m/s. The earlier run finished at 1.06 m/s. Tested direct and glancing contact, automatic release at a mid-channel rock, reverse, pivot, drift, a 1.48 m gap, paddle clearance and continuous traversal. Dry land, open water, sky, blocked boarding and off-target boarding checks passed. Dot state checks covered walking, seating, pause, inventory, journal and framing. Previous campaign, portage, kayaking, fishing, photography, wildlife, camping, migration and restore checks also passed. No compiler errors, shader errors or runtime exceptions appeared in the final run.
+
+Inspected camera renders for resting, forward, reverse and turning grips. These renders exclude the HUD. Manually review actual dot contrast, prompt timing, hand transitions, steering feel and obstruction behaviour at other angles. No commit or publication until creator approval.
+
+## Milestone 8.2 | Assisted kayak landing
+
+Local refinement pending creator playtest and approval. The former gate used total planar speed above 1.1 m/s, including current. Paddle input and heading had no separate gate. Swell affected sight, not speed. The single first hit had to be bed terrain within 3.35 m, 0.012 to 0.65 m above water, with normal Y at least 0.87, outside the hull, clear of cover, the falls and all capsule and line checks. The same speed warning covered every rejection. No recorded ray from the original playtest identifies which gate failed on that frame.
+
+The dot and E now share a 3.8 m ray and a local search up to 0.85 m. Shallow edge hits can resolve to supported dry ground. Retain first-hit occlusion, full standing clearance, path, slope, mooring and falls checks. Suspend current and propulsion during the eased transfer, sweep any glide and revalidate before committing. An invalidated exit returns to the seat. Direct reboarding matches the horizontal reach. Allow rearward look, including save validation. Landing Debug and Landing Gizmos default off on TouringKayak. No new save fields, quality changes or scene regeneration in the working project.
+
+Both assemblies compiled with the Unity 6000.7.1f1 toolchain. Existing UAC0009 in Range.cs remains. WildernessChecks.Run passed in a separate D: batch project on Direct3D 11 and UHD 620. Matched all 83 project source, shader, data and prefab files. Double regeneration matched for Low, Medium and High. Tested lake exit, current drift onto the sloped river edge, parallel left and right exits, stern exit, 1.35 m/s approach, repeated boarding and one hull, cancellation by a new obstacle, sky, submerged bed, solid first hit, portage, relaunch and final river stage. Calm cruise and reverse measured 2.90 and 1.69 m/s. Upstream forward and reverse each covered 2.41 m and ended at 1.00 m/s. Prior collision, paddle, dot, campaign, camping, fishing, wildlife, photo, migration from versions 1 to 3 and version 4 save checks passed.
+
+Hands-on review remains open. Check E timing on uneven shorelines, visual clearance around small rocks, rocking, camera comfort, backward look, paddle stow and grip transitions, and reboarding after walking. Confirm the default reach and search radius feel natural. No publication or Milestone 9 work before approval.

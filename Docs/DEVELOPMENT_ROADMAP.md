@@ -25,12 +25,20 @@ The creator approved the Day 1 narrative prototype after playtesting. Keep the r
 
 ### Milestone 7 — complete and approved
 
-The creator approved the Loon Lake launch, alternating strokes, steering, coasting, currents, landing, recovery, photography and save restoration. Keep Day 1 requirements unchanged. Defer kayak fishing, whitewater, capsizing and swimming.
+The creator approved the Loon Lake launch, alternating strokes, steering, coasting, currents, landing, recovery, photography and save restoration. Keep Day 1 requirements unchanged. Whitewater follows in Milestone 8. Kayak fishing, capsizing and swimming remain deferred.
+
+### Milestone 8 — river practice, awaiting playtest
+
+Test the training gorge, controlled rapids, falls hazard, assisted portage, checkpoint recovery and lower launch. Keep Day 1 unchanged. Day 4 and Day 5 narrative environments, capsizing and swimming remain deferred.
+
+### Milestone 8.1 — handling and interaction refinement, awaiting playtest
+
+Review glancing contact, automatic release from obstacles, low-speed pivoting, upstream authority, shaft grips, blade clearance and the shared interaction dot. Check aimed boarding and dry-bank landings in both practice areas. Milestones 8 and 8.1 remain local pending approval.
 
 ## Deferred ideas
 
 - Explore scrapbook presentation and weather.
-- Design the narrative bear encounter and whitewater kayaking separately.
+- Design the narrative bear encounter separately.
 - Connect the seven chapters through Dad’s trail notes, memories and six pieces of the capsule map. Test pacing, accessibility and scalable rendering.
 
 These are tentative development groups. Chapter content and sequence remain creative decisions.

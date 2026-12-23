@@ -8,7 +8,7 @@ namespace SevenDaysNorth
         Itinerary route;
         Journey Story=>State.journey;
         Chapter Today=>route.Day(Story.chapter);
-        TrekSave checkpoint;
+        TrekSave checkpoint,riverCheckpoint;
         bool pendingSave,transition;
         CacheSpec opened;
         GameObject storyRoot;
@@ -52,6 +52,7 @@ namespace SevenDaysNorth
         {
             route=JsonUtility.FromJson<Itinerary>(Resources.Load<TextAsset>("Journey").text);
             checkpoint=new TrekSave(Application.isBatchMode?"Library/CampaignQA":Application.persistentDataPath,"north-checkpoint.json");
+            riverCheckpoint=new TrekSave(Application.isBatchMode?"Library/CampaignQA":Application.persistentDataPath,"north-river.json");
             BuildStory();
             Say("Dad’s journal    /    "+Keys.journal+"  Open");
         }
@@ -114,12 +115,13 @@ namespace SevenDaysNorth
             if(pendingSave && !Action.Busy)
             {
                 pendingSave=false;
-                if(!Save(checkpoint)) Say("Checkpoint failed • save manually");
+                if(!Save(OnRiver?riverCheckpoint:checkpoint)) Say("Checkpoint failed • save manually");
             }
         }
 
         void PhotographLandmarks(Camera lens)
         {
+            if(OnRiver && SeeFalls(lens))Report("PhotoWaterfall","copper");
             foreach(var mark in Today.landmarks)
             {
                 var p=mark.Point+left*1.6f+up*1.7f;

@@ -21,6 +21,7 @@ namespace SevenDaysNorth
         readonly Vector3[] folds=new Vector3[10];
         float lastFold=-1;
         Gear folded;
+        internal bool portageGrip;
         Texture2D chart;
         internal Texture2D TrailChart(TrekSettings cfg)=>chart?chart:chart=Own(FieldPaper.Survey(cfg));
         Material map,book,plain;
@@ -281,7 +282,7 @@ namespace SevenDaysNorth
             if(visible==Gear.Mug || visible==Gear.Meal) { TablePose(state.camp.kitchen.mug); arms.EndFrame(); return; }
             if(visible==Gear.Work) { WorkPose(); arms.EndFrame(); return; }
             if(visible==Gear.Watch) { ReadWatch(state); arms.EndFrame(); return; }
-            if(visible==Gear.None) { if(shaft) PaddleHands(); arms.EndFrame(); return; }
+            if(visible==Gear.None) { if(shaft) PaddleHands(); else if(portageGrip) arms.Pose(false,TrailArms.Grip.Torch,new Vector3(.445f,-.368f,.38f),Quaternion.Euler(0,-32,-8)); arms.EndFrame(); return; }
             zoom=MoveTowards(zoom,inspect?1:0,dt*5);
             swing+=dt*motion*2.6f;
             var go=models[visible].transform;

@@ -31,6 +31,7 @@ namespace SevenDaysNorth
         }
         void RestKey(Keyboard kb)
         {
+            if(OnRiver)return;
             if(kb[Keys.sit].wasPressedThisFrame && !Camp.inside && !preview && !hiker.Water.Wet)
             {
                 StartSeat(!Sitting);

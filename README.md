@@ -1,5 +1,27 @@
-﻿# Seven Days North
+# Seven Days North
 An early-autumn backpacking adventure in Michigan's Upper Peninsula. The original walk and the improved forest are separate scenes.
+
+## Milestone 8.2 | Assisted landing playtest
+
+The small centre dot is shared across walking, equipment handling, carrying and kayaking. It hides in menus, sleep, seat transitions and the camera finder. Change Dot Size, Dot Opacity or Dot Color on Wilderness. Inspector → Paddling exposes Cruise, Reverse, Upstream, Pivot Boost, Draw and Assistance.
+
+1. On foot, aim the dot directly at the hull and tap E. Try looking just beyond it before boarding. Check the dot while running, crouching and inspecting equipment, then in Tab, J and the photo finder.
+2. On Loon Lake, keep paddling or drift beside the bank. Look at nearby sand, gravel or the waterline. Press E when Land kayak appears. Watch the step onto shore, then aim directly at the hull to board again. Repeat on both sides and look back over the stern. Aim at sky, deep water and rocks too. E should do nothing there.
+3. On Loon Lake approach the northeast boulder slowly, then at an angle. Check that a glancing impact preserves movement. Reverse with S, pivot with A or D and try short Shift strokes. Look at the hands and both blades when passing close to a rock.
+4. Try F9 river practice. Coast in the current, turn upstream and hold W, then face downstream and hold S. Test drawing away from a rock while the current pushes toward it. Backspace and F10 remain available if needed. Near the left gold marker aim at the bank while drifting, land and continue with K. Check a sloping shore and a narrow beach. Watch for camera jolts, clipping and prompts flickering as the boat rocks.
+
+For diagnostics, select the generated TouringKayak in Play Mode. Landing Reach defaults to 3.8 m and Landing Search to 0.85 m. Enable Landing Debug for the Game view readout or Landing Gizmos for the selected kayak in Scene view. Cyan shows the aim ray, red shows rejected samples and green marks accepted footing. Both switches default off.
+
+## Milestone 8 | Copper Falls training route
+
+Open Day01_Wilderness, press Play and click the Game view. From a standing position use Escape → River practice or F9. No story progress is required. This test area is separate from Day 1. Return with F9 or Escape → Return to lake. Save a favourite walk manually before testing. River autosaves use a separate slot.
+
+1. Look down to the orange hull and tap E. Turn slightly right toward midstream and paddle north. Use W and S for power and braking, A and D to steer, Shift for strong strokes, Space to coast and the mouse to look around. The first gold marker is on the west bank.
+2. Enter the current. Aim between alternating boulders and keep clear of the snag on the right. Test strong corrective strokes and drifting. The rapid channel opens into a quieter reach upstream of the falls.
+3. Approach the **left bank** near the second gold marker. Aim at the bank and press E when Land kayak appears. Aim at the hull and press **K**. Walk the fixed portage with W or back up with S. At 100% press K to put the kayak in the lower pool. Reboard with E. Carrying restricts gear use.
+4. Turn around in the pool to see the falls. Try P, right mouse, keyboard zoom and left click. Continue north to the last marker and land on the shallow bank. The route ends here.
+5. Test Backspace for push-off. Use F10 or Escape → Recover to bank to keep current gear and progress while resetting your position to the latest safe bank. Use Escape → Load river checkpoint to roll the walk back to a river autosave. Save walk and Load walk still share the ordinary manual slot. Try saving during a carry, quitting Play Mode and loading that walk.
+6. Escape → Reduce motion removes boat-induced camera rotation and heave. For a development readout enable Wilderness → River → Debug in the Inspector. Set course geometry before entering practice.
 
 ## Milestone 7 | Loon Lake paddle
 
@@ -9,7 +31,7 @@ Open Day01_Wilderness and play. Follow the path north past Birch Bend, then head
 - Hold W to paddle or S to slow and reverse. A and D steer, Shift strengthens strokes, and Space stops stroking while the boat coasts. Approach obstacles slowly. Backspace pushes off along a clear path if you get pinned.
 - Drift near the lake centre (20, 6) to feel the gentle northbound current. Try paddling south against it. Approach the rock northeast of centre (24, 11), then back away.
 - P switches to the camera. Aim, zoom and capture as on foot. Q or P stows the camera. J opens Dad’s journal, N opens Field Guide, Tab reviews the pack, and Escape accesses manual saves. Gear use and fishing are restricted on the water.
-- Coast slowly into the shallows and press E when the landing prompt appears. Try a deep-water exit first. After landing, walk away, return and board again.
+- Approach the shore, aim at the bank and press E when the landing prompt appears. Try a deep-water exit first. After landing, walk away, return and board again.
 - Save while drifting, quit Play Mode, reload with Load walk, then repeat after landing. Check for one boat, the same gear and the same journal. Use a spare walk for testing.
 
 ## Milestone 6 | Dad’s journal

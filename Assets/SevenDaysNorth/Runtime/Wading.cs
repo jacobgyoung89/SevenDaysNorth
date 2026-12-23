@@ -40,7 +40,7 @@ namespace SevenDaysNorth
                 float d = patch.DepthAt(p);
                 if (d <= depth) continue;
                 depth = d;
-                level = patch.SurfaceHeight;
+                level = patch.Level(p);
             }
             return depth;
         }

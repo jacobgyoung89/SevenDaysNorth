@@ -24,10 +24,13 @@ namespace SevenDaysNorth
         Key key;
         Collider focused;
         bool fill,waitForRelease;
+        Trailhead settings;
+        public bool ShowDot=>trip && !trip.Blocked && !trip.Framing && !trip.Sleeping && !trip.ChangingSeat;
         float Range => trip?trip.Settings.interactionDistance:3.5f;
 
         void Start()
         {
+            settings=GetComponentInParent<Trailhead>();
             trip=GetComponent<Backpack>();
             key=trip?trip.Keys.interact:Key.E;
             prefix=key+" — ";
@@ -59,6 +62,10 @@ namespace SevenDaysNorth
         public Collider Find(Vector3 eye,Vector3 forward)
         {
             float range=Range;
+            // Match the assisted exit span only for a direct hull hit.
+            if(trip && trip.Kayak && trip.Kayak.hull.enabled &&
+                FirstWorldHit(eye,forward,trip.Kayak.landingReach+1.5f)==trip.Kayak.hull)
+                return trip.Kayak.hull;
             // Standing eye height shouldn't consume a low item's walking radius.
             const float maxDrop=1.7f;
             float length=trip?Mathf.Sqrt(range*range+maxDrop*maxDrop):range;
@@ -70,6 +77,7 @@ namespace SevenDaysNorth
             {
                 var candidate=near[i].collider;
                 if(!candidate.TryGetComponent<IInspectable>(out var action) || candidate.isTrigger && !(action is Spoor || action is StoryCache)) continue;
+                if(action is TouringKayak && FirstWorldHit(eye,forward,length)!=candidate)continue;
                 var bounds=candidate.bounds;
                 Vector3 delta=bounds.center-eye;
                 bool camp=action is CampPoint || action is TouringKayak;
@@ -159,7 +167,7 @@ namespace SevenDaysNorth
 
         void LateUpdate()
         {
-            bool blocked=trip && (trip.Afloat || trip.ChangingSeat || trip.Blocked || trip.Action.Busy || trip.Framing);
+            bool blocked=trip && (trip.Carrying || trip.Afloat || trip.ChangingSeat || trip.Blocked || trip.Action.Busy || trip.Framing);
             bool locked=Cursor.lockState==CursorLockMode.Locked;
             bool available=eyes && eyes.isActiveAndEnabled && locked && !blocked;
             var keyboard=Keyboard.current;
@@ -173,6 +181,7 @@ namespace SevenDaysNorth
                 if(eyes) direct=FirstWorldHit(eyes.transform.position,eyes.transform.forward,8);
             }
             focused=scan?Find(eyes.transform.position,eyes.transform.forward):null;
+            if(focused && focused.TryGetComponent<TouringKayak>(out _) && !trip.CanBoard())focused=null;
             bool full=focused && trip && focused.TryGetComponent<FieldStop>(out var stop) && stop.food &&
                 trip.State.counts[(int)Gear.Food]>=trip.Kit[Gear.Food].limit;
             if(debug)
@@ -251,13 +260,23 @@ namespace SevenDaysNorth
         void OnGUI()
         {
             DrawDebug();
+            if(ShowDot && settings)
+            {
+                float d=settings.dotSize;
+                var c=settings.dotColor;c.a*=settings.dotOpacity;
+                var r=new Rect((Screen.width-d)*.5f,(Screen.height-d)*.5f,d,d);
+                GUI.color=new Color(0,0,0,.42f*c.a);
+                GUI.DrawTexture(new Rect(r.x-1,r.y-1,d+2,d+2),Texture2D.whiteTexture,
+                    ScaleMode.StretchToFill,true,0,Color.white,0,d);
+                GUI.color=c;
+                GUI.DrawTexture(r,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,Color.white,0,d);
+                GUI.color=Color.white;
+            }
             if(trip && (trip.Blocked || trip.Action.Busy || trip.Framing)) return;
             string note=Time.time<until && message!=null?message:trip?trip.Hint:null;
             float center=Screen.width*.5f;
             if(prompt!=null)
             {
-                GUI.color=trip && trip.InvalidPreview?new Color(1,.42f,.2f):new Color(1,.92f,.69f,.9f);
-                GUI.DrawTexture(new Rect(center-2,Screen.height*.5f-2,4,4),Texture2D.whiteTexture);
                 if(label==null) label=new GUIStyle(GUI.skin.label) {
                     alignment=TextAnchor.MiddleCenter,fontSize=15,fontStyle=FontStyle.Bold
                 };
@@ -268,7 +287,7 @@ namespace SevenDaysNorth
                 GUI.color=new Color(.055f,.14f,.115f,.94f);
                 GUI.DrawTexture(box,Texture2D.whiteTexture);
                 GUI.color=Color.white;
-                label.normal.textColor=new Color(1,.96f,.84f);
+                label.normal.textColor=trip && trip.InvalidPreview?new Color(1,.42f,.2f):new Color(1,.96f,.84f);
                 GUI.Label(box,prompt,label);
             }
             if(note!=null) GUI.Box(new Rect(center-225,Screen.height*.82f,450,30),note);

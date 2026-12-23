@@ -94,7 +94,9 @@ namespace SevenDaysNorth
     [Serializable]
     public class TrekState
     {
-        public BoatState boat=new BoatState();
+        public BoatState boat=new BoatState(),homeBoat=new BoatState();
+        public Vector3 homeFeet;
+        public float homeYaw;
         public Journey journey=new Journey();
         public Notebook book=new Notebook();
         public CampState camp=new CampState();
@@ -124,9 +126,10 @@ namespace SevenDaysNorth
                 waterMl<0 || waterMl>cfg.capacityMl || (untreated && waterMl==0) ||
                 !In(battery,cfg.batterySeconds) || !In(minutes,10000000) ||
                 !In(stamina,100) || !In(nutrition,100) || !In(energy,100) || !In(hydration,100) ||
-                !In(Abs(position.x),42.4f) || !In(Abs(position.z),46.4f) || !In(Abs(position.y),8) ||
+                !(boat.river?position.x>80 && position.x<10000:In(Abs(position.x),42.4f)) || !In(Abs(position.z),46.4f) || !In(Abs(position.y),8) ||
                 !In(Abs(pitch),85) || !In(Abs(yaw),360) || (held!=Gear.None && !Handheld(held)) ||
                 (beam && (held!=Gear.Light || battery<=0))) return false;
+            if(boat.river && (homeBoat==null || !homeBoat.Valid() || homeBoat.river || homeBoat.aboard || camp.inside || camp.seated || boat.carrying && held!=Gear.None))return false;
             if(boat.aboard && (camp.seated || camp.inside || held!=Gear.None && held!=Gear.Camera ||
                 (position-boat.point).sqrMagnitude>.04f)) return false;
             for(int i=0;i<counts.Length;i++)

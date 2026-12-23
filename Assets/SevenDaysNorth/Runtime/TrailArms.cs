@@ -75,7 +75,7 @@ namespace SevenDaysNorth
 
     internal sealed class TrailArms
     {
-        internal enum Grip { Torch, Page, Compass, Flask }
+        internal enum Grip { Torch, Page, Compass, Flask, Paddle }
         const int Skin=0xc8845e,Tip=0xd18b67,Nail=0xeab195;
         static GarmentMesh.Section S(float x,float y,float z,float w,float h) =>
             new GarmentMesh.Section(x,y,z,w,h);
@@ -176,6 +176,24 @@ namespace SevenDaysNorth
             var sleeve=Sleeve();
             owned.Add(sleeve);
             poses[Grip.Torch]=PowerGrip();
+            // Close the cylindrical grip around the thinner 18 mm paddle handle.
+            var paddle=PowerGrip();
+            paddle.name="Paddle grasp";
+            var fingers=paddle.vertices;
+            for(int j=0;j<fingers.Length;j++)
+            {
+                var p=fingers[j];
+                var radial=new Vector3(p.x,0,p.z);
+                float radius=radial.magnitude;
+                if(radius<.048f)
+                {
+                    float fit=Max(.0182f,radius-.005f*(1-SmoothStep(0,1,InverseLerp(.03f,.048f,radius))));
+                    fingers[j]+=radial.normalized*(fit-radius);
+                }
+            }
+            paddle.vertices=fingers;
+            paddle.RecalculateNormals();paddle.RecalculateBounds();
+            poses[Grip.Paddle]=paddle;
             var flask=PowerGrip();
             var points=flask.vertices;
             for(int i=0;i<points.Length;i++)
@@ -249,7 +267,8 @@ namespace SevenDaysNorth
             if(arm.pose.sharedMesh!=poses[grip]) arm.pose.sharedMesh=poses[grip];
             arm.palm.localScale=new Vector3(sign,1,1);
             arm.palm.SetLocalPositionAndRotation(point,rotation);
-            Vector3 wrist=point+rotation*(grip==Grip.Flask?
+            Vector3 wrist=point+rotation*(grip==Grip.Paddle?
+                new Vector3(sign*.071f,-.021f,-.016f):grip==Grip.Flask?
                 new Vector3(sign*.074f,-.020f,-.016f):grip==Grip.Torch?
                 new Vector3(sign*.065f,-.020f,-.016f):new Vector3(sign*.055f,-.046f,-.016f));
             var elbow=new Vector3(sign*.27f,-.33f,.12f)+
