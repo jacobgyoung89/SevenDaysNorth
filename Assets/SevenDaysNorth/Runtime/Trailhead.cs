@@ -39,6 +39,8 @@ namespace SevenDaysNorth
         public const string ScenePath = "Assets/Scenes/Day01_Trailhead.unity";
         [Range(.01f,.4f)] public float sensitivity = .09f;
         public bool headBob = true;
+        internal readonly List<Vector3> restSpots=new List<Vector3>();
+        internal readonly List<Vector3> brush=new List<Vector3>();
         readonly List<Mesh> meshes = new List<Mesh>();
         Material material;
         Camera activeEyes;
@@ -167,6 +169,8 @@ namespace SevenDaysNorth
             Release(generated);
             foreach (var mesh in meshes) Release(mesh);
             meshes.Clear();
+            brush.Clear();
+            restSpots.Clear();
             foreach (var m in shared) Release(m);
             shared.Clear();
             Release(material);

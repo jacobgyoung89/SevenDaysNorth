@@ -1,6 +1,30 @@
 ﻿# Seven Days North
 An early-autumn backpacking adventure in Michigan's Upper Peninsula. The original walk and the improved forest are separate scenes.
 
+## Milestone 4 | Loon Lake overnight
+
+Use Day01_Wilderness alone. Press Play and click the Game view. Start a fresh walk to test the full route. The clock starts at 08:00. A world hour takes five real minutes by default. Story Day 01 stays fixed.
+
+- T raises or lowers the watch. In the Editor or a development build, F6 advances the sky by one hour for inspection. F3 shows interaction diagnostics.
+- Tab opens the pack. Select equipment in the green list and use its placement button. Face level ground and look down. Walk or turn to adjust the preview. E or left click confirms. Q cancels. Aim at deployed equipment and press X to cycle available actions, then E to perform the one shown. Keep looking at the object until the action completes.
+- Look for forked brown bundles on the edges of the trail. Collect a few on the way north. Follow the map to the western shore of Loon Lake. Try open ground inland from the water. Keep extra room around the tent for the fire.
+- Place the pack from Trail pack. Tab works within six metres. Farther away it gives a bearing and distance back. Aim at the bag for Open pack or Wear pack. Select Tent to pitch. Keep the entrance clear. At the tent, use X to choose a door, sleeping bag or packing action.
+- Fire starter places a stone ring. Add a stick, strike the rod, then add more wood as needed. Use X to find Extinguish. Cook kit places a gas stove. Aim at either heat source to select one shared kettle, pot or pan.
+- With an empty bottle, equip B and use E in shallow water. Lake water starts untreated. Pour it into the kettle and light the burner. Wait for the boil cue. Check the status before transferring water back. Never mix a treated batch into a bottle containing untreated water. Fire and water rules are simplified game mechanics and do not provide outdoor safety guidance.
+
+### Coffee, supper and night
+
+1. Choose Cook kit in Tab and place the stove. Aim at it and choose Set kettle, Pour water and Light stove. The default boil takes about eight real seconds. Watch for steam and the ready message. X cycles actions on the heat source. Use the status action to check progress. Choose Return water if you only need drinking water.
+2. For coffee leave at least 250 ml of boiled water in the kettle. Choose Prepare coffee, Pour through filter and Pick up coffee. G recalls or stows the mug. R takes a 50 ml sip. Five sips finish a cup. Return spare water to the bottle and lift off the empty kettle.
+3. Set the pot for maple oats or the frying pan for potato hash. Pour 250 ml of drinking water. Select Add, wait for the meal cue, eat and lift off the empty cookware. If using the fire, add more fuel when needed. Close the gas valve and extinguish the ring with X and E. Active heat blocks sleep. Leaving the area shuts it down.
+4. Aim at a suitable rock or fallen log, choose Sit by pack or press Z on dry ground. Z stands up. Try the mug, compass, map, journal and watch while seated. With both heat sources out, Y toggles fast rest. Use the watch to catch sunset. Turn fast rest off around 23:00.
+5. Unzip the tent, enter and choose Lay sleeping bag and Zip door. Select Sleep. The default eight hours take you from 23:00 to 07:00. The world day changes independently of the notebook chapter. Try Escape > Save walk and Load walk inside the pitched tent.
+6. Unzip and step outside. Roll the bag before packing the tent. Empty and remove cookware before packing the stove. Clear the extinguished ring, then wear the pack. Verify remaining food, fuel, water and collected branches after another save/load.
+
+Controls, time rate, action duration, camera motion, branch yield and mass, burn rate, boiling and cooking durations, rest rate and sleep hours are under Wilderness > Trek. On Low, compare Game view Stats on the trail, with a fire and stove running, and while reading at camp. Check aiming from different sides, sleeve overlaps, audio levels and comfort during transitions.
+
+Version 1 walk saves import in memory with a fresh camp. The original slot changes only on explicit save. Try a spare save before replacing a favourite walk.
+
 ## Milestone 3.1 | First-person handling
 
 Open Day01_Wilderness alone in Unity 6000.7.1f1. Wait for scripts to reload, press Play and click the Game view. No manual rig setup or scene rebuild is needed. Keep Low active and try these steps before loading an older save.
@@ -18,13 +42,16 @@ Open Day01_Wilderness alone in Unity 6000.7.1f1. Wait for scripts to reload, pre
 2. Press Tab. Select a row to see mass, quantity and description. Eat an oat bar. Check that nutrition increases and weight falls. Equip the bottle, close the pack and press R to drink. Check the remaining millilitres. At the trailhead, look down at the wrapped bar on the stump on the left, walk close and press E. It can be picked up once. Read the gold blaze on the right with E.
 3. Press M and compare the reddish trail and blue water with the landscape. Hold right mouse to inspect. Press C and turn through a full circle. The red tip tracks north. Q frees your hands. Escape opens the trail break menu, including the optional position marker.
 4. Walk north to Birch Bend. Look at the register beside the tread and press E. Press J and turn pages with R. Approach the lake and check the new journal entry. Try F against a nearby shaded tree, then F again to save battery.
-5. Save with Escape > Save walk before emptying drinking water. In Tab select Water bottle > Empty bottle > Confirm empty. Close the pack and hold the bottle with B if needed. Wade in and press E. Check the untreated warning, then try R. Drinking must be blocked. There is no purification yet. Return to shore and load the earlier save.
+5. Save with Escape > Save walk before emptying drinking water. In Tab select Water bottle > Empty bottle > Confirm empty. Close the pack and hold the bottle with B if needed. Wade in and press E. Check the untreated warning, then try R. Drinking must be blocked. Use the Milestone 4 kettle to treat the sample. Return to shore and load the earlier save.
 6. Sprint until winded, walk or stand still and watch stamina recover in Tab. The pack freezes needs while open. The Escape menu lets you save, load, toggle the locator or confirm a restart. Restart does not overwrite the last save. Each new Play session starts fresh until you choose Load walk.
 7. Compare Stats at 1280 by 720 on Low while walking, holding a map and using the flashlight. Note stutter on first use, any clipping, unreadable labels or blocked prompts. Check the Console. Stop Play before adjusting controls, north, labels, capacities and rates under Wilderness > Trek.
 
 | Input | Action |
 | --- | --- |
 | WASD, mouse, left Shift, left Ctrl | Walk, look, sprint, crouch |
+| T, G, R | Watch, mug, use or sip |
+| X, E or left click, Q | Cycle action, confirm, cancel or stow |
+| Z, Y | Sit or stand, toggle accelerated rest |
 | Tab, Escape | Open or close pack, close interface or take a trail break |
 | E or left click | Read, collect an item or fill an empty held bottle in the shallows |
 | M, C, J, B | Toggle map, compass, journal or bottle |

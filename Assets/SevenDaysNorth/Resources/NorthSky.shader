@@ -20,6 +20,8 @@
                 o.ray=vertex;
                 return o;
             }
+            float4 _SunPath;
+            float _NorthNight;
             float hash(float2 p)
             {
                 float3 a=frac(p.xyx*float3(.1031,.103,.0973));
@@ -41,7 +43,16 @@
                 float2 uv=d.xz/(h+.14)*float2(1.8,3.4)+float2(.007*_Time.y,0);
                 float haze=smoothstep(.52,.78,cloud(uv)*.56+cloud(uv*2.75)*.26+cloud(uv*8.3)*.18);
                 sky=lerp(sky,half3(.92,.85,.72),haze*.72*smoothstep(.04,.3,h));
-                float sun=saturate(dot(d,normalize(float3(.567,.53,-.63))));
+                float3 path=_SunPath.w>0?_SunPath.xyz:normalize(float3(.567,.53,-.63));
+                float sun=saturate(dot(d,path));
+                float gold=saturate(1-abs(path.y)*3);
+                sky=lerp(sky,half3(.93,.29,.1),gold*(1-h)*.69);
+                sky=lerp(sky,half3(.008,.018,.053)+.07*(1-h),_NorthNight);
+                if (_NorthNight>.01) {
+                    float2 s=d.xz/(h+.55)*120;
+                    float star=step(.992,hash(floor(s)))*(1-smoothstep(.02,.17,length(frac(s)-.5)));
+                    sky+=_NorthNight*(star*saturate(h*3)*.75+smoothstep(.999,.9996,dot(d,-path))*.9);
+                }
                 sky+=half3(1,.68,.32)*(.42*pow(sun,13)+1.4*smoothstep(.9994,.9999,sun));
                 return half4(sky,1);
             }

@@ -136,6 +136,16 @@ namespace SevenDaysNorth
                 => f.Round(Vector3.up*y,r,height,Paint(color),top,24);
             switch(g)
             {
+                case Gear.Meal:
+                case Gear.Mug:
+                    Tableware(go,g);
+                    break;
+                case Gear.Work:
+                    WorkModel(go);
+                    break;
+                case Gear.Watch:
+                    WatchModel(go);
+                    break;
                 case Gear.Map:
                     map=Print(Own(FieldPaper.Survey(cfg)));
                     survey=Sheet(.36f,.291f,true);
@@ -260,6 +270,9 @@ namespace SevenDaysNorth
             else lift=MoveTowards(lift,1,dt*rate);
             action=Max(0,action-dt);
             arms.BeginFrame();
+            if(visible==Gear.Mug || visible==Gear.Meal) { TablePose(); arms.EndFrame(); return; }
+            if(visible==Gear.Work) { WorkPose(); arms.EndFrame(); return; }
+            if(visible==Gear.Watch) { ReadWatch(state); arms.EndFrame(); return; }
             if(visible==Gear.None) { arms.EndFrame(); return; }
             zoom=MoveTowards(zoom,inspect?1:0,dt*5);
             swing+=dt*motion*2.6f;
@@ -384,6 +397,7 @@ namespace SevenDaysNorth
 
         void OnDestroy()
         {
+            if(digits) Destroy(digits);
             Shader.SetGlobalVector("_NorthTorch",Vector4.zero);
             if(pages) Destroy(pages);
             foreach(var o in owned) if(o) Destroy(o);

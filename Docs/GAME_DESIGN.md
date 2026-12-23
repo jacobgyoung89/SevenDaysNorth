@@ -13,7 +13,7 @@ Test the walk from eye level. Look for silhouettes that repeat too closely or ch
 
 ## Milestone 3 | Backpacking
 
-Use the first walk to teach three small decisions. Check the register and match its bend to the printed trail. Decide when to eat a bar and whether to rest. Keep the starting supply of drinking water or give up the bottle space to carry untreated water. The lake cannot supply drinking water during this milestone. Collecting a sample is optional. Save first if you want to experiment.
+Use the first walk to teach three small decisions. Check the register and match its bend to the printed trail. Decide when to eat a bar and whether to rest. Keep the starting supply of drinking water or give up the bottle space to carry untreated water. The lake sample requires the camp treatment step introduced in Milestone 4. Collecting a sample is optional. Save first if you want to experiment.
 
 Read the landscape with a paper survey and magnetic card. Default north is world +Z. A red tip and a fixed brass housing give a heading without a permanent overlay. The optional location mark is off initially. Loon Lake and Birch Bend are working names. The notebook contains three short, provisional entries about a solo walk and the intended reunion. Approaching the post, register and lake records a place. There are no major plot triggers.
 
@@ -22,3 +22,11 @@ The starter pack weighs the equipment, remaining bars and actual water. No routi
 ## Milestone 3.1 | Physical presence
 
 Use the same olive jacket and warm skin palette across equipment. Keep the trail visible over a lowered map. Let gear pose, a short sound and the changing supply count tell the player what happened. The character pockets the wrapper. Nothing is dropped in the forest. Treat the hand poses as stylized first-person assets, with the torso and upper arms outside the frame.
+
+## Milestone 4 | A night by the lake
+
+A campsite belongs to the walk. Aim at the things you placed and cycle their available actions. The pack remains the place to choose equipment. The watch and the change in natural light carry time without a clock overlay. Day 01 of the journal can span multiple nights.
+
+The morning ritual shares a single kettle, mug and supplies across both heat sources. A filter costs one portion of grounds. A cup holds 250 ml. Sips modestly reduce fatigue drain for up to 45 game minutes without adding sleep energy. A pot makes maple oats, a skillet makes potato hash. Unattended heat shuts down beyond twelve metres. The simplified mechanics are for gameplay only.
+
+A tent encounter moves the viewpoint into the shelter while retaining an exterior return position. Sit on the ground or use a seat prompt. Read, watch the sky, or drink without standing. The player chooses when to accelerate rest and when to sleep. A packed campsite retains remaining resources.

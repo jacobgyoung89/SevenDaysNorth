@@ -14,6 +14,7 @@
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
+            float _NorthNight;
             struct Varyings { float4 pos : SV_POSITION; float3 world : TEXCOORD0; };
             Varyings vert(float3 vertex:POSITION)
             {
@@ -36,7 +37,7 @@
                 half grazing=1-saturate(normalize(_WorldSpaceCameraPos-i.world).y);
                 water=lerp(water,half3(.47,.62,.68),.63*grazing*grazing*grazing);
                 water+=r*.008+.115*smoothstep(1.96,2.48,r);
-                return half4(BlendDistanceFog(water,i.pos),1);
+                return half4(BlendDistanceFog(water*lerp(1,half3(.08,.13,.26),_NorthNight),i.pos),1);
             }
             ENDHLSL
         }

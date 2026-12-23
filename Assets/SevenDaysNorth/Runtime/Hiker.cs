@@ -73,7 +73,7 @@ namespace SevenDaysNorth
             {
                 bool reading=trip.State.held==Gear.Map || trip.State.held==Gear.Journal;
                 if(reading || trip.Action.Busy) sprint=trip.Sprinting=false;
-                if(trip.Action.Verb==FieldVerb.PickUp) direction=Vector3.zero;
+                if(trip.LockedInPlace || trip.Action.Verb==FieldVerb.PickUp) direction=Vector3.zero;
                 direction*=trip.Pace*(reading?.56f:1);
             }
             if (Water != null)
@@ -91,7 +91,15 @@ namespace SevenDaysNorth
             phase += pace * dt * 3;
             bob = Mathf.Lerp(bob, headBob && Grounded && pace > .2f ? .022f : 0, dt * 9);
             float dip=trip && trip.Action.Busy ? .012f*trip.Settings.cameraMotion*Mathf.Sin(Mathf.PI*trip.Action.Phase) : 0;
-            eyes.transform.localPosition = Vector3.up * (height - .15f + bob * Mathf.Sin(phase) - dip);
+            var localEye=Vector3.up*(height-.15f+bob*Mathf.Sin(phase)-dip);
+            if(trip && trip.Camp.inside)
+            {
+                localEye=transform.InverseTransformPoint(Vector3.Lerp(trip.CabinEye,trip.BedEye,trip.Recline));
+                eyes.transform.localRotation=Quaternion.Euler(Mathf.Lerp(pitch,-60,trip.Recline),0,0);
+            }
+            else if(trip && trip.SitBlend>0)
+                localEye=Vector3.Lerp(localEye,transform.InverseTransformPoint(trip.SeatEye),Mathf.SmoothStep(0,1,trip.SitBlend));
+            eyes.transform.localPosition=Vector3.MoveTowards(eyes.transform.localPosition,localEye,dt*4);
         }
     }
 }

@@ -19,7 +19,7 @@
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
-            float4 _NorthTorch;
+            float4 _NorthTorch, _CampGlow;
             float3 _NorthOrigin;
             struct Attributes
             {
@@ -28,6 +28,7 @@
                 half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
+            float _NorthNight;
             struct Varyings
             {
                 float4 pos : SV_POSITION;
@@ -47,11 +48,15 @@
                 Light sun=GetMainLight();
                 half diffuse=saturate(.23h+.77h*dot(n,sun.direction));
                 half3 fill=lerp(half3(.32,.31,.27),half3(.5,.61,.72),n.y*.5+.5);
-                o.rgb=v.color.rgb*(fill+sun.color*diffuse*.78);
+                o.rgb=v.color.rgb*(fill*lerp(1,half3(.105,.16,.29),_NorthNight)+sun.color*diffuse*.78);
                 #if defined(NORTH_BEAM_SHADOW)
                     o.world=p;
                     o.beam=0;
                 #endif
+                if(_CampGlow.w>0) {
+                    float3 glow=p-_CampGlow.xyz;
+                    o.rgb+=v.color.rgb*half3(1,.32,.043)*_CampGlow.w*3/(.45+dot(glow,glow)*2);
+                }
                 // Instanced vegetation does not evaluate URP additional lights.
                 if (_NorthTorch.w>0)
                 {

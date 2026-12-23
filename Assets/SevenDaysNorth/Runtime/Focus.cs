@@ -71,12 +71,18 @@ namespace SevenDaysNorth
                 if(!candidate.TryGetComponent<IInspectable>(out var action)) continue;
                 var bounds=candidate.bounds;
                 Vector3 delta=bounds.center-eye;
+                bool camp=action is CampPoint;
+                if(camp) delta=candidate.ClosestPoint(eye)-eye;
                 float along=Vector3.Dot(delta,forward);
                 if(along<=0) continue;
                 Vector3 aim=eye+forward*along;
                 Vector3 target=candidate.ClosestPoint(aim);
+                if(camp && candidate.Raycast(new Ray(eye,forward),out var centerHit,length))
+                {
+                    aim=target=centerHit.point;
+                }
                 float error=(target-aim).sqrMagnitude;
-                bool pickup=trip && action.Verb==FieldVerb.PickUp;
+                bool pickup=trip && (camp || action.Verb==FieldVerb.PickUp);
                 float reach=pickup?delta.x*delta.x+delta.z*delta.z:(target-eye).sqrMagnitude;
                 float score=error+.00025f*delta.sqrMagnitude;
                 if(score>=bestScore) continue;
@@ -106,14 +112,11 @@ namespace SevenDaysNorth
         public bool CanReach(Collider item) => item && item.enabled && item.gameObject.activeInHierarchy &&
             Find(eyes.transform.position,eyes.transform.forward)==item;
 
-        [System.Diagnostics.Conditional("UNITY_EDITOR"),System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
         void Reject(Collider candidate,string why)
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(!debug || observed) return;
             observed=candidate;
             reason="no - "+why;
-#endif
         }
 
         void LateUpdate()
@@ -123,20 +126,17 @@ namespace SevenDaysNorth
             bool available=eyes && eyes.isActiveAndEnabled && locked && !blocked;
             var keyboard=Keyboard.current;
             var mouse=Mouse.current;
-            var scan=available && !(trip && trip.CanFill);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            if(keyboard!=null && keyboard.f3Key.wasPressedThisFrame) debug=!debug;
+            var scan=available && !(trip && (trip.CanFill || trip.ContextOnly));
+            if(Debug.isDebugBuild && keyboard!=null && keyboard.f3Key.wasPressedThisFrame) debug=!debug;
             if(debug)
             {
                 reason=null;
                 observed=direct=null;
                 if(eyes) direct=FirstWorldHit(eyes.transform.position,eyes.transform.forward,8);
             }
-#endif
             focused=scan?Find(eyes.transform.position,eyes.transform.forward):null;
             bool full=focused && trip && focused.TryGetComponent<FieldStop>(out var stop) && stop.food &&
                 trip.State.counts[(int)Gear.Food]>=trip.Kit[Gear.Food].limit;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             if(debug)
             {
                 var c=focused?focused:observed?observed:direct;
@@ -155,7 +155,6 @@ namespace SevenDaysNorth
                 else if(!observed && direct) reason=direct.TryGetComponent<IInspectable>(out _)?
                     "no - outside reach":"no - no interaction on center hit";
             }
-#endif
             if(!available)
             {
                 prompt=null;
@@ -166,6 +165,7 @@ namespace SevenDaysNorth
             bool pressed=(keyboard!=null && keyboard[key].wasPressedThisFrame) ||
                 (!waitForRelease && mouse!=null && mouse.leftButton.wasPressedThisFrame);
             if(mouse==null || !mouse.leftButton.isPressed) waitForRelease=false;
+            if(trip && trip.ContextOnly && trip.SpecialFocus(pressed,out prompt)) { fill=false; return; }
             if(!scan)
             {
                 if(!fill) prompt=prefix+trip.FillPrompt;
@@ -184,7 +184,6 @@ namespace SevenDaysNorth
             }
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
         bool debug;
         Collider observed, direct;
         string reason;
@@ -207,18 +206,15 @@ namespace SevenDaysNorth
             GUI.color=Color.white;
             GUI.Label(new Rect(20,14,Mathf.Min(490,Screen.width-40),111),info);
         }
-#endif
         void OnGUI()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
             DrawDebug();
-#endif
             if(trip && (trip.Blocked || trip.Action.Busy)) return;
             string note=Time.time<until && message!=null?message:trip?trip.Hint:null;
             float center=Screen.width*.5f;
             if(prompt!=null)
             {
-                GUI.color=new Color(1,.92f,.69f,.9f);
+                GUI.color=trip && trip.InvalidPreview?new Color(1,.42f,.2f):new Color(1,.92f,.69f,.9f);
                 GUI.DrawTexture(new Rect(center-2,Screen.height*.5f-2,4,4),Texture2D.whiteTexture);
                 if(label==null) label=new GUIStyle(GUI.skin.label) {
                     alignment=TextAnchor.MiddleCenter,fontSize=15,fontStyle=FontStyle.Bold

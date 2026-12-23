@@ -34,6 +34,12 @@ namespace SevenDaysNorth
             {
                 if(!File.Exists(path) || new FileInfo(path).Length>32768) return null;
                 var value=JsonUtility.FromJson<TrekState>(File.ReadAllText(path));
+                // Upgrade in memory only. Explicit Save still backs up the old file.
+                if(value!=null && value.version==1)
+                {
+                    value.camp=new CampState();
+                    value.version=2;
+                }
                 return value!=null && value.Valid(kit,cfg)?value:null;
             }
             catch(Exception ex) when(ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException)

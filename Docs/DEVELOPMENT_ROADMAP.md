@@ -7,15 +7,15 @@
 
 First-person equipment handling, eating, drinking and contextual pickups are complete. The creator successfully playtested the corrected oat bar pickup in Day01_Wilderness and approved both milestones for backup.
 
-### Milestone 4 — on hold
+### Milestone 4 — implemented locally, awaiting playtest
 
-Development has not started. Wait for explicit authorization.
+Camping, coffee and cooking are ready for a creator walk through Day01_Wilderness. Check equipment placement, fire and stove use, water accounting, seated coffee, overnight transitions, packing, save compatibility and Low frame pacing. Hold publication until approval.
 
 ## Deferred ideas
 
 - Extend field notes to authored observations, photographs and memories.
-- Proposed camp routines include tent setup, sleep, fire, coffee, cooking and fishing.
-- Explore weather, day and night, wildlife observation and scrapbook presentation.
+- Consider fish recipes alongside future fishing work.
+- Explore weather, wildlife observation and scrapbook presentation.
 - Prototype deer, moose, black bears, a believable bear encounter and whitewater kayaking.
 - Connect seven chapters through the storm, environmental storytelling and reunion. Test pacing, accessibility and scalable rendering.
 

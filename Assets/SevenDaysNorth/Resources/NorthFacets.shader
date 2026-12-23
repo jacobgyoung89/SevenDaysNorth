@@ -18,6 +18,8 @@
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RealtimeLights.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
 
+            float _NorthNight;
+            float4 _CampGlow;
             struct Varyings
             {
                 float4 positionCS : SV_POSITION;
@@ -30,7 +32,11 @@
                 output.positionCS = TransformObjectToHClip(positionOS);
                 Light sun = GetMainLight();
                 half diffuse = saturate(dot(TransformObjectToWorldNormal(normalOS), sun.direction));
-                output.tint = tint.rgb * (half3(.42, .47, .55) + diffuse * sun.color * .65);
+                output.tint = tint.rgb * (half3(.42, .47, .55)*lerp(1,half3(.105,.16,.29),_NorthNight) + diffuse * sun.color * .65);
+                if(_CampGlow.w>0) {
+                    float3 v=TransformObjectToWorld(positionOS)-_CampGlow.xyz;
+                    output.tint+=tint.rgb*half3(1,.32,.043)*_CampGlow.w*3/(.45+dot(v,v)*2);
+                }
                 return output;
             }
 

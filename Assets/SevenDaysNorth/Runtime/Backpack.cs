@@ -64,6 +64,9 @@ namespace SevenDaysNorth
             bite=Sound(3,.34f);
             breath=Sound(4,.95f);
             PlaceStops();
+            BuildCamp();
+            soundscape=GetComponent<ForestSound>();
+            SkyTime();
         }
 
         public TrekState Fresh() => TrekState.New(Kit,Settings,Northwoods.Spawn,Woodland.Heading.eulerAngles.y);
@@ -152,6 +155,9 @@ namespace SevenDaysNorth
             if(Action.Busy) return;
             switch(item)
             {
+                case Gear.Mug:
+                    if(State.held==Gear.Mug && Cook.mug>0) Action.Begin(FieldVerb.Sip,Gear.Mug,1.5f*Settings.actionDuration,.62f);
+                    return;
                 case Gear.Food:
                     if(State.counts[(int)item]<=0 || State.nutrition>=100)
                     {
@@ -190,11 +196,20 @@ namespace SevenDaysNorth
             load=State.Weight(Kit);
         }
 
-        public void TogglePack() => Open(panel==Panel.Pack?Panel.Walk:Panel.Pack);
+        public void TogglePack()
+        {
+            if(panel==Panel.Walk && Camp.Out(Site.Pack) && (Camp.At(Site.Pack)-transform.position).sqrMagnitude>36)
+            {
+                Locate(Site.Pack);
+                return;
+            }
+            Open(panel==Panel.Pack?Panel.Walk:Panel.Pack);
+        }
 
         public void CancelAction()
         {
             if(Action.Verb==FieldVerb.PickUp && !Action.Committed) Hands.AbortReach();
+            if(Action.Verb==FieldVerb.Camp || preview) CancelSite();
             pickup=null;
             Action.End();
         }
@@ -205,6 +220,8 @@ namespace SevenDaysNorth
             float before=Action.Phase;
             if(Action.Advance(dt,ready))
             {
+                if(Action.Verb==FieldVerb.Camp) CampEvent();
+                if(Action.Verb==FieldVerb.Sip) Sip();
                 if(Action.Verb==FieldVerb.PickUp)
                 {
                     if(!focus.CanReach(pickup) || !TakeBar())
@@ -243,9 +260,35 @@ namespace SevenDaysNorth
                 if((before<.18f && Action.Phase>=.18f) || (before<.87f && Action.Phase>=.87f))
                     Cue(Action.Verb==FieldVerb.Drink?click:paper);
             }
+            if(preview && Action.Verb==FieldVerb.Camp && preview.site==Site.Tent)
+            {
+                float t=Action.Phase;
+                preview.transform.localScale=new Vector3(.25f+.75f*Action.Window(0,.25f),
+                    .06f+.94f*Action.Window(.24f,.71f),.36f+.64f*Action.Window(.08f,.34f));
+                if(before<.32f && t>=.32f) Cue(click);
+            }
+            if(Action.Verb==FieldVerb.Camp && working && !Action.Committed)
+            {
+                if(operation==Job.Pack && working.site==Site.Tent)
+                    shelterMesh.localScale=new Vector3(1-.62f*Action.Window(.4f,.72f),
+                        1-.88f*Action.Window(.12f,.54f),1-.52f*Action.Window(.4f,.72f));
+                if(operation==Job.Place && working.site!=Site.Tent)
+                    working.transform.localScale=Vector3.one*(.04f+.96f*Action.Window(.43f,.71f));
+            }
             Hands.Running=Sprinting;
             Hands.Crouched=body.height<1.5f;
             Hands.Present(State,Settings,dt,motion,closeView,Blocked);
+            if(Action.Verb==FieldVerb.Camp && Cook.vessel!=Vessel.None)
+            {
+                if(operation==Job.Pour || operation==Job.Decant)
+                    pans[(int)Cook.vessel].gameObject.SetActive(Hands.Visible!=Gear.Work);
+                if(operation==Job.Pour || operation==Job.Brew)
+                {
+                    waitingCup.gameObject.SetActive(false);
+                    dripper.gameObject.SetActive(false);
+                }
+                if(operation==Job.Serve) contents.gameObject.SetActive(false);
+            }
             if(Action.Phase>=1) CancelAction();
         }
 
@@ -281,6 +324,20 @@ namespace SevenDaysNorth
                 if(kb[k.lower].wasPressedThisFrame) { CancelAction(); Equip(Gear.None); }
                 return;
             }
+            if(preview)
+            {
+                if(kb[k.lower].wasPressedThisFrame) CancelSite();
+                return;
+            }
+            RestKey(kb);
+            if(Action.Busy) return;
+            if(kb[k.mug].wasPressedThisFrame)
+            {
+                if(Cook.mug>0 && !Cook.waiting) Toggle(Gear.Mug);
+                else Say(Cook.waiting?"Pick up the mug beside the kettle.":"Brew coffee at the kettle.");
+            }
+            if(kb[k.watch].wasPressedThisFrame) Toggle(Gear.Watch);
+            if(Debug.isDebugBuild && kb.f6Key.wasPressedThisFrame) State.minutes+=60;
             if(kb[k.map].wasPressedThisFrame) Toggle(Gear.Map);
             if(kb[k.compass].wasPressedThisFrame) Toggle(Gear.Compass);
             if(kb[k.journal].wasPressedThisFrame) Toggle(Gear.Journal);
@@ -295,11 +352,13 @@ namespace SevenDaysNorth
             if(!hiker) return;
             var p=transform.position;
             float dt=Time.deltaTime;
+            PoseRest(dt);
             travel=new Vector2(body.velocity.x,body.velocity.z).magnitude;
             if(!Blocked && Cursor.lockState==CursorLockMode.Locked)
             {
                 bool lit=State.beam;
-                State.Tick(dt,travel>.15f,Sprinting && travel>3.15f,load,Settings);
+                if(fastRest) State.Rest(dt*Settings.restMinutesPerSecond,false);
+                else State.Tick(dt,travel>.15f,Sprinting && travel>3.15f,load,Settings);
                 if(lit && !State.beam) Say("Battery empty.");
                 if((p-FieldPaper.Post).sqrMagnitude<16) Discover(1);
                 if((p-FieldPaper.Bend).sqrMagnitude<12) Discover(2);
@@ -314,6 +373,10 @@ namespace SevenDaysNorth
                     nextReminder=Time.time+(Hint==null?2:32);
                 }
             }
+            float minutes=!Blocked && Cursor.lockState==CursorLockMode.Locked?dt*Settings.gameMinutesPerSecond:0;
+            Heat(minutes);
+            UpdateHearth(minutes);
+            SkyTime();
             Animate(dt,travel,inspect || (Mouse.current?.rightButton.isPressed??false));
         }
 
@@ -333,19 +396,22 @@ namespace SevenDaysNorth
                !lake.bed.Raycast(new Ray(new Vector3(p.x,10,p.z),Vector3.down),out var ground,20) ||
                Abs(ground.point.y-p.y)>.7f) return false;
             p.y=ground.point.y+.12f;
+            if(!ClearForRestore(data,p)) return false;
             body.enabled=false;
-            if(Physics.CheckCapsule(p+Vector3.up*.35f,p+Vector3.up*1.46f,.29f,
-                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
-            {
-                body.enabled=true;
-                return false;
-            }
             transform.SetPositionAndRotation(p,Quaternion.Euler(0,data.yaw,0));
             body.enabled=true;
             CancelAction();
             hiker.RestoreLook(data.pitch);
             hiker.Water=new Wading(body,new[]{lake},owner.wading,Northwoods.Spawn);
             State=data;
+            fastRest=false;
+            recline=0;
+            seatBlend=Camp.seated?1:0;
+            option=0;
+            SyncCamp();
+            if(Camp.inside) hiker.eyes.transform.position=CabinEye;
+            if(Sitting) hiker.eyes.transform.position=SeatEye;
+            SkyTime();
             load=data.Weight(Kit);
             snack.SetActive(!data.pickedUp);
             inspect=false;
@@ -378,6 +444,11 @@ namespace SevenDaysNorth
 
         void OnDestroy()
         {
+            Shader.SetGlobalFloat("_NorthNight",0);
+            Shader.SetGlobalVector("_SunPath",Vector4.zero);
+            Shader.SetGlobalVector("_CampGlow",Vector4.zero);
+            foreach(var sound in new[]{gasTrack,boilTrack,pourTrack,clink}) if(sound) Destroy(sound);
+            if(fireTrack) Destroy(fireTrack);
             Cursor.visible=true;
             foreach(var sound in new[]{paper,click,swallow,bite,breath}) if(sound) Destroy(sound);
         }

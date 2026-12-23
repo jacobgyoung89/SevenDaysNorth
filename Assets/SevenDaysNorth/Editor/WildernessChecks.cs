@@ -20,7 +20,7 @@ namespace SevenDaysNorth.Editor
             ShaderUtil.allowAsyncCompilation=false;
             EditorSceneManager.OpenScene(Trailhead.WildernessPath);
             var root=Object.FindAnyObjectByType<Trailhead>();
-            foreach(Trailhead.Detail quality in Preview ? System.Array.Empty<Trailhead.Detail>() : Enum.GetValues(typeof(Trailhead.Detail)))
+            foreach(Trailhead.Detail quality in Preview || Environment.GetCommandLineArgs().Contains("-northCamp") ? System.Array.Empty<Trailhead.Detail>() : Enum.GetValues(typeof(Trailhead.Detail)))
             {
                 root.quality=quality;
                 root.Rebuild();
@@ -86,6 +86,12 @@ namespace SevenDaysNorth.Editor
                     hit.collider.GetComponent<TrailSign>()!=marker) throw new Exception("Trail sign blocked");
                 var kitPlayer=player.GetComponent<Backpack>();
                 var equipment=kitPlayer.Hands;
+                if(Environment.GetCommandLineArgs().Contains("-northCamp"))
+                {
+                    CheckCamp(kitPlayer,camera);
+                    EditorApplication.Exit(0);
+                    return;
+                }
                 if(Preview)
                 {
                     kitPlayer.Use(Gear.Light);
@@ -143,10 +149,252 @@ namespace SevenDaysNorth.Editor
                 }
                 CheckWater(player);
                 CheckTrip(player,camera);
+                var clock=kitPlayer.Fresh();
+                clock.Tick(300,false,false,0,kitPlayer.Settings);
+                if(clock.Clock!=540 || clock.WorldDay!=1) throw new Exception("World clock");
+                clock.minutes=960;
+                if(clock.WorldDay!=2 || clock.Clock!=0) throw new Exception("Midnight");
+                if(!kitPlayer.Restore(clock)) throw new Exception("Restore time");
+                kitPlayer.SendMessage("SkyTime");
+                kitPlayer.Equip(Gear.Watch);
+                for(int i=0;i<26;i++) kitPlayer.Animate(.04f,0,false);
+                if(!equipment.Raised || equipment.Visible!=Gear.Watch || Shader.GetGlobalFloat("_NorthNight")<.95f)
+                    throw new Exception("Night watch");
+                Capture(camera,"Watch");
+                Debug.Log("North QA clock passed");
+                CheckCamp(kitPlayer,camera);
                 Debug.Log("North QA passed");
                 EditorApplication.Exit(0);
             }
             catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}
+        }
+
+        static void CheckCamp(Backpack b,Camera camera)
+        {
+            void Test(bool pass,string msg) { if(!pass) throw new Exception("Camp "+msg); }
+            void Finish()
+            {
+                for(int i=0;i<250 && b.Action.Busy;i++) b.Animate(.04f,0,false);
+                Test(!b.Action.Busy,"stuck action");
+                Physics.SyncTransforms();
+            }
+            var slot=new TrekSave("Library/NorthCampTest");
+            void RoundTrip()
+            {
+                Test(b.Save(slot),"write camp");
+                var copy=slot.Read(b.Kit,b.Settings);
+                Test(copy!=null,"deserialize camp");
+                Test(b.Restore(copy),"restore camp");
+                Physics.SyncTransforms();
+            }
+            var old=b.Fresh();
+            old.version=1;
+            old.camp=null;
+            Directory.CreateDirectory("Library/NorthLegacyTest");
+            File.WriteAllText("Library/NorthLegacyTest/north-day01.json",JsonUtility.ToJson(old));
+            var migrated=new TrekSave("Library/NorthLegacyTest").Read(b.Kit,b.Settings);
+            Test(migrated!=null && migrated.version==2 && migrated.camp.kitchen.fuel==90,"legacy import");
+            Test(b.Restore(b.Fresh()),"fresh");
+            b.SendMessage("SkyTime");
+            var root=b.GetComponentInParent<Trailhead>();
+            var ground=root.GetComponentInChildren<WaterBody>().bed;
+            var focus=b.GetComponent<Focus>();
+            var body=b.GetComponent<CharacterController>();
+            void Move(Vector3 p)
+            {
+                Test(ground.Raycast(new Ray(p+Vector3.up*10,Vector3.down),out var hit,25),"ground");
+                body.enabled=false;
+                b.transform.SetPositionAndRotation(hit.point+Vector3.up*.06f,Quaternion.identity);
+                body.enabled=true;
+                camera.transform.localPosition=Vector3.up*1.65f;
+                Physics.SyncTransforms();
+            }
+            void Place(Site site)
+            {
+                float distance=site==Site.Tent?2.32f:1.34f;
+                for(float z=3;z<=20;z+=.65f)
+                for(float x=6;x>=-6;x-=.65f)
+                {
+                    Vector3 pos=new Vector3(x,0,z);
+                    Move(pos-Vector3.forward*distance);
+                    if(!b.Suitable(site,pos,0,out var p,out _)) continue;
+                    camera.transform.LookAt(p+Vector3.up*.36f);
+                    b.Preview(site);
+                    b.SpecialFocus(true,out _);
+                    Test(b.Action.Busy,"confirm "+site);
+                    b.CancelAction();
+                    Test(!b.Camp.Out(site),"cancel "+site);
+                    b.Preview(site);
+                    b.SpecialFocus(true,out _);
+                    Finish();
+                    Test(b.Camp.Out(site),"place "+site);
+                    Test(!b.Suitable(site,pos,0,out _,out _),"overlap "+site);
+                    var node=root.GetComponentsInChildren<CampPoint>().Single(c=>c.site==site);
+                    camera.transform.LookAt(node.GetComponent<Collider>().bounds.center);
+                    Test(focus.CanReach(node.GetComponent<Collider>()),"target "+site);
+                    Debug.Log("North QA deployed "+site+" "+p);
+                    return;
+                }
+                throw new Exception("No site "+site);
+            }
+            Test(!b.Suitable(Site.Tent,FieldPaper.Lake,0,out _,out _),"wet site");
+            Place(Site.Pack);
+            Test(b.Carried>0 && b.Carried<b.Fresh().Weight(b.Kit)-4,"load");
+            Place(Site.Tent);
+            Capture(camera,"Shelter");
+            var tent=root.GetComponentsInChildren<CampPoint>().Single(c=>c.site==Site.Tent);
+            tent.Inspect(); Finish();
+            Test(b.Camp.open,"unzip");
+            tent.Inspect(); Finish();
+            Test(b.Camp.inside,"enter");
+            tent.Inspect(); Finish();
+            Test(!b.Camp.inside,"exit");
+            Debug.Log("North QA shelter passed");
+            var wood=root.GetComponentsInChildren<CampPoint>().First(c=>c.site==Site.Branch && c.index>=24);
+            Move(wood.transform.position-Vector3.forward);
+            camera.transform.LookAt(wood.GetComponent<Collider>().bounds.center);
+            wood.Inspect(); Finish();
+            Test(!wood.gameObject.activeSelf && b.Camp.wood==b.Settings.sticksPerBundle,"gather");
+            Place(Site.Fire);
+            var fire=root.GetComponentsInChildren<CampPoint>().Single(c=>c.site==Site.Fire);
+            fire.Inspect(); Finish();
+            Test(b.Camp.burn>0,"feed");
+            fire.Inspect(); Finish();
+            Test(b.Camp.lit,"ignite");
+            b.UpdateHearth(2);
+            Test(b.Camp.burn==b.Settings.burnMinutes-2,"burn");
+            b.Camp.glow=1;
+            b.UpdateHearth(0);
+            Capture(camera,"Hearth");
+            Move(b.Fresh().position);
+            b.UpdateHearth(0);
+            Test(!b.Camp.lit,"away");
+            Debug.Log("North QA wood and fire passed");
+            Place(Site.Stove);
+            var burner=root.GetComponentsInChildren<CampPoint>().Single(c=>c.site==Site.Stove);
+            void Use(CampPoint at,string verb)
+            {
+                for(int i=0;i<20;i++)
+                {
+                    if(b.Describe(at).StartsWith(verb,StringComparison.Ordinal))
+                    {
+                        at.Inspect(); Finish(); return;
+                    }
+                    b.Cycle(at);
+                }
+                throw new Exception("Missing "+verb+" at "+at.site);
+            }
+            b.State.waterMl=500;
+            b.State.untreated=true;
+            Use(burner,"Set kettle");
+            Use(burner,"Pour water");
+            Test(b.Cook.raw && b.Cook.ml==500 && b.State.waterMl==0,"pour");
+            Test(!b.Cook.ReturnWater(b.State,b.Settings) && !b.Cook.PourIn(b.State),"raw transfer");
+            Use(burner,"Light stove");
+            b.Heat(b.Settings.boilMinutes*.5f);
+            Test(b.Cook.raw && b.Cook.gas,"partial boil");
+            RoundTrip();
+            Test(b.Cook.raw && b.Cook.gas && b.Cook.heat>.4f && !wood.gameObject.activeSelf,"hot restore");
+            camera.transform.LookAt(burner.GetComponent<Collider>().bounds.center);
+            b.Heat(b.Settings.boilMinutes*.6f);
+            Test(!b.Cook.raw && b.Cook.boiled && b.Cook.fuel<90,"boil");
+            Capture(camera,"Boil");
+            Use(burner,"Return water");
+            Test(b.State.waterMl==500 && !b.State.untreated && b.Cook.ml==0,"conservation");
+            Debug.Log("North QA treatment passed");
+            Use(burner,"Pour water");
+            b.Heat(3);
+            burner.Inspect();
+            Test(b.Action.Busy,"start coffee");
+            b.CancelAction();
+            Test(b.Cook.grounds==5 && !b.Cook.filter && b.Cook.ml==500,"cancel coffee");
+            Use(burner,"Prepare coffee");
+            Test(b.Cook.filter && b.Cook.grounds==4,"grounds");
+            burner.Inspect();
+            for(int i=0;i<90 && b.Action.Phase<.55f;i++) b.Animate(.03f,0,false);
+            Capture(camera,"Pour");
+            Finish();
+            Test(b.Cook.waiting && b.Cook.mug==250 && b.Cook.ml==250,"coffee");
+            Use(burner,"Pick up coffee");
+            for(int i=0;i<20;i++) b.Animate(.04f,0,false);
+            Test(b.Hands.Visible==Gear.Mug,"carry");
+            Capture(camera,"Coffee");
+            b.Use(Gear.Mug); Finish();
+            Test(b.Cook.mug==200 && b.Cook.alert==45,"sip");
+            Use(burner,"Return water");
+            Use(burner,"Lift off");
+            Use(burner,"Set pot");
+            Use(burner,"Pour water");
+            Use(burner,"Add maple");
+            b.Heat(4);
+            Test(b.Cook.Ready && b.Cook.oats==2,"meal");
+            b.State.nutrition=30;
+            Use(burner,"Eat ");
+            Test(b.State.nutrition==66 && b.Cook.meal==Recipe.None,"eat");
+            Use(burner,"Lift off");
+            Use(burner,"Close gas");
+            Debug.Log("North QA coffee and oats passed");
+            var bag=root.GetComponentsInChildren<CampPoint>().Single(c=>c.site==Site.Pack);
+            void Face(CampPoint point,float gap)
+            {
+                Move(point.transform.position-Vector3.forward*gap);
+                camera.transform.LookAt(point.GetComponent<Collider>().bounds.center);
+                Test(focus.CanReach(point.GetComponent<Collider>()),"return to "+point.site);
+            }
+            Face(fire,1.34f);
+            Use(fire,"Strike");
+            Use(fire,"Set frying pan");
+            b.State.waterMl=250;
+            Use(fire,"Pour water");
+            Use(fire,"Add potato");
+            b.Heat(3);
+            Test(b.Cook.Ready && b.Cook.hash==1 && b.Cook.host==Site.Fire,"fire skillet");
+            Use(fire,"Eat ");
+            Use(fire,"Lift off");
+            Use(fire,"Extinguish");
+            Test(!b.Camp.lit && b.Cook.vessel==Vessel.None,"clear heat");
+            Debug.Log("North QA campfire skillet passed");
+            Face(bag,1.32f);
+            Use(bag,"Sit ");
+            Test(b.Sitting,"sit");
+            b.Equip(Gear.Mug);
+            b.Use(Gear.Mug); Finish();
+            Test(b.Sitting && b.Cook.mug==150,"seated sip");
+            Use(bag,"Stand");
+            Face(tent,2.32f);
+            Use(tent,"Enter");
+            Use(tent,"Lay sleeping");
+            Use(tent,"Zip door");
+            b.State.minutes=900;
+            b.State.energy=11;
+            b.Camp.lit=true;
+            Test(!b.Describe(tent).StartsWith("Sleep",StringComparison.Ordinal),"sleep guard");
+            b.Camp.lit=false;
+            camera.transform.position=b.CabinEye;
+            camera.transform.rotation=Quaternion.Euler(18,0,0);
+            b.SendMessage("SkyTime");
+            Capture(camera,"Inside");
+            Use(tent,"Sleep");
+            Test(b.State.WorldDay==2 && b.State.Clock==420 && b.State.energy==91 &&
+                b.Camp.inside && b.Camp.bed && !b.Camp.open,"overnight");
+            b.SendMessage("SkyTime");
+            Capture(camera,"Morning");
+            Debug.Log("North QA rest and overnight passed");
+            float remaining=b.Cook.fuel;
+            RoundTrip();
+            Test(b.Camp.inside && b.Camp.bed && b.State.WorldDay==2 && b.Cook.mug==150 &&
+                 b.Cook.oats==2 && b.Cook.grounds==4 && !wood.gameObject.activeSelf,"morning restore");
+            Use(tent,"Unzip"); Use(tent,"Step outside");
+            Face(tent,2.32f);
+            Use(tent,"Roll sleeping"); Use(tent,"Pack tent");
+            Face(burner,1.34f); Use(burner,"Pack stove");
+            Face(fire,1.34f); Use(fire,"Clear fire");
+            Face(bag,1.34f); Use(bag,"Wear pack");
+            Test(!b.Camp.spots.Any(s=>s.placed) && b.Carried>5 && b.Cook.fuel==remaining,"pack up");
+            RoundTrip();
+            Test(!b.Camp.spots.Any(s=>s.placed) && !wood.gameObject.activeSelf &&
+                b.Camp.reserve==b.Settings.burnMinutes-2 && !b.Camp.open,"packed save");
+            Debug.Log("North QA migration, active camp, morning and packing passed");
         }
 
         static void CheckPickup(Backpack pack,Camera camera)
@@ -336,9 +584,9 @@ namespace SevenDaysNorth.Editor
             Require(pack.State.counts[(int)Gear.Food]==4 && pack.State.nutrition==60 &&
                 !collected.gameObject.activeSelf,"post-event replay");
             Debug.Log("North QA action save boundaries passed");
-            state.version=2;
+            state.version=99;
             Require(!pack.Restore(state),"future save");
-            state.version=1;
+            state.version=2;
             state.position=FieldPaper.Lake;
             Require(!pack.Restore(state),"unsafe load");
             state.counts[0]=-1;

@@ -6,14 +6,14 @@ using static UnityEngine.Mathf;
 namespace SevenDaysNorth
 {
     // Slot numbers are part of save version 1 and match TrailKit.json.
-    public enum Gear { None=-1, Pack, Map, Compass, Bottle, Food, Light, Journal, Tent, Bag, Coffee, Cook, Rod, Aid, Fire }
+    public enum Gear { None=-1, Pack, Map, Compass, Bottle, Food, Light, Journal, Tent, Bag, Coffee, Cook, Rod, Aid, Fire, Watch, Work, Mug, Meal }
 
     [Serializable]
     public class Bindings
     {
         public Key forward=Key.W, back=Key.S, left=Key.A, right=Key.D, sprint=Key.LeftShift, crouch=Key.LeftCtrl;
         public Key interact=Key.E, pack=Key.Tab, map=Key.M, compass=Key.C, light=Key.F,
-            journal=Key.J, bottle=Key.B, use=Key.R, lower=Key.Q, menu=Key.Escape;
+            journal=Key.J, bottle=Key.B, use=Key.R, lower=Key.Q, sit=Key.Z, wait=Key.Y, mug=Key.G, cycle=Key.X, watch=Key.T, menu=Key.Escape;
         public bool Valid()
         {
             var used=new System.Collections.Generic.HashSet<Key>();
@@ -36,10 +36,19 @@ namespace SevenDaysNorth
         [Range(-180,180)] public float northYaw;
         public bool showPosition, highBeamShadows;
         public string trailLabel="Trailhead", lakeLabel="Loon Lake", bendLabel="Birch Bend";
+        [Range(.4f,2)] public float actionDuration=1;
+        [Range(.05f,1)] public float branchKg=.32f;
+        [Range(1,4)] public int sticksPerBundle=2;
+        [Range(5,90)] public float burnMinutes=34;
+        [Range(.25f,4)] public float gasRate=1;
+        [Range(.3f,10)] public float boilMinutes=1.6f;
+        [Range(.5f,12)] public float cookMinutes=2;
+        [Range(1,12)] public int sleepHours=8;
+        [Range(2,45)] public float restMinutesPerSecond=17;
         [Min(100)] public int capacityMl=1000;
         [Min(1)] public int sipMl=200;
         [Min(1)] public float batterySeconds=900;
-        [Min(0)] public float gameMinutesPerSecond=.35f;
+        [Min(0)] public float gameMinutesPerSecond=.2f;
         [Min(0)] public float waterPerHour=18, nutritionPerHour=11, fatiguePerHour=8, restPerHour=28;
         [Min(0)] public float sprintCost=6, recovery=7, walkCost=.3f, loadPenalty=.006f;
         [Range(1,50)] public float lowThreshold=25;
@@ -74,6 +83,9 @@ namespace SevenDaysNorth
     [Serializable]
     public class TrekState
     {
+        public CampState camp=new CampState();
+        public int WorldDay => 1+(int)((480+minutes)/1440);
+        public int Clock => (480+(int)minutes)%1440;
         public int version, day, page, discoveries, waterMl;
         public int[] counts;
         public Gear held;
@@ -85,7 +97,7 @@ namespace SevenDaysNorth
         public static TrekState New(TrailKit kit,TrekSettings cfg,Vector3 start,float heading)
         {
             return new TrekState {
-                version=1,day=1,held=Gear.None,position=start,yaw=heading,
+                version=2,day=1,held=Gear.None,position=start,yaw=heading,
                 counts=Array.ConvertAll(kit.items,i=>i.count),waterMl=cfg.capacityMl,
                 battery=cfg.batterySeconds,hydration=80,nutrition=78,energy=90,stamina=100
             };
@@ -93,7 +105,7 @@ namespace SevenDaysNorth
 
         public bool Valid(TrailKit kit,TrekSettings cfg)
         {
-            if(version!=1 || day!=1 || counts==null || counts.Length!=kit.items.Length ||
+            if(version!=2 || camp==null || !camp.Valid(this,cfg) || day!=1 || counts==null || counts.Length!=kit.items.Length ||
                 discoveries<0 || discoveries>7 || page<0 || page>2 ||
                 waterMl<0 || waterMl>cfg.capacityMl || (untreated && waterMl==0) ||
                 !In(battery,cfg.batterySeconds) || !In(minutes,10000000) ||
@@ -108,10 +120,11 @@ namespace SevenDaysNorth
 
         static bool In(float value,float max) => value>=0 && value<=max;
         public static bool Handheld(Gear g) => g==Gear.Map || g==Gear.Compass || g==Gear.Bottle ||
-            g==Gear.Light || g==Gear.Journal;
+            g==Gear.Light || g==Gear.Journal || g==Gear.Watch || g==Gear.Mug;
         public bool Equip(Gear g)
         {
-            if(g!=Gear.None && (!Handheld(g) || counts[(int)g]<1)) return false;
+            if(g!=Gear.None && (!Handheld(g) || (g<=Gear.Fire && counts[(int)g]<1))) return false;
+            if(g==Gear.Mug && (camp.kitchen.mug<=0 || camp.kitchen.waiting)) return false;
             held=g;
             if(g!=Gear.Light) beam=false;
             return true;
@@ -129,7 +142,7 @@ namespace SevenDaysNorth
         {
             float kg=waterMl*.001f;
             for(int i=0;i<counts.Length;i++) kg+=kit.items[i].kg*counts[i];
-            return kg;
+            return camp.Carried(kg,kit,waterMl);
         }
 
         public bool Eat(TrekSettings cfg)
@@ -160,14 +173,27 @@ namespace SevenDaysNorth
         public float Pace(float load,TrekSettings cfg) =>
             Clamp(1-load*cfg.loadPenalty,.82f,1)*Lerp(.88f,1,energy/cfg.lowThreshold);
 
+        public void Rest(float elapsed,bool sleep)
+        {
+            minutes+=elapsed;
+            camp.kitchen.alert=Max(0,camp.kitchen.alert-elapsed);
+            float hours=elapsed/60;
+            hydration=Max(0,hydration-hours*(sleep?1.7f:2.6f));
+            nutrition=Max(0,nutrition-hours*(sleep?1.25f:2));
+            energy=Min(100,energy+hours*(sleep?10:2));
+            stamina=Min(100,stamina+elapsed*3);
+            if(stamina>=40) tired=false;
+        }
+
         public void Tick(float dt,bool moving,bool running,float load,TrekSettings cfg)
         {
             float elapsed=dt*cfg.gameMinutesPerSecond;
             minutes+=elapsed;
+            camp.kitchen.alert=Max(0,camp.kitchen.alert-elapsed);
             float hours=elapsed/60;
             hydration=Max(0,hydration-hours*cfg.waterPerHour*(running?1.6f:1));
             nutrition=Max(0,nutrition-hours*cfg.nutritionPerHour);
-            energy=Clamp(energy+hours*(moving?-cfg.fatiguePerHour:cfg.restPerHour),0,100);
+            energy=Clamp(energy+hours*(moving?-cfg.fatiguePerHour*(camp.kitchen.alert>0?.8f:1):camp.seated?Min(6,cfg.restPerHour):Min(2,cfg.restPerHour)),0,100);
             float recharge=cfg.recovery*Lerp(.45f,1,Min(energy,Min(hydration,nutrition))/cfg.lowThreshold);
             float cost=running?cfg.sprintCost*(1+load*cfg.loadPenalty*2):
                 moving?cfg.walkCost-recharge*.55f:-recharge;

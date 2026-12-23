@@ -72,3 +72,23 @@ Verified the [prompt and dot](Previews/OatPrompt.png), [F3 display](Previews/Oat
 ## Milestones 3 and 3.1 — complete and approved
 
 The creator successfully playtested the corrected oat bar interaction in Day01_Wilderness and approved Milestone 3 (backpacking and navigation) and Milestone 3.1 (physical immersion and first-person animation). This closes the pickup issue and authorizes backing up both milestones to the private GitHub repository. Milestone 4 remains on hold.
+
+## Milestone 4 | Camping, coffee and cooking
+
+The approved local and GitHub main branches matched at 95ae4b5 before work began. Created local checkpoint 4438b0d. No package, project quality or scene recipe changes were required. New code, models and synthetic audio use the existing Unity toolchain. Publication waits for a creator playtest.
+
+- A. Reused elapsed minutes for the day cycle, sky, fog, sun, night audio and watch. The Day 2 midnight check passed independently of narrative Day 01.
+- B. Added shared placement, prompts and action events for campsite objects. Checked wet ground, overlapping placements, cancellation, carried mass, door and interior transitions near Loon Lake.
+- C. Added indexed windfall bundles, ring, fuel, flame, smoke, embers, proximity audio and warmth in the vertex shaders. Tested wood collection, ignition, elapsed fuel and automatic shutoff.
+- D. Integrated the gas burner and shared cooking vessels. Tested an untreated 500 ml pour, blocked early return, a partial-boil save, restored heat and return of the full treated quantity. The boil rule is an in-game abstraction.
+- E. Added pour-over coffee, five-sip enamel mug, temporary fatigue relief and two recipes. Captures exposed a duplicate kettle and a sleeve ending on screen. Hid the resting kettle during the pour and extended sleeves for long reaches.
+- F. Added ground and contextual seats, visible boots, seated gear use, accelerated rest and sleep. Tested seated coffee, a heat-source sleep guard and an indoor 23:00 to 07:00 transition with the sleeping bag and closed entrance retained.
+- G. Added save format 2, in-memory v1 migration, state checks, restoration and packing. The first teardown test exposed a stale open-door flag on a packed tent. Packing now clears it and carries forward remaining fuel. A dedicated visual child lets the fly fold without shrinking the interaction collider mid-action.
+
+In a separate non-batch copy of Day01_Wilderness, used controlled positioning and Unity Input System events to confirm placement, cycle from Open pack to Wear pack, retrieve it, sit, check the watch, accelerate rest, stand and move along the lake. The first timed Z press arrived while the retrieval action was busy. Waiting for completion passed. The placement preview was opened through the gameplay API. This was not a complete hand-operated walk.
+
+Measured short Low Editor samples in the 1101 × 534 Game view on Intel UHD 620 and Direct3D 11. Fast rest with the watch measured 24.7 FPS in one run. After reusing the watch display and limiting sky updates, the follow-up measured 31.4 during fast rest, 39.9 checking the watch, 43.0 seated and 44.6 walking. These figures cover short windows at one shore. Verify sustained performance at 1280 × 720 with both burners active. No standalone build was tested.
+
+See [pack](Previews/CampPack.png), [watch](Previews/CampWatch.png), [tent](Previews/NorthShelter.png), [fire](Previews/NorthHearth.png), [pour](Previews/NorthPour.png), [coffee](Previews/NorthCoffee.png), [night](Previews/NorthInside.png) and [morning](Previews/NorthMorning.png). Check fixed hand poses, aiming at small cookware, entry and exit comfort, occasional intersections with decorative foliage and sound balance. Controller movement remains anchored outside during the tent camera transition. Follow the README route for playtesting.
+
+Final Unity 6000.7.1f1 batch run passed. Generated each quality twice and checked shader support, grounding, all four lake approaches, navigation, oat pickup, supply events, cancellation before spending coffee grounds, stove oats, campfire skillet, the night transition and the restored packed walk. Matched the tested C#, shader and kit files to the working project. No project C# or shader errors or runtime exceptions were found. The separate temporary editor input probe produced static-field warnings outside the tracked project. The stationary Low 720p render plus readback diagnostics were 26.42 ms stowed and 26.27 ms with map. These are capture costs, not sustained frame rates.

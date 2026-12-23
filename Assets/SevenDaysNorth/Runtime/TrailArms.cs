@@ -254,6 +254,7 @@ namespace SevenDaysNorth
                 new Vector3(sign*.065f,-.020f,-.016f):new Vector3(sign*.055f,-.046f,-.016f));
             var elbow=new Vector3(sign*.27f,-.33f,.12f)+
                 new Vector3(wrist.x*.22f,wrist.y*.24f,Max(0,wrist.z-.34f)*.42f);
+            arm.sleeve.localScale=new Vector3(1,1,Max(1,(elbow-wrist).magnitude/.39f));
             arm.sleeve.SetLocalPositionAndRotation(wrist,Quaternion.LookRotation(elbow-wrist,up));
         }
     }

@@ -59,7 +59,7 @@
     {
       "name": "Tent",
       "category": "Shelter",
-      "description": "A small two-wall shelter and poles. Pitching comes later.",
+      "description": "A small two-wall shelter and poles. Place on level ground, then use X at the entrance.",
       "kg": 1.82,
       "count": 1,
       "limit": 1
@@ -67,7 +67,7 @@
     {
       "name": "Sleeping bag",
       "category": "Shelter",
-      "description": "Down fill in a dry sack. Reserved for camp.",
+      "description": "Down fill in a dry sack. Unroll at your tent.",
       "kg": 1.08,
       "count": 1,
       "limit": 1
@@ -75,7 +75,7 @@
     {
       "name": "Coffee kit",
       "category": "Camp",
-      "description": "Ground coffee and a cloth filter for later mornings.",
+      "description": "Ground coffee, cloth filter and enamel mug. Boil water in the kettle, then prepare and pour.",
       "kg": 0.19,
       "count": 1,
       "limit": 1
@@ -83,7 +83,7 @@
     {
       "name": "Cook kit",
       "category": "Camp",
-      "description": "A nesting pot, spoon and stove. Cooking is not available yet.",
+      "description": "Stove, kettle, pot and skillet. Use X to change actions. Heat untreated water to a boil in game.",
       "kg": 0.61,
       "count": 1,
       "limit": 1

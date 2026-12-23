@@ -7,7 +7,7 @@ namespace SevenDaysNorth
     [RequireComponent(typeof(CharacterController))]
     public sealed class ForestSound : MonoBehaviour
     {
-        enum Voice { Wind, Leaves, Lake, Thrush, Loon, Soil, Duff, Gravel, Wade, Splash }
+        enum Voice { Wind, Leaves, Lake, Thrush, Loon, Soil, Duff, Gravel, Wade, Splash, Cricket }
         [Range(0,1)] public float volume=.65f;
         const int Rate=22050;
         readonly System.Random random=new System.Random(372);
@@ -15,6 +15,7 @@ namespace SevenDaysNorth
         AudioSource wind,leaves,lake,steps,calls;
         CharacterController body;
         Vector3 last;
+        public float night;
         float travel,nextBird=4,nextLoon=25;
         Wading water;
         bool wasWet;
@@ -63,6 +64,9 @@ namespace SevenDaysNorth
                     case Voice.Wind: x=low*1.32f; break;
                     case Voice.Leaves: x=(mid-low)*(.36f+.18f*Sin(13*t)+.13f*Sin(19*t));break;
                     case Voice.Lake: x=(mid*.44f+low)*(.6f+.27f*Sin(5*t)+.13f*Sin(9*t));break;
+                    case Voice.Cricket:
+                        x=.12f*Sin(2*PI*3020*t)*Pow(Max(0,Sin(t*91)),3)*Sin(PI*t/duration);
+                        break;
                     case Voice.Thrush:
                         float beat=Repeat(t,.32f);
                         phase+=2*PI*(1510+260*Sin(beat*19)+210*Floor(t/.32f))/Rate;
@@ -99,7 +103,7 @@ namespace SevenDaysNorth
             Vector3 p=transform.position;
             float shore=Northwoods.Shore(p.x,p.z),t=Time.timeSinceLevelLoad;
             wind.volume=volume*(.29f+.086f*Sin(t*.54f));
-            leaves.volume=volume*(.12f+.091f*Sin(t*1.23f));
+            leaves.volume=(1-.65f*night)*volume*(.12f+.091f*Sin(t*1.23f));
             lake.volume=volume*.42f*Clamp01(1-Max(0,shore)/13);
             lake.panStereo=.64f*Vector3.Dot(transform.right,(new Vector3(20,p.y,6)-p).normalized);
             if(t>nextLoon || (t>nextBird && !calls.isPlaying))
@@ -109,8 +113,9 @@ namespace SevenDaysNorth
                 else nextBird=t+7+Rand()*16;
                 calls.panStereo=Rand()*1.6f-.8f;
                 calls.pitch=.88f+Rand()*.22f;
-                calls.volume=volume*(loon?.19f:.23f);
-                calls.PlayOneShot(clips[loon?Voice.Loon:Voice.Thrush]);
+                bool evening=night>.5f;
+                calls.volume=volume*(loon?.19f+.09f*night:evening?.21f*night:.23f*(1-night));
+                calls.PlayOneShot(clips[loon?Voice.Loon:evening?Voice.Cricket:Voice.Thrush]);
             }
             bool wet=water!=null && water.Wet;
             if(water!=null && recoveries!=water.Recoveries)

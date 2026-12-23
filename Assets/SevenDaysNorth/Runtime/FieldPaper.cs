@@ -65,6 +65,19 @@ namespace SevenDaysNorth
         }
 
         // +Z is the top of the survey. A bearing increases clockwise from chosen north.
+        public static FieldPaper WatchFace()=>new FieldPaper(160,88,0xc8d8b4);
+
+        public void UpdateWatch(Texture2D texture,int minute,int day)
+        {
+            // Reuse the LCD buffer. At fast rest as many as 17 minutes pass per second.
+            Box(8,12,144,67,0xc8d8b4);
+            Print(18,61,"NORTH / D"+day,2);
+            Print(8,12,$"{minute/60:00} {minute%60:00}",5);
+            Box(77,21,5,5,Ink);
+            Box(77,35,5,5,Ink);
+            texture.SetPixels32(pixels);
+            texture.Apply(false,false);
+        }
         public static float Bearing(float yaw,float north) => Repeat(yaw-north,360);
         public static Vector2 MapPixel(Vector3 p) => new Vector2(300+6*p.x,336+6*p.z);
         public static readonly Vector3 Bend=Northwoods.Ground(Northwoods.Trail(-13)+1.18f,-13);
