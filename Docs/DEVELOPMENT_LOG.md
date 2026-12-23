@@ -58,3 +58,17 @@ The stump collider was present. A narrow aim ray and competing discovery text ma
 Ran WildernessChecks in an isolated Unity 6000.7.1f1 project on Intel UHD 620 with Direct3D 11. Generation at Low, Medium and High, grounding, four lake approaches, water, pickup, action save boundaries, supply and backpack checks passed. No C# or shader compilation errors appeared. Twelve stationary 1280 x 720 samples with synchronous GPU readback averaged 34.24 ms stowed and 32.41 ms holding the map. These figures include capture overhead. Sustained gameplay at 30 FPS remains unverified.
 
 Review the [grip](Previews/NorthGrip.png), [compass](Previews/NorthHeldCompass.png), [map](Previews/NorthHeldMap.png), [journal](Previews/NorthReadJournal.png), [wrapper](Previews/NorthUnwrap.png), [bottle](Previews/NorthUncap.png) and [reach](Previews/NorthGrasp.png). Fixed grips can show pose changes or clipping. Live keyboard and mouse timing, sound sync, comfort, relaunch persistence and standalone performance still need playtesting. See README for the route. Wait for playtest approval before pushing.
+
+## Milestone 3.1 correction | Stump pickup
+
+Reproduced the missing prompt in non-batch Play Mode using a byte-identical copy of Day01_Wilderness. At 1.18 m horizontal distance the downward center ray hit Hiker at 0.044 m, Oat bar at 1.585 m and Stump at 1.794 m. Focus required the first hit to be the bar. The previous check moved only the camera and called ReachFor directly, leaving the controller behind. At a 1.99 m approach the slanted eye ray also exceeded the 2.05 m limit.
+
+The single enabled Main Camera was the Hiker camera. Its equipment hierarchy had no colliders. The bar had an active non-trigger BoxCollider (0.32 x 0.16 x 0.23 m) and FieldStop on Default (0), included by DefaultRaycastLayers (-5). Ignoring triggers was correct. The stump was behind the bar. The UI ran but never received a target.
+
+Updated Focus to skip the player hierarchy and select the nearest remaining sight hit from a reusable buffer. Retained scenery occlusion and revalidation at the grab. Pickups use horizontal approach distance with a 1.7 m vertical bound and 0.16 m aim assistance. Added a two-line prompt and F3 diagnostics in Editor and development builds. WildernessChecks now moves the whole Hiker and tests the range boundary as well as the wall and lost-sight cases.
+
+Verified the [prompt and dot](Previews/OatPrompt.png), [F3 display](Previews/OatDebug.png) and [empty stump](Previews/OatCollected.png) in captured Game views. The old logic missed all four approaches and the corrected logic targeted the bar at 0.65, 1.18, 1.80 and 1.99 m. Queued Unity Input System E and left mouse events from restored starting states each changed four bars to five and 7.945 kg to 8.020 kg. Restoring a post-pickup save kept the bar absent. These tests used controlled player placement and simulated input. A hand-controlled walk remains a useful comfort check.
+
+## Milestones 3 and 3.1 — complete and approved
+
+The creator successfully playtested the corrected oat bar interaction in Day01_Wilderness and approved Milestone 3 (backpacking and navigation) and Milestone 3.1 (physical immersion and first-person animation). This closes the pickup issue and authorizes backing up both milestones to the private GitHub repository. Milestone 4 remains on hold.

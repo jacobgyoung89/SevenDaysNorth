@@ -1,11 +1,15 @@
 ﻿# Development roadmap
 1. Trailhead prototype. Validate movement, interaction, atmosphere, regeneration and performance on the target laptop. Movement and rendering approved by the creator.
 2. Wilderness art and immersion. Creator approved the improved scene. Milestone 2.1 added terrain-based wading and a depth boundary.
-3. Backpacking and navigation. Playtest handheld navigation, supply management, fatigue, the notebook, local saves and frame pacing. Wait for explicit approval before publishing this milestone or starting the next.
+3. **Backpacking and navigation — complete and approved.** The backpack, supplies, player needs, handheld navigation, journal and local saves are part of the approved Wilderness build.
 
-### Milestone 3.1
+### Milestone 3.1 — complete and approved
 
-Playtest the jacket and grip silhouettes, close inspection, cap and wrapper timing, forgiving aim and cancellation boundaries. Check movement and Low performance. Hold the combined local backup and any camping work until approval.
+First-person equipment handling, eating, drinking and contextual pickups are complete. The creator successfully playtested the corrected oat bar pickup in Day01_Wilderness and approved both milestones for backup.
+
+### Milestone 4 — on hold
+
+Development has not started. Wait for explicit authorization.
 
 ## Deferred ideas
 

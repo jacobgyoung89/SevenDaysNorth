@@ -158,10 +158,27 @@ namespace SevenDaysNorth.Editor
             Vector3 position=camera.transform.localPosition;
             var rotation=camera.transform.localRotation;
             Vector3 p=item.bounds.center;
-            Vector3 eye=p+new Vector3(0,1.05f,-1.14f);
-            Vector3 aim=(p-eye).normalized;
-            camera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(aim));
-            Physics.SyncTransforms();
+            if(camera!=focus.eyes || !camera.isActiveAndEnabled || !focus.enabled ||
+                !item.enabled || item.isTrigger || (Physics.DefaultRaycastLayers & (1<<item.gameObject.layer))==0)
+                throw new Exception("Inactive pickup, layer or camera");
+            // Move the controller with the eyes. A detached test camera misses self-occlusion.
+            var feet=pack.transform.position;
+            void Approach(float metres)
+            {
+                pack.transform.position=p+new Vector3(0,-.43f,-metres);
+                camera.transform.localPosition=Vector3.up*1.65f;
+                camera.transform.LookAt(p);
+                Physics.SyncTransforms();
+            }
+            Approach(2.25f);
+            if(focus.CanReach(item)) throw new Exception("Pickup beyond range");
+            foreach(float metres in new[]{1.99f,.65f,1.18f})
+            {
+                Approach(metres);
+                if(!focus.CanReach(item)) throw new Exception("Hiker occluded pickup at "+metres);
+            }
+            Vector3 eye=camera.transform.position;
+            Vector3 aim=camera.transform.forward;
             if(focus.Find(eye,aim)!=item || focus.Find(eye,(aim+Vector3.up*.10f).normalized)!=item ||
                 focus.Find(eye,Vector3.right)==item || focus.Find(eye-aim*1.5f,aim)==item)
                 throw new Exception("Pickup aim or range");
@@ -190,6 +207,8 @@ namespace SevenDaysNorth.Editor
             if(target.gameObject.activeSelf || pack.ReachFor(item) || pack.State.counts[(int)Gear.Food]!=before+1 ||
                 pack.State.Weight(pack.Kit)<=kg || !pack.State.pickedUp) throw new Exception("Pickup transfer");
             Object.Destroy(blocker);
+            pack.transform.position=feet;
+            Physics.SyncTransforms();
             camera.transform.SetLocalPositionAndRotation(position,rotation);
             Debug.Log("North QA contextual pickup passed");
         }
