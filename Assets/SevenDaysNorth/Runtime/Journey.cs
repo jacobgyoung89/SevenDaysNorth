@@ -22,8 +22,9 @@ namespace SevenDaysNorth
     [Serializable] public class Waypoint
     {
         public string id,label,requires;
+        public bool water,shoreline;
         public float z,offset,radius;
-        public Vector3 Point=>Northwoods.Ground(Northwoods.Trail(z)+offset,z);
+        public Vector3 Point=>water?new Vector3(offset,0,z):Northwoods.Ground(Northwoods.Trail(z)+offset,z);
     }
     [Serializable] public class CacheSpec:Waypoint
     {

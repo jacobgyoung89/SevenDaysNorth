@@ -94,6 +94,7 @@ namespace SevenDaysNorth
     [Serializable]
     public class TrekState
     {
+        public BoatState boat=new BoatState();
         public Journey journey=new Journey();
         public Notebook book=new Notebook();
         public CampState camp=new CampState();
@@ -118,7 +119,7 @@ namespace SevenDaysNorth
 
         public bool Valid(TrailKit kit,TrekSettings cfg)
         {
-            if(version!=4 || journey==null || !journey.Valid() || book==null || !book.Valid() || camp==null || !camp.Valid(this,cfg) || day!=1 || counts==null || counts.Length!=kit.items.Length ||
+            if(version!=4 || boat==null || !boat.Valid() || journey==null || !journey.Valid() || book==null || !book.Valid() || camp==null || !camp.Valid(this,cfg) || day!=1 || counts==null || counts.Length!=kit.items.Length ||
                 discoveries<0 || discoveries>7 || page<0 || page>2 ||
                 waterMl<0 || waterMl>cfg.capacityMl || (untreated && waterMl==0) ||
                 !In(battery,cfg.batterySeconds) || !In(minutes,10000000) ||
@@ -126,6 +127,8 @@ namespace SevenDaysNorth
                 !In(Abs(position.x),42.4f) || !In(Abs(position.z),46.4f) || !In(Abs(position.y),8) ||
                 !In(Abs(pitch),85) || !In(Abs(yaw),360) || (held!=Gear.None && !Handheld(held)) ||
                 (beam && (held!=Gear.Light || battery<=0))) return false;
+            if(boat.aboard && (camp.seated || camp.inside || held!=Gear.None && held!=Gear.Camera ||
+                (position-boat.point).sqrMagnitude>.04f)) return false;
             for(int i=0;i<counts.Length;i++)
                 if(counts[i]<0 || counts[i]>kit.items[i].limit || (i!=(int)Gear.Food && counts[i]!=1)) return false;
             return true;

@@ -43,6 +43,9 @@ namespace SevenDaysNorth
         bool ClearForRestore(TrekState data,Vector3 p)
         {
             var previous=State;
+            bool wasEnabled=body.enabled;
+            bool wasSolid=Kayak.hull.enabled;
+            Kayak.hull.enabled=false;
             body.enabled=false;
             try
             {
@@ -66,6 +69,12 @@ namespace SevenDaysNorth
                     }
                 }
                 Physics.SyncTransforms();
+                var b=data.boat;
+                if(!Kayak.motion.Clear(b.point,b.heading))return false;
+                if(b.aboard)return true;
+                var local=Quaternion.Euler(0,-b.heading,0)*(p-b.point);
+                local.z-=Clamp(local.z,-Watercraft.Half,Watercraft.Half);
+                if(local.x*local.x+local.z*local.z<.69f*.69f)return false;
                 return !Physics.CheckCapsule(p+Vector3.up*.35f,p+Vector3.up*1.46f,.29f,
                     Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
             }
@@ -73,7 +82,8 @@ namespace SevenDaysNorth
             {
                 State=previous;
                 SyncCamp();
-                body.enabled=true;
+                body.enabled=wasEnabled;
+                Kayak.hull.enabled=wasSolid;
             }
         }
     }

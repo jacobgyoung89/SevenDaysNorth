@@ -170,3 +170,15 @@ Separate hidden Game view runs timed out before simulated keyboard input or scre
 ## Milestone 6 approval
 
 The creator successfully playtested Milestone 6 and approved the narrative and campaign foundation for backup to the private repository. Milestone 7 remains on hold.
+
+## Milestone 7 | Kayaking and water physics
+
+Milestone 6 was approved and backed up on main at 9f05107c89249c3253feebdf4cd2f1a7ef79420f before this pass. Added one copper touring kayak to the west bank in Day01_Wilderness at runtime. Added current volumes, water-relative propulsion, sampled hull clearance, a northeast collision rock, controlled push-off, shoreline transfer checks, paddle grips, seated boots, pooled spray and wake, and a drifting camera. The existing flat water shader is unchanged. The campaign accepts optional water events without Day 1 requirement changes. Walk saves retain one boat across occupancy changes.
+
+Validated in an isolated Unity 6000.7.1f1 project on Direct3D 11, Intel UHD 620. A first run exposed the global object lookup skipping temporary generated objects. The test now queries the lake through Trailhead and setup registers the generated current explicitly. Final WildernessChecks.Run passed with matching source and prefab files. Checked distant and blocked boarding, focus from the actual bank, launch, coasting, turn, reverse, drifting JPEG capture, restricted equipment, downstream drift, upstream travel, deep exit rejection, rock stop, push-off, bank stop, landing, invalid dry restore, seated restore and single-instance shore restore. Inspected the launch, rest and alternating stroke renders under Docs/Previews. No compiler errors, shader errors or runtime exceptions appeared in the passing run. Repeated regeneration matched at three quality levels. Existing movement, water, pack, cooking, fishing, campaign, sleep, photography, wildlife and migration checks passed.
+
+The automated sequence uses controlled positions and direct stroke inputs. Manually check keyboard and mouse timing, side glances, entry and exit blends, drift framing and zoom, landing prompts on varied shores, frame pacing, sound balance and a restart from a seated save. No authored hull or dripping clips were supplied. The optional slots are silent until assigned. Await playtest and approval before publishing or starting another milestone.
+
+## Milestone 7 approval
+
+The creator approved the Loon Lake kayaking foundation and requested a separate commit before river development.

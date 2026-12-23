@@ -23,6 +23,10 @@ The creator approved wildlife, fishing, cooking and photography after successful
 
 The creator approved the Day 1 narrative prototype after playtesting. Keep the remaining landscapes and final puzzle deferred.
 
+### Milestone 7 — complete and approved
+
+The creator approved the Loon Lake launch, alternating strokes, steering, coasting, currents, landing, recovery, photography and save restoration. Keep Day 1 requirements unchanged. Defer kayak fishing, whitewater, capsizing and swimming.
+
 ## Deferred ideas
 
 - Explore scrapbook presentation and weather.

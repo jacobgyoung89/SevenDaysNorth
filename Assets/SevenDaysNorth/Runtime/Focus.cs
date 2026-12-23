@@ -72,7 +72,7 @@ namespace SevenDaysNorth
                 if(!candidate.TryGetComponent<IInspectable>(out var action) || candidate.isTrigger && !(action is Spoor || action is StoryCache)) continue;
                 var bounds=candidate.bounds;
                 Vector3 delta=bounds.center-eye;
-                bool camp=action is CampPoint;
+                bool camp=action is CampPoint || action is TouringKayak;
                 if(camp) delta=candidate.ClosestPoint(eye)-eye;
                 float along=Vector3.Dot(delta,forward);
                 if(along<=0) continue;
@@ -159,7 +159,7 @@ namespace SevenDaysNorth
 
         void LateUpdate()
         {
-            bool blocked=trip && (trip.Blocked || trip.Action.Busy || trip.Framing);
+            bool blocked=trip && (trip.Afloat || trip.ChangingSeat || trip.Blocked || trip.Action.Busy || trip.Framing);
             bool locked=Cursor.lockState==CursorLockMode.Locked;
             bool available=eyes && eyes.isActiveAndEnabled && locked && !blocked;
             var keyboard=Keyboard.current;
@@ -196,7 +196,8 @@ namespace SevenDaysNorth
             if(!available || (trip && trip.ConsumedFrame==Time.frameCount))
             {
                 pending=null;
-                prompt=null;
+                prompt=trip && trip.Afloat && !trip.Blocked && !trip.Framing && locked && trip.Landing(out _)?
+                    prefix+"Land kayak":null;
                 fill=false;
                 waitForRelease=true;
                 return;

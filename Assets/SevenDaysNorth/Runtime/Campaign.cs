@@ -73,6 +73,7 @@ namespace SevenDaysNorth
             }
             foreach(var mark in Today.landmarks)
             {
+                if(mark.water)continue;
                 for(int i=-1;i<=1;i++)
                 {
                     var p=mark.Point;
@@ -102,7 +103,7 @@ namespace SevenDaysNorth
                 foreach(var mark in Today.landmarks)
                 {
                     if((transform.position-mark.Point).sqrMagnitude>mark.radius*mark.radius) continue;
-                    if(Story.places.Contains(mark.id) || !Story.Done(Today,mark.requires)) continue;
+                    if(mark.water || Afloat || Story.places.Contains(mark.id) || !Story.Done(Today,mark.requires)) continue;
                     Story.places.Add(mark.id);
                     Report("ReachLocation",mark.id);
                     Report("DiscoverLandmark",mark.id);

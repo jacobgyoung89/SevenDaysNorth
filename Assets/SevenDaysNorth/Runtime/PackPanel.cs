@@ -85,7 +85,8 @@ namespace SevenDaysNorth
                 selected==Gear.Journal?"Day 1   /   Page "+(State.page+1):
                 TrekState.Handheld(selected) && !TrekState.Portable(selected) && selected<=Gear.Fire?"Hold right mouse to inspect":"";
             Type(new Rect(440,224,530,35),info,bold,Copper);
-            if(TrekState.Handheld(selected) && !TrekState.Portable(selected) && selected<=Gear.Fire)
+            if(Afloat) Type(new Rect(440,274,520,42),"Inventory   /   Land to use supplies. P equips the camera.",bodyText,Pine);
+            else if(TrekState.Handheld(selected) && !TrekState.Portable(selected) && selected<=Gear.Fire)
             {
                 bool held=State.held==selected;
                 if(Button(440,274,144,held?"Stow":"Equip"))

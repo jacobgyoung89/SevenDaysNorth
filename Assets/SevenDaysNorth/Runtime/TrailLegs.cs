@@ -63,18 +63,23 @@ namespace SevenDaysNorth
 
         void PoseLegs()
         {
-            bool show=!Camp.inside && !hiker.Water.Wet && (seatBlend>0 || hiker.Pitch>49 && body.velocity.sqrMagnitude<.05f && body.height>1.7f);
+            bool show=Afloat && !ChangingSeat && !Framing || !Afloat && !Camp.inside && !hiker.Water.Wet && (seatBlend>0 || hiker.Pitch>49 && body.velocity.sqrMagnitude<.05f && body.height>1.7f);
             boots.gameObject.SetActive(show);
             if(!show) return;
-            float blend=SmoothStep(0,1,seatBlend);
+            float blend=Afloat?1:SmoothStep(0,1,seatBlend);
             var origin=Vector3.Lerp(transform.position,Camp.seat,blend);
-            var yaw=transform.rotation;
+            var yaw=Afloat?Kayak.deck.rotation:transform.rotation;
             for(int i=0;i<2;i++)
             {
                 float sign=i*2-1;
                 var hip=origin+yaw*new Vector3(.111f*sign,Mathf.Lerp(.93f,.135f,blend),-.075f);
                 var sole=origin+yaw*new Vector3(sign*(.118f+.075f*blend),0,.015f+blend*(i==0?.697f:.621f));
-                if(lake.bed.Raycast(new Ray(sole+up*2,down),out var hit,4)) sole.y=hit.point.y+.008f;
+                if(Afloat)
+                {
+                    hip=Kayak.deck.TransformPoint(Kayak.seat+right*(.108f*sign));
+                    sole=Kayak.deck.TransformPoint(new Vector3(sign*.102f,.075f,.46f));
+                }
+                else if(lake.bed.Raycast(new Ray(sole+up*2,down),out var hit,4)) sole.y=hit.point.y+.008f;
                 var ankle=sole+up*.105f;
                 var v=ankle-hip;
                 var bend=ProjectOnPlane(yaw*forward+up,v).normalized;

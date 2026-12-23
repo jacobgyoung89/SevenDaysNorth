@@ -17,6 +17,7 @@ namespace SevenDaysNorth
         Vector3 last;
         public float night;
         float travel,nextBird=4,nextLoon=25;
+        Hiker player;
         Wading water;
         bool wasWet;
         int recoveries;
@@ -32,13 +33,14 @@ namespace SevenDaysNorth
             return s;
         }
 
+        internal AudioClip Lapping=>clips.TryGetValue(Voice.Lake,out var wave)?wave:null;
         internal AudioClip Spray=>clips.TryGetValue(Voice.Splash,out var c)?c:null;
         internal AudioClip Footfall(bool wet)=>clips.TryGetValue(wet?Voice.Wade:Voice.Duff,out var c)?c:null;
         void Start()
         {
             last=transform.position;
             body=GetComponent<CharacterController>();
-            water=GetComponent<Hiker>()?.Water;
+            player=GetComponent<Hiker>();
             foreach(Voice v in System.Enum.GetValues(typeof(Voice))) clips[v]=Synthesize(v);
             wind=Channel(Voice.Wind,true);
             leaves=Channel(Voice.Leaves,true);
@@ -119,6 +121,8 @@ namespace SevenDaysNorth
                 calls.volume=volume*(loon?.19f+.09f*night:evening?.21f*night:.23f*(1-night));
                 calls.PlayOneShot(clips[loon?Voice.Loon:evening?Voice.Cricket:Voice.Thrush]);
             }
+            water=player?.Water;
+            if(!body.enabled){last=p;travel=0;return;}
             bool wet=water!=null && water.Wet;
             if(water!=null && recoveries!=water.Recoveries)
             {

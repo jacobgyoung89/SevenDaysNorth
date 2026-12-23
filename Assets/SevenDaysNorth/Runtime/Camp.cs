@@ -22,7 +22,7 @@ namespace SevenDaysNorth
         readonly Job[] jobs=new Job[16];
         readonly string[] labels=new string[16];
         int options;
-        public bool LockedInPlace=>Sitting || Action.Verb==FieldVerb.Camp || Camp.inside;
+        public bool LockedInPlace=>Afloat || ChangingSeat || Sitting || Action.Verb==FieldVerb.Camp || Camp.inside;
         public bool InvalidPreview=>preview && !allowed;
         public bool ContextOnly=>preview || Camp.inside;
         public Vector3 CabinEye=>Camp.At(Site.Tent)+up*.72f;

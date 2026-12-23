@@ -69,6 +69,7 @@ namespace SevenDaysNorth
             BuildCamp();
             soundscape=GetComponent<ForestSound>();
             BeginCampaign();
+            LaunchSite();
             SkyTime();
         }
 
@@ -147,6 +148,7 @@ namespace SevenDaysNorth
 
         public void Equip(Gear item)
         {
+            if(Afloat && item!=Gear.None && item!=Gear.Camera)return;
             if(Action.Busy || !State.Equip(item)) return;
             if(item!=Gear.Camera) ExitFinder();
             if(item!=Gear.Rod) Retrieve();
@@ -159,6 +161,7 @@ namespace SevenDaysNorth
 
         public void Use(Gear item)
         {
+            if(Afloat && item!=Gear.Camera)return;
             if(Action.Busy) return;
             var deploy=Deployable(item);
             if(deploy.HasValue) { Preview(deploy.Value); return; }
@@ -341,7 +344,8 @@ namespace SevenDaysNorth
                 TogglePack();
                 return;
             }
-            if(Blocked || Cursor.lockState!=CursorLockMode.Locked) return;
+            if(Blocked || Cursor.lockState!=CursorLockMode.Locked || ChangingSeat) return;
+            if(Afloat){BoatKeys(kb);return;}
             if(Action.Busy)
             {
                 if(kb[k.lower].wasPressedThisFrame) { CancelAction(); Equip(Gear.None); }
@@ -377,10 +381,12 @@ namespace SevenDaysNorth
             if(!hiker) return;
             var p=transform.position;
             float dt=Time.deltaTime;
+            BoatFrame(dt);
+            Hands.shaft=Afloat && !ChangingSeat && State.held==Gear.None?Kayak.paddle:null;
             PoseRest(dt);
             FinderInput(dt);
             Survey(dt);
-            travel=new Vector2(body.velocity.x,body.velocity.z).magnitude;
+            travel=Afloat?0:new Vector2(body.velocity.x,body.velocity.z).magnitude;
             if(!Blocked && Cursor.lockState==CursorLockMode.Locked)
             {
                 bool lit=State.beam;
@@ -413,7 +419,7 @@ namespace SevenDaysNorth
         {
             State.position=transform.position;
             State.yaw=transform.eulerAngles.y;
-            State.pitch=hiker.Pitch;
+            State.pitch=Afloat?waterPitch:hiker.Pitch;
             return target.Write(State,Kit,Settings);
         }
 
@@ -421,10 +427,25 @@ namespace SevenDaysNorth
         {
             if(data==null || !data.Valid(Kit,Settings)) return false;
             Vector3 p=data.position;
-            if(lake.DepthAt(p)>hiker.Water.Limit ||
-               !lake.bed.Raycast(new Ray(new Vector3(p.x,10,p.z),Vector3.down),out var ground,20) ||
-               Abs(ground.point.y-p.y)>.7f) return false;
-            p.y=ground.point.y+.12f;
+            if(!data.boat.aboard)
+            {
+                if(lake.DepthAt(p)>hiker.Water.Limit ||
+                   !lake.bed.Raycast(new Ray(new Vector3(p.x,10,p.z),Vector3.down),out var ground,20) ||
+                   Abs(ground.point.y-p.y)>.7f) return false;
+                p.y=ground.point.y+.12f;
+            }
+            if(!data.boat.placed)
+            {
+                data.boat.placed=true;data.boat.point=Kayak.launch;data.boat.heading=TouringKayak.StartYaw;
+                // A pre-kayak walk may have ended in the new mooring.
+                var offset=Quaternion.Euler(0,-TouringKayak.StartYaw,0)*(p-Kayak.launch);
+                if(Abs(offset.x)<.72f && Abs(offset.z)<2.35f)
+                {
+                    data.boat.point=new Vector3(10.5f,lake.SurfaceHeight,3.4f);
+                    data.boat.heading=0;
+                }
+            }
+            if(Abs(data.boat.point.y-lake.SurfaceHeight)>.01f)return false;
             if(!ClearForRestore(data,p)) return false;
             // Ambient residents are transient. Never load the capsule or camp
             // inside a blocker belonging to the previous walk.
@@ -445,6 +466,11 @@ namespace SevenDaysNorth
             draft=""; loaded=null;
             bool changeChapter=Story.chapter!=data.journey.chapter;
             State=data;
+            seatTime=0;waterPitch=data.pitch;
+            Kayak.ResetPose(Boat);
+            Hands.shaft=null;
+            body.enabled=!Afloat;
+            if(Afloat)SeatView();
             if(changeChapter) BuildStory();
             pendingSave=transition=false;
             opened=null;

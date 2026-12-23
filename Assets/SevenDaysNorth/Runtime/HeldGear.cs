@@ -281,7 +281,7 @@ namespace SevenDaysNorth
             if(visible==Gear.Mug || visible==Gear.Meal) { TablePose(state.camp.kitchen.mug); arms.EndFrame(); return; }
             if(visible==Gear.Work) { WorkPose(); arms.EndFrame(); return; }
             if(visible==Gear.Watch) { ReadWatch(state); arms.EndFrame(); return; }
-            if(visible==Gear.None) { arms.EndFrame(); return; }
+            if(visible==Gear.None) { if(shaft) PaddleHands(); arms.EndFrame(); return; }
             zoom=MoveTowards(zoom,inspect?1:0,dt*5);
             swing+=dt*motion*2.6f;
             var go=models[visible].transform;

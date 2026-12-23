@@ -35,6 +35,7 @@ namespace SevenDaysNorth
                 if(!File.Exists(path) || new FileInfo(path).Length>524288) return null;
                 var json=File.ReadAllText(path);
                 var value=JsonUtility.FromJson<TrekState>(json);
+                if(value!=null && !json.Contains("\"boat\"")) value.boat=new BoatState();
                 if(value!=null && !json.Contains("\"journey\"")) value.journey=new Journey();
                 // Upgrade in memory only. Explicit Save still backs up the old file.
                 if(value!=null && value.version==1)

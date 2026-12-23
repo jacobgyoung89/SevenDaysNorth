@@ -12,6 +12,7 @@ namespace SevenDaysNorth
         public Detail quality;
         [Range(.5f,1.5f)] public float density = 1;
         [Range(0,1)] public float ambience = .65f;
+        public Paddling paddling=new Paddling();
         public TrekSettings trek = new TrekSettings();
         public WadingSettings wading = new WadingSettings();
         public bool Improved => gameObject.scene.path == WildernessPath;

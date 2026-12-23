@@ -11,6 +11,9 @@ namespace SevenDaysNorth
 
         public float SurfaceHeight => transform.position.y;
 
+        // NorthLake shades a flat plane with this same travelling swell.
+        public float Swell(Vector3 p,float time)=>.014f*Mathf.Sin(1.6f*p.x+.8f*p.z+.62f*time);
+
         // Horizontal query, independent of the caller's elevation or movement mode.
         // A missing bed inside a water patch is treated as unsafe, never dry.
         public float DepthAt(Vector3 point)

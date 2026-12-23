@@ -86,6 +86,8 @@ namespace SevenDaysNorth.Editor
                     hit.collider.GetComponent<TrailSign>()!=marker) throw new Exception("Trail sign blocked");
                 var kitPlayer=player.GetComponent<Backpack>();
                 var equipment=kitPlayer.Hands;
+                CheckKayak(kitPlayer,camera);
+                if(Environment.GetCommandLineArgs().Contains("-northBoat")){EditorApplication.Exit(0);return;}
                 if(Environment.GetCommandLineArgs().Contains("-northCamp"))
                 {
                     CheckCamp(kitPlayer,camera);
@@ -167,6 +169,100 @@ namespace SevenDaysNorth.Editor
                 EditorApplication.Exit(0);
             }
             catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}
+        }
+
+        static void CheckKayak(Backpack b,Camera camera)
+        {
+            void Test(bool value,string name){if(!value)throw new Exception("Kayak "+name);}
+            var boat=b.Kayak;
+            var state=b.State.boat;
+            var water=b.GetComponentInParent<Trailhead>().GetComponentInChildren<WaterBody>();
+            var body=b.GetComponent<CharacterController>();
+            var focus=b.GetComponent<Focus>();
+            var hull=boat.GetComponent<Collider>();
+            var slot=new TrekSave("Library/KayakQA");
+            var launch=state.point;
+            Test(!b.BoardKayak(),"distant entry");
+            var walk=b.Fresh();
+            var side=boat.transform.TransformPoint(new Vector3(-1.32f,0,-.32f));
+            Test(water.bed.Raycast(new Ray(side+Vector3.up*5,Vector3.down),out var floor,10),"bank");
+            walk.position=floor.point;
+            Debug.Log("North QA kayak launch "+launch+" / entry "+floor.point);
+            Test(b.Restore(walk),"walk to launch");
+            Physics.SyncTransforms();
+            camera.transform.LookAt(boat.transform.position+Vector3.up*.14f);
+            Capture(camera,"KayakLaunch");
+            Test(focus.CanReach(hull),"cockpit focus");
+            var block=new GameObject("Test barrier").AddComponent<BoxCollider>();
+            block.transform.position=(boat.transform.position+camera.transform.position)*.5f;
+            Physics.SyncTransforms();
+            Test(!b.BoardKayak(),"blocked entry");
+            block.gameObject.SetActive(false);
+            Object.Destroy(block.gameObject);
+            Physics.SyncTransforms();
+            Test(b.BoardKayak() && !body.enabled,"board");
+            state=b.State.boat;
+            void Row(int frames,float power,float turn=0,bool hard=false)
+            {
+                for(int i=0;i<frames;i++)b.TestStroke(power,turn,hard);
+            }
+            Row(1,0);Capture(camera,"KayakSeat");
+            Test(b.Landing(out _),"launch landing");
+            Row(10,1);Capture(camera,"KayakStroke");
+            Row(22,1);Capture(camera,"KayakOther");
+            Row(55,1,0,true);
+            Test(Vector3.Distance(launch,state.point)>3 && state.velocity.magnitude<=3.61f,"propulsion");
+            float speed=state.velocity.magnitude;
+            Row(10,0);
+            Test(state.velocity.magnitude>0 && state.velocity.magnitude<speed,"coast");
+            Test(b.Save(slot),"afloat write");
+            var saved=slot.Read(b.Kit,b.Settings);
+            Test(saved!=null && b.Restore(saved) && b.Afloat && !body.enabled,"afloat restore");
+            state=b.State.boat;
+            var bad=slot.Read(b.Kit,b.Settings);
+            bad.position=bad.boat.point=Vector3.zero;
+            Test(!b.Restore(bad) && !body.enabled,"reject dry load");
+            b.Equip(Gear.Rod);
+            Test(b.State.held==Gear.None,"no fishing");
+            b.Equip(Gear.Camera);Row(24,0);
+            Test(b.Shutter("Library/KayakPhotos"+Guid.NewGuid().ToString("N")),"drifting photo");
+            b.Equip(Gear.None);Row(20,0);
+            float heading=state.heading;
+            Row(25,1,1);
+            Test(Mathf.DeltaAngle(heading,state.heading)>5,"steer");
+            Row(60,-1);
+            Test(Vector3.Dot(state.velocity,boat.transform.forward)<0,"reverse");
+            void FloatAt(Vector3 p,float yaw)
+            {
+                var test=slot.Read(b.Kit,b.Settings);
+                test.position=test.boat.point=p;
+                test.boat.heading=yaw;
+                test.boat.velocity=Vector3.zero;
+                Test(b.Restore(test),"float at "+p);
+                state=b.State.boat;
+            }
+            FloatAt(new Vector3(20,0,6),0);
+            Row(100,0);
+            Test(state.point.z>6.4f && !b.LandKayak(),"current / deep exit");
+            FloatAt(new Vector3(20,0,6),180);
+            Row(55,1);
+            Test(state.point.z<5.5f,"paddle upstream");
+            FloatAt(new Vector3(24,0,5),0);
+            Row(155,1,0,true);
+            Test(state.point.z>7 && state.point.z<8.6f,"rock "+state.point);
+            var contact=state.point;
+            Test(b.TestPushOff(),"push off");
+            Row(24,0);
+            Test(Vector3.Distance(contact,state.point)>.3f,"free of rock");
+            FloatAt(new Vector3(16,0,-1),270);
+            Row(200,1,0,true);
+            Test(water.DepthAt(state.point)>.1f && state.velocity.magnitude<.1f,"bank stop");
+            Test(b.LandKayak() && body.enabled && !b.Afloat,"safe landing "+state.point);
+            Test(b.Save(slot) && b.Restore(slot.Read(b.Kit,b.Settings)) && !b.Afloat &&
+                b.GetComponentInParent<Trailhead>().GetComponentsInChildren<TouringKayak>().Length==1,"shore restore");
+            Test(b.Restore(b.Fresh()),"reset");
+            Physics.SyncTransforms();
+            Debug.Log("North QA kayak targeting, seat, propulsion, drift, steering, reversal, photography, current, rock, landing and saves passed");
         }
 
         static void CheckCamp(Backpack b,Camera camera)

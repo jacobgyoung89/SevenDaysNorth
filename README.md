@@ -1,6 +1,17 @@
 ﻿# Seven Days North
 An early-autumn backpacking adventure in Michigan's Upper Peninsula. The original walk and the improved forest are separate scenes.
 
+## Milestone 7 | Loon Lake paddle
+
+Open Day01_Wilderness and play. Follow the path north past Birch Bend, then head east to the west bank of Loon Lake. Look for the orange kayak just south of the lake midpoint (world X 10.82, Z −0.5). No scene changes or regeneration are needed. A fresh walk starts with the kayak moored. Load an earlier walk to continue it.
+
+- Wade alongside the cockpit, look down at the hull and tap E. Gear is stowed automatically. Look around with the mouse.
+- Hold W to paddle or S to slow and reverse. A and D steer, Shift strengthens strokes, and Space stops stroking while the boat coasts. Approach obstacles slowly. Backspace pushes off along a clear path if you get pinned.
+- Drift near the lake centre (20, 6) to feel the gentle northbound current. Try paddling south against it. Approach the rock northeast of centre (24, 11), then back away.
+- P switches to the camera. Aim, zoom and capture as on foot. Q or P stows the camera. J opens Dad’s journal, N opens Field Guide, Tab reviews the pack, and Escape accesses manual saves. Gear use and fishing are restricted on the water.
+- Coast slowly into the shallows and press E when the landing prompt appears. Try a deep-water exit first. After landing, walk away, return and board again.
+- Save while drifting, quit Play Mode, reload with Load walk, then repeat after landing. Check for one boat, the same gear and the same journal. Use a spare walk for testing.
+
 ## Milestone 6 | Dad’s journal
 
 Open Day01_Wilderness and enter Play Mode. The existing trail stands in for Tahquamenon Falls. The world clock and story chapter advance independently.

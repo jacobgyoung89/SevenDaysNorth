@@ -40,7 +40,7 @@ namespace SevenDaysNorth
             var keys = Keyboard.current;
             var mouse = Mouse.current;
             if (keys == null || mouse == null) return;
-            if (trip && trip.Blocked) return;
+            if (trip && (trip.Blocked || trip.Afloat || trip.ChangingSeat)) return;
             if (!trip && keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
             if (mouse.leftButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
             if (Cursor.lockState != CursorLockMode.Locked) return;
