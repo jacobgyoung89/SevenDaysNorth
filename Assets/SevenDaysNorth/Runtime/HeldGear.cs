@@ -137,6 +137,8 @@ namespace SevenDaysNorth
             if(TrekState.Portable(g)) { PortableModel(go,g); return go; }
             switch(g)
             {
+                case Gear.Camera: Digital(go);break;
+                case Gear.Rod: RodModel(go); break;
                 case Gear.Meal:
                 case Gear.Mug:
                     Tableware(go,g);
@@ -271,6 +273,8 @@ namespace SevenDaysNorth
             else lift=MoveTowards(lift,1,dt*rate);
             action=Max(0,action-dt);
             arms.BeginFrame();
+            if(visible==Gear.Camera){FrameShot(inspect,dt);arms.EndFrame();return;}
+            if(visible==Gear.Rod){ RodPose(); arms.EndFrame(); return; }
             if(TrekState.Portable(visible)) { CarryPose(inspect,dt); arms.EndFrame(); return; }
             if(visible==Gear.Mug || visible==Gear.Meal) { TablePose(state.camp.kitchen.mug); arms.EndFrame(); return; }
             if(visible==Gear.Work) { WorkPose(); arms.EndFrame(); return; }

@@ -7,7 +7,7 @@ namespace SevenDaysNorth
     [DefaultExecutionOrder(-50)]
     public sealed partial class Backpack : MonoBehaviour
     {
-        enum Panel { Walk, Pack, Pause, Reset, Actions }
+        enum Panel { Walk, Pack, Pause, Reset, Actions, Notes }
         Panel panel;
         public FieldAction Action {get;}=new FieldAction();
         public bool Blocked => panel!=Panel.Walk;
@@ -64,6 +64,7 @@ namespace SevenDaysNorth
             bite=Sound(3,.34f);
             breath=Sound(4,.95f);
             PlaceStops();
+            Signs();
             BuildCamp();
             soundscape=GetComponent<ForestSound>();
             SkyTime();
@@ -144,6 +145,7 @@ namespace SevenDaysNorth
         public void Equip(Gear item)
         {
             if(Action.Busy || !State.Equip(item)) return;
+            if(item!=Gear.Rod) Retrieve();
             inspect=false;
             if(Cook.filter) FoodView();
             Cue(item==Gear.Light?click:paper);
@@ -158,6 +160,7 @@ namespace SevenDaysNorth
             if(deploy.HasValue) { Preview(deploy.Value); return; }
             switch(item)
             {
+                case Gear.Camera: Shutter(); return;
                 case Gear.Meal:
                     if(State.held==Gear.Meal && Cook.portion!=Recipe.None) Action.Begin(FieldVerb.Dine,Gear.Meal,1.9f*Settings.actionDuration,.68f);
                     return;
@@ -301,7 +304,7 @@ namespace SevenDaysNorth
 
         void Open(Panel value)
         {
-            if(value!=Panel.Walk) CancelAction();
+            if(value!=Panel.Walk) { CancelAction(); Retrieve(); }
             panel=value;
             Cursor.lockState=Blocked?CursorLockMode.None:CursorLockMode.Locked;
             Cursor.visible=Blocked;
@@ -321,6 +324,9 @@ namespace SevenDaysNorth
                 Open(Blocked?Panel.Walk:Panel.Pause);
                 return;
             }
+            if(panel==Panel.Notes) return;
+            if(!Blocked && kb.nKey.wasPressedThisFrame)
+            {pageOffset=0;photo=Max(0,State.book.pictures.Count-1);Open(Panel.Notes);return;}
             if(kb[k.pack].wasPressedThisFrame)
             {
                 TogglePack();
@@ -338,6 +344,7 @@ namespace SevenDaysNorth
                 if(kb[k.use].wasPressedThisFrame) rotationStep=(rotationStep+1)%12;
                 return;
             }
+            if(kb.pKey.wasPressedThisFrame) Toggle(Gear.Camera);
             RestKey(kb);
             if(Action.Busy) return;
             if(kb[k.mug].wasPressedThisFrame)
@@ -353,7 +360,8 @@ namespace SevenDaysNorth
             if(kb[k.bottle].wasPressedThisFrame) Toggle(Gear.Bottle);
             if(kb[k.light].wasPressedThisFrame) Use(Gear.Light);
             if(kb[k.lower].wasPressedThisFrame) Equip(Gear.None);
-            if(kb[k.use].wasPressedThisFrame) Use(State.held);
+            if(State.held==Gear.Rod) FishingInput(kb);
+            else if(kb[k.use].wasPressedThisFrame) Use(State.held);
         }
 
         void LateUpdate()
@@ -362,6 +370,7 @@ namespace SevenDaysNorth
             var p=transform.position;
             float dt=Time.deltaTime;
             PoseRest(dt);
+            Survey(dt);
             travel=new Vector2(body.velocity.x,body.velocity.z).magnitude;
             if(!Blocked && Cursor.lockState==CursorLockMode.Locked)
             {
@@ -412,6 +421,8 @@ namespace SevenDaysNorth
             CancelAction();
             hiker.RestoreLook(data.pitch);
             hiker.Water=new Wading(body,new[]{lake},owner.wading,Northwoods.Spawn);
+            Retrieve();
+            draft=""; loaded=null;
             State=data;
             fastRest=guiding=false;
             recline=0;
@@ -456,6 +467,8 @@ namespace SevenDaysNorth
             Shader.SetGlobalVector("_SunPath",Vector4.zero);
             Shader.SetGlobalVector("_CampGlow",Vector4.zero);
             foreach(var sound in new[]{gasTrack,boilTrack,pourTrack,clink}) if(sound) Destroy(sound);
+            foreach(var sound in wildAudio) if(sound) Destroy(sound);
+            if(printImage) Destroy(printImage);
             if(fireTrack) Destroy(fireTrack);
             Cursor.visible=true;
             foreach(var sound in new[]{paper,click,swallow,bite,breath}) if(sound) Destroy(sound);

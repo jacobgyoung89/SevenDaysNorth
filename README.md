@@ -1,9 +1,30 @@
 ﻿# Seven Days North
 An early-autumn backpacking adventure in Michigan's Upper Peninsula. The original walk and the improved forest are separate scenes.
 
+## Milestone 5 | Field walk
+
+Open Day01_Wilderness, press Play and click the Game view. No regeneration is required. Save slots from versions 1 through 3 migrate in memory. Explicit saves now use version 4. Back up a favourite walk before replacing it.
+
+### Observation and photography
+
+1. Walk north beyond the stump and look down near the right side of the path around Z −28. Aim at the paired hoof marks and press E. Inspect again and confirm N shows just one entry. Look for a broader trail near the marsh and shoreline signs.
+2. Watch quietly from a distance. Compare walking, sprinting and crouching. Look steadily toward an animal to record it. Give bears and moose room. Check the shoreline from several directions and listen at dusk.
+3. P raises the camera. Hold the right mouse button for a clearer view and tap R to save a JPEG. N opens the field journal. Browse with Previous and Next, type an observation and choose Record note. Escape closes the journal. J still raises the original notebook.
+4. Save the walk, reload and check the photo, note, time and location. Photos live in NorthPhotos under Unity’s persistent data directory, normally `%USERPROFILE%\AppData\LocalLow\DefaultCompany\SevenDaysNorth\NorthPhotos`. Keep the folder with the walk. The default limit is 36 files across walks. Restarting preserves existing images. Moving a file elsewhere makes it unavailable in the gallery.
+
+### A lake supper
+
+1. In Tab → Gear equip Fishing rod. Try an inland cast first. Stand near the west bank facing open water, around X 7 and Z 6. Hold R briefly to draw back, then release. About half a second gives a medium cast. The reusable spinner is fitted.
+2. Watch the line. Tap R when the float dips, then hold R in short bursts. Ease off when the rod bends sharply. Test a missed bite, too much tension and too much slack. Tap R while waiting to retrieve the line. Q stows the rod.
+3. Once the fish is in both hands, K keeps it and R releases it. Wait for the confirmation before changing gear. N records landed fish, including releases. Check Supplies after each choice. Only kept fish enter the creel, up to six portions.
+4. Under Supplies → Lake fish choose Prepare fish. Attach the frying pan to the stove or ring. Pour 250 ml drinking water and choose Add fish. Apply heat and watch for the colour change and steam. Take the meal and press R to eat. Try saving during cooking and before eating. Verify one portion was spent and the potato hash count stayed unchanged.
+5. Check Low frame pacing during a long walk, around animals, while fishing and at a busy camp. Compare before and after a photo. Listen for repeated calls, check foot contact on slopes and inspect grips from different camera angles.
+
+In the Editor or a development build F7 cycles test encounters in profile order. The loon appears on Loon Lake. F3 shows interaction diagnostics and F6 advances the clock. Under Wilderness → Trek, Ecology controls species and density, Fishery controls casting, bite timing and fish, and Photo Width and Photo Limit control the album.
+
 ## Milestone 4.1 | Loon Lake playtest
 
-Open Day01_Wilderness alone, press Play and click the Game view. No regeneration is needed. Try a new walk first. Versions 1 and 2 import in memory. Keep a spare copy of an older walk before explicitly saving in version 3.
+Open Day01_Wilderness alone, press Play and click the Game view. No regeneration is needed. Try a new walk first. Keep a spare copy of an older walk before explicitly saving.
 
 - Tap E or left click for the displayed action. Hold E briefly or press X for the list. Click, press a number or use arrows and Enter. Q or Escape closes the list. Keep looking at the target through the action.
 - Tab opens the pack. Choose gear to hold, inspect with right mouse and stow with Q. For deployable gear press R to preview, R again to rotate, then E to confirm on clear dry ground. Check blocked placements and cancel one. Direct placement from the pack also works.

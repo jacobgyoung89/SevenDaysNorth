@@ -32,7 +32,7 @@ namespace SevenDaysNorth
         {
             try
             {
-                if(!File.Exists(path) || new FileInfo(path).Length>32768) return null;
+                if(!File.Exists(path) || new FileInfo(path).Length>524288) return null;
                 var value=JsonUtility.FromJson<TrekState>(File.ReadAllText(path));
                 // Upgrade in memory only. Explicit Save still backs up the old file.
                 if(value!=null && value.version==1)
@@ -46,6 +46,11 @@ namespace SevenDaysNorth
                     // lifted meal state is absent. No new stacks or supplies.
                     value.camp.kitchen.portion=Recipe.None;
                     value.version=3;
+                }
+                if(value!=null && value.version==3)
+                {
+                    value.book=new Notebook();
+                    value.version=4;
                 }
                 return value!=null && value.Valid(kit,cfg)?value:null;
             }

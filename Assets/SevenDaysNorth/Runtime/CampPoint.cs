@@ -48,11 +48,11 @@ namespace SevenDaysNorth
         public float Carried(float total,TrailKit kit,int waterMl)
         {
             float cup=kitchen.waiting?0:kitchen.mug*.001f;
-            if(kitchen.portion!=Recipe.None) cup+=kitchen.portion==Recipe.Hash?.352f:.334f;
+            if(kitchen.portion!=Recipe.None) cup+=kitchen.portion==Recipe.Fish?.45f:kitchen.portion==Recipe.Hash?.352f:.334f;
             // The bottle, navigation tools, torch and gathered sticks stay on the hiker.
             if(Out(Site.Pack)) return cup+waterMl*.001f+wood*woodKg+
                 kit[Gear.Map].kg+kit[Gear.Compass].kg+kit[Gear.Bottle].kg+kit[Gear.Light].kg+kit[Gear.Journal].kg;
-            total+=cup+.012f*kitchen.grounds+.084f*kitchen.oats+.102f*kitchen.hash;
+            total+=.2f*kitchen.fish+cup+.012f*kitchen.grounds+.084f*kitchen.oats+.102f*kitchen.hash;
             total+=wood*woodKg;
             if(Out(Site.Stove)) total-=.31f;
             if(kitchen.vessel!=Vessel.None) total-=kitchen.vessel==Vessel.Pot?.12f:.115f;

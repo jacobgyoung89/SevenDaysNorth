@@ -186,7 +186,7 @@ namespace SevenDaysNorth.Editor
             var slot=new TrekSave("Library/NorthCampTest");
             void RoundTrip()
             {
-                Test(b.Save(slot),"write camp");
+                if(!b.Save(slot)) throw new Exception("Camp write "+JsonUtility.ToJson(b.State));
                 var copy=slot.Read(b.Kit,b.Settings);
                 Test(copy!=null,"deserialize camp");
                 Test(b.Restore(copy),"restore camp");
@@ -198,7 +198,7 @@ namespace SevenDaysNorth.Editor
             Directory.CreateDirectory("Library/NorthLegacyTest");
             File.WriteAllText("Library/NorthLegacyTest/north-day01.json",JsonUtility.ToJson(old));
             var migrated=new TrekSave("Library/NorthLegacyTest").Read(b.Kit,b.Settings);
-            Test(migrated!=null && migrated.version==3 && migrated.camp.kitchen.fuel==90,"legacy import");
+            Test(migrated!=null && migrated.version==4 && migrated.camp.kitchen.fuel==90,"legacy import");
             old=b.Fresh();
             old.version=2;
             old.camp.kitchen.grounds=2;
@@ -206,7 +206,7 @@ namespace SevenDaysNorth.Editor
             var weight=old.Weight(b.Kit);
             File.WriteAllText("Library/NorthLegacyTest/north-day01.json",JsonUtility.ToJson(old));
             migrated=new TrekSave("Library/NorthLegacyTest").Read(b.Kit,b.Settings);
-            Test(migrated!=null && migrated.version==3 && migrated.camp.kitchen.grounds==2 &&
+            Test(migrated!=null && migrated.version==4 && migrated.camp.kitchen.grounds==2 &&
                  migrated.camp.kitchen.fuel==37 && Mathf.Approximately(weight,migrated.Weight(b.Kit)),"v2 resources");
             Test(b.Restore(b.Fresh()),"fresh");
             Step(0);
@@ -224,6 +224,45 @@ namespace SevenDaysNorth.Editor
                 camera.transform.localPosition=Vector3.up*1.65f;
                 Physics.SyncTransforms();
             }
+            old.version=3;old.book=null;
+            File.WriteAllText("Library/NorthLegacyTest/north-day01.json",JsonUtility.ToJson(old));
+            Test(new TrekSave("Library/NorthLegacyTest").Read(b.Kit,b.Settings)?.book?.tackle==3,"v3 migration");
+            Test(!b.CastTarget(.6f,out _),"inland cast");
+            Move(new Vector3(7,0,6));
+            camera.transform.LookAt(new Vector3(20,0,6));
+            b.Equip(Gear.Rod);
+            for(int i=0;i<20;i++) b.Animate(.04f,0,false);
+            Capture(camera,"Spinner");
+            for(int trial=0;trial<4;trial++)
+            {
+                void Tick(float dt,bool press=false,bool hold=false,bool keep=false)=>b.FishTick(dt,press,hold,keep);
+                Tick(.03f,true,true); Tick(.65f);
+                Test(b.Line==CastPhase.Flight,"shore cast "+b.Hint);
+                Tick(.8f); Tick(32);
+                Test(b.Line==CastPhase.Bite,"bite");
+                if(trial==0){Tick(5);Test(b.Line==CastPhase.Ready,"miss");continue;}
+                Tick(.05f,true,true);
+                for(int i=0;i<220 && b.Line==CastPhase.Fight;i++) Tick(.1f,false,trial==1 || i%16<9);
+                if(trial==1){Test(b.Line==CastPhase.Ready,"line loss");continue;}
+                Test(b.Line==CastPhase.Landed,"land");
+                Tick(.6f);
+                b.Animate(.04f,0,false);
+                Capture(camera,"Catch");
+                Tick(.02f,trial==2,false,trial==3); Tick(.6f); Tick(.6f);
+                Test(b.Cook.fish==trial-2,"single catch");
+            }
+            RoundTrip();
+            Test(b.Cook.fish==1 && b.Line==CastPhase.Ready,"restore fish");
+            b.Equip(Gear.Camera);
+            for(int i=0;i<30;i++) b.Animate(.04f,0,false);
+            Capture(camera,"Viewfinder");
+            var clue=root.GetComponentInChildren<Spoor>();
+            clue.Inspect();clue.Inspect();
+            Test(b.Shutter("Library/FieldQA"+Guid.NewGuid().ToString("N")),"photo");
+            RoundTrip();
+            Test(b.State.book.seen!=0 && b.State.book.pictures.Count==1 && b.State.held==Gear.Camera,"photo restore");
+            Debug.Log("North QA cast, miss, tension, release, keep and restore passed");
+            Test(b.Restore(b.Fresh()),"reset after fishing");
             void Place(Site site)
             {
                 float distance=site==Site.Tent?2.32f:1.34f;
@@ -395,6 +434,12 @@ namespace SevenDaysNorth.Editor
             b.Heat(3);
             Test(b.Cook.Ready && b.Cook.hash==1 && b.Cook.host==Site.Fire,"fire skillet");
             Use(fire,"Take "); b.Use(Gear.Meal); Finish();
+            b.Cook.fish=1; b.Cook.prepareFish=true; b.State.waterMl=250;
+            Use(fire,"Pour water"); Use(fire,"Add fish");
+            Test(b.Cook.fish==0 && b.Cook.meal==Recipe.Fish && !b.Cook.AddMeal(),"single portion");
+            b.Heat(3);
+            Test(b.Cook.Ready,"fish cooked");
+            Use(fire,"Take "); b.Use(Gear.Meal); Finish();
             Use(fire,"Lift off");
             Use(fire,"Extinguish");
             Test(!b.Camp.lit && b.Cook.vessel==Vessel.None,"clear heat");
@@ -448,6 +493,36 @@ namespace SevenDaysNorth.Editor
             Test(!b.Camp.spots.Any(s=>s.placed) && !wood.gameObject.activeSelf &&
                 b.Camp.reserve==b.Settings.burnMinutes-2 && !b.Camp.open,"packed save");
             Debug.Log("North QA migration, active camp, morning and packing passed");
+            b.Equip(Gear.None);
+            for(int j=0;j<40;j++) b.Animate(.04f,0,false);
+            var sign=root.GetComponentsInChildren<Spoor>().First(c=>c.index==0);
+            var prints=sign.GetComponent<Collider>();
+            Move(prints.bounds.center-Vector3.forward*.67f);
+            camera.transform.LookAt(prints.bounds.center);
+            var seen=focus.Find(camera.transform.position,camera.transform.forward);
+            Test(seen==prints,"track targeting "+seen+" at "+prints.bounds+" from "+camera.transform.position);
+            sign.Inspect();int records=b.State.book.notes.Count;sign.Inspect();
+            Test(records==b.State.book.notes.Count,"duplicate spoor");
+            for(int i=0;i<b.Settings.ecology.profiles.Length;i++)
+            {
+                var kind=b.Settings.ecology.profiles[i].kind;
+                bool bird=kind==WildKind.Loon;
+                var pos=new Vector3(7,0,6);
+                Test(ground.Raycast(new Ray(pos+Vector3.up*10,Vector3.down),out var soil,30),"animal floor");
+                pos=bird?new Vector3(15,0,6):soil.point;
+                var animal=b.SampleAnimal(i,pos,.06f);
+                var joint=animal.GetChild(0).GetChild(bird?0:1);
+                var pose=joint.localRotation;
+                b.SampleAnimal(i,pos,.22f);
+                if(!bird) Test(Quaternion.Angle(pose,joint.localRotation)>.05f,"gait "+kind);
+                float scale=bird?.45f:animal.localScale.x;
+                var target=pos+Vector3.up*(bird?.12f:scale*.74f);
+                camera.transform.position=target+new Vector3(2.32f,.42f,1.13f)*scale;
+                camera.transform.LookAt(target);
+                Capture(camera,"Wild"+kind);
+                animal.gameObject.SetActive(false);
+            }
+            Debug.Log("North QA evidence targeting and animal poses passed");
         }
 
         static void CheckPickup(Backpack pack,Camera camera)
@@ -639,7 +714,7 @@ namespace SevenDaysNorth.Editor
             Debug.Log("North QA action save boundaries passed");
             state.version=99;
             Require(!pack.Restore(state),"future save");
-            state.version=3;
+            state.version=4;
             state.position=FieldPaper.Lake;
             Require(!pack.Restore(state),"unsafe load");
             state.counts[0]=-1;

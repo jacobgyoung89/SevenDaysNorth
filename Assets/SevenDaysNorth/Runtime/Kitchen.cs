@@ -270,7 +270,7 @@ namespace SevenDaysNorth
             if(hot && Cook.meal!=Recipe.None && !Cook.Ready)
             {
                 Cook.progress=Clamp01(Cook.progress+minutes/Settings.cookMinutes);
-                if(Cook.Ready) { Cue(clink); Say("Meal ready"); }
+                if(Cook.Ready) { FoodView(); Cue(clink); Say("Meal ready"); }
             }
             bool pouring=Action.Verb==FieldVerb.Camp && (operation==Job.Pour || operation==Job.Decant);
             bool vapor=hot && !pouring && (Cook.heat>.55f || Cook.progress>.35f);

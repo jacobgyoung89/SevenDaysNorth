@@ -6,7 +6,7 @@ using static UnityEngine.Mathf;
 namespace SevenDaysNorth
 {
     // Slot numbers are part of save version 1 and match TrailKit.json.
-    public enum Gear { None=-1, Pack, Map, Compass, Bottle, Food, Light, Journal, Tent, Bag, Coffee, Cook, Rod, Aid, Fire, Watch, Work, Mug, Meal, Stove, Gas, Kettle, Pot, Pan, Spoon, Grounds, Wood, Oats, Hash }
+    public enum Gear { None=-1, Pack, Map, Compass, Bottle, Food, Light, Journal, Tent, Bag, Coffee, Cook, Rod, Aid, Fire, Watch, Work, Mug, Meal, Stove, Gas, Kettle, Pot, Pan, Spoon, Grounds, Wood, Oats, Hash, Fish, Camera, Tackle }
 
     [Serializable]
     public class Bindings
@@ -29,6 +29,10 @@ namespace SevenDaysNorth
     [Serializable]
     public class TrekSettings
     {
+        [Range(480,1920)] public int photoWidth=960;
+        [Range(1,120)] public int photoLimit=36;
+        public Fishery fishery=new Fishery();
+        public Ecology ecology=new Ecology();
         public Bindings keys=new Bindings();
         [Range(1.2f,3.5f)] public float interactionDistance=2.05f;
         [Range(0,1.4f)] public float handlingMotion=1;
@@ -85,6 +89,7 @@ namespace SevenDaysNorth
     [Serializable]
     public class TrekState
     {
+        public Notebook book=new Notebook();
         public CampState camp=new CampState();
         public int WorldDay => 1+(int)((480+minutes)/1440);
         public int Clock => (480+(int)minutes)%1440;
@@ -99,7 +104,7 @@ namespace SevenDaysNorth
         public static TrekState New(TrailKit kit,TrekSettings cfg,Vector3 start,float heading)
         {
             return new TrekState {
-                version=3,day=1,held=Gear.None,position=start,yaw=heading,
+                version=4,day=1,held=Gear.None,position=start,yaw=heading,
                 counts=Array.ConvertAll(kit.items,i=>i.count),waterMl=cfg.capacityMl,
                 battery=cfg.batterySeconds,hydration=80,nutrition=78,energy=90,stamina=100
             };
@@ -107,7 +112,7 @@ namespace SevenDaysNorth
 
         public bool Valid(TrailKit kit,TrekSettings cfg)
         {
-            if(version!=3 || camp==null || !camp.Valid(this,cfg) || day!=1 || counts==null || counts.Length!=kit.items.Length ||
+            if(version!=4 || book==null || !book.Valid() || camp==null || !camp.Valid(this,cfg) || day!=1 || counts==null || counts.Length!=kit.items.Length ||
                 discoveries<0 || discoveries>7 || page<0 || page>2 ||
                 waterMl<0 || waterMl>cfg.capacityMl || (untreated && waterMl==0) ||
                 !In(battery,cfg.batterySeconds) || !In(minutes,10000000) ||
@@ -121,7 +126,7 @@ namespace SevenDaysNorth
         }
 
         static bool In(float value,float max) => value>=0 && value<=max;
-        public static bool Handheld(Gear g) => g==Gear.Map || g==Gear.Compass || g==Gear.Bottle ||
+        public static bool Handheld(Gear g) => g==Gear.Camera || g==Gear.Rod || g==Gear.Map || g==Gear.Compass || g==Gear.Bottle ||
             g==Gear.Light || g==Gear.Journal || g==Gear.Watch || g==Gear.Mug || g==Gear.Meal || Portable(g);
         public static bool Portable(Gear g)=>g==Gear.Tent || g==Gear.Bag || g==Gear.Fire || g==Gear.Pack ||
             g==Gear.Stove || g==Gear.Kettle || g==Gear.Pot || g==Gear.Pan || g==Gear.Wood;
@@ -146,7 +151,7 @@ namespace SevenDaysNorth
         {
             float kg=waterMl*.001f;
             for(int i=0;i<counts.Length;i++) kg+=kit.items[i].kg*counts[i];
-            return camp.Carried(kg,kit,waterMl);
+            return camp.Carried(kg,kit,waterMl)+.23f+(camp.Out(Site.Pack) && held==Gear.Rod?kit[Gear.Rod].kg:0);
         }
 
         public bool Eat(TrekSettings cfg)

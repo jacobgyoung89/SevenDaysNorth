@@ -56,7 +56,8 @@ namespace SevenDaysNorth
             float scale=Mathf.Min(Screen.width/1060f,Screen.height/716f);
             GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1000*scale)/2,(Screen.height-664*scale)/2,0),
                 Quaternion.identity,Vector3.one*scale);
-            if(panel==Panel.Pack) DrawPack();
+            if(panel==Panel.Notes) Album();
+            else if(panel==Panel.Pack) DrawPack();
             else DrawPause();
             GUI.matrix=before;
         }
@@ -91,7 +92,7 @@ namespace SevenDaysNorth
                     Toggle(selected);
                     if(!held) Open(Panel.Walk);
                 }
-                if(Button(594,274,159,selected==Gear.Light?"Switch":selected==Gear.Bottle?"Drink":"Inspect"))
+                if(selected!=Gear.Rod && Button(594,274,159,selected==Gear.Light?"Switch":selected==Gear.Bottle?"Drink":"Inspect"))
                 {
                     if(selected==Gear.Bottle) Use(selected);
                     else

@@ -23,7 +23,7 @@ namespace SevenDaysNorth
             var k=kitchen;
             if(lit && burn<=0 || burn>0 && !Out(Site.Fire) ||
                 k.gas && (!Out(Site.Stove) || k.fuel<=0) || !Range(k.fuel,90)) return false;
-            if(!Range((int)k.vessel,3) || !Range((int)k.portion,2) || (k.portion!=Recipe.None && k.meal!=Recipe.None) || !Range((int)k.meal,2) || !Range(k.heat,1) || !Range(k.progress,1) ||
+            if(!Range((int)k.vessel,3) || !Range(k.fish,6) || k.prepareFish && k.fish==0 || !Range((int)k.portion,3) || (k.portion!=Recipe.None && k.meal!=Recipe.None) || !Range((int)k.meal,3) || !Range(k.heat,1) || !Range(k.progress,1) ||
                 !Range(k.ml,cfg.capacityMl) || !Range(k.mug,250) || k.mug%50!=0 ||
                 !Range(k.oats,3) || !Range(k.hash,2) || !Range(k.grounds,5) || !Range(k.alert,45)) return false;
             if(k.vessel!=Vessel.None && ((k.host!=Site.Fire && k.host!=Site.Stove) || !Out(k.host))) return false;

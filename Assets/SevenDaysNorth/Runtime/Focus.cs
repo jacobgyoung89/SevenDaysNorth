@@ -39,13 +39,14 @@ namespace SevenDaysNorth
         Collider FirstWorldHit(Vector3 eye,Vector3 direction,float length)
         {
             int count=Physics.RaycastNonAlloc(eye,direction,sight,length,
-                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide);
             if(count==sight.Length) return null; // Unknown ordering on overflow, fail closed.
             Collider first=null;
             float nearest=float.PositiveInfinity;
             for(int i=0;i<count;i++)
             {
                 var hit=sight[i];
+                if(hit.collider.isTrigger && !hit.collider.TryGetComponent<Spoor>(out _)) continue;
                 if(hit.distance>=nearest || hit.collider.transform.IsChildOf(transform)) continue;
                 nearest=hit.distance;
                 first=hit.collider;
@@ -62,13 +63,13 @@ namespace SevenDaysNorth
             const float maxDrop=1.7f;
             float length=trip?Mathf.Sqrt(range*range+maxDrop*maxDrop):range;
             int count=Physics.SphereCastNonAlloc(eye,trip?.16f:.04f,forward,near,length,
-                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+                Physics.DefaultRaycastLayers,QueryTriggerInteraction.Collide);
             Collider best=null;
             float bestScore=float.PositiveInfinity;
             for(int i=0;i<count;i++)
             {
                 var candidate=near[i].collider;
-                if(!candidate.TryGetComponent<IInspectable>(out var action)) continue;
+                if(!candidate.TryGetComponent<IInspectable>(out var action) || candidate.isTrigger && !(action is Spoor)) continue;
                 var bounds=candidate.bounds;
                 Vector3 delta=bounds.center-eye;
                 bool camp=action is CampPoint;
@@ -82,11 +83,11 @@ namespace SevenDaysNorth
                     aim=target=centerHit.point;
                 }
                 float error=(target-aim).sqrMagnitude;
-                bool pickup=trip && (camp || action.Verb==FieldVerb.PickUp);
+                bool pickup=trip && (camp || action is Spoor || action.Verb==FieldVerb.PickUp);
                 float reach=pickup?delta.x*delta.x+delta.z*delta.z:(target-eye).sqrMagnitude;
                 float score=error+.00025f*delta.sqrMagnitude;
                 if(score>=bestScore) continue;
-                if(reach>range*range || (pickup && Mathf.Abs(delta.y)>maxDrop))
+                if(reach>range*range || (pickup && Mathf.Abs(delta.y)>(action is Spoor?2.25f:maxDrop)))
                 {
                     Reject(candidate,"outside reach");
                     continue;

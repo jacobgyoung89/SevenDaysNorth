@@ -7,10 +7,10 @@ namespace SevenDaysNorth
     public sealed partial class Backpack
     {
         readonly Gear[][] sections={
-            new[]{Gear.Map,Gear.Compass,Gear.Light,Gear.Journal,Gear.Rod,Gear.Aid},
+            new[]{Gear.Map,Gear.Compass,Gear.Light,Gear.Journal,Gear.Rod,Gear.Camera,Gear.Tackle,Gear.Aid},
             new[]{Gear.Pack,Gear.Tent,Gear.Bag,Gear.Fire,Gear.Wood},
             new[]{Gear.Stove,Gear.Gas,Gear.Kettle,Gear.Pot,Gear.Pan,Gear.Mug,Gear.Spoon,Gear.Grounds},
-            new[]{Gear.Bottle,Gear.Food,Gear.Oats,Gear.Hash,Gear.Meal,Gear.Wood,Gear.Grounds}
+            new[]{Gear.Bottle,Gear.Food,Gear.Oats,Gear.Hash,Gear.Meal,Gear.Wood,Gear.Grounds,Gear.Fish}
         };
         readonly string[] tabs={"Gear","Camp","Cooking","Supplies"};
         int section;
@@ -25,6 +25,8 @@ namespace SevenDaysNorth
             }
             switch(g)
             {
+                case Gear.Camera: Set("Digital camera",.23f,"P to raise. Hold right mouse to clear the view. R takes a picture. N opens your field journal."); break;
+                case Gear.Tackle: Set("Tackle",0,Settings.fishery.tackle+" • reusable lures carried in the rod sleeve.",State.book.tackle); break;
                 case Gear.Stove: Set("Portable stove",.15f,"Fold-out burner. Place on clear, level ground. The fuel canister travels with it."); break;
                 case Gear.Gas: Set("Fuel canister",.16f,"Screws onto the stove. Check fuel before heating water or starting dinner."); break;
                 case Gear.Kettle: Set("Kettle",.115f,"Set on a stove or fire ring. Add water and boil before brewing or returning it to your bottle."); break;
@@ -35,7 +37,8 @@ namespace SevenDaysNorth
                 case Gear.Wood: Set("Firewood",Camp.woodKg,"Collect forked bundles along the trail. Add a stick to the ring before striking the ferro rod.",Camp.wood); break;
                 case Gear.Grounds: Set("Coffee grounds",.012f,"One measure per cup. Prepare a filter at the kettle after the water boils.",Cook.grounds); break;
                 case Gear.Oats: Set("Maple oats",.084f,"One serving. Use the pot with treated water.",Cook.oats); break;
-                case Gear.Meal: Set("Prepared meal",Cook.portion==Recipe.Hash?.352f:.334f,"Retrieve supper from the heat source, then use it to eat.",Cook.portion==Recipe.None?0:1); break;
+                case Gear.Meal: Set("Prepared meal",Cook.portion==Recipe.Fish?.45f:Cook.portion==Recipe.Hash?.352f:.334f,"Retrieve supper from the heat source, then use it to eat.",Cook.portion==Recipe.None?0:1); break;
+                case Gear.Fish: Set("Lake fish",.2f,"Prepare one portion. Attach the frying pan, pour 250 ml drinking water, then add fish and heat.",Cook.fish); break;
                 case Gear.Hash: Set("Potato hash",.102f,"One serving. Use the frying pan with treated water.",Cook.hash); break;
             }
             return item;
@@ -109,6 +112,12 @@ namespace SevenDaysNorth
             {
                 Open(Panel.Walk); Equip(Gear.Meal); Use(Gear.Meal);
             }
+            if(selected==Gear.Fish && Cook.fish>0 && Button(440,274,238,Cook.prepareFish?"Cancel preparation":"Prepare fish"))
+            {
+                Cook.prepareFish=!Cook.prepareFish;
+                Cue(paper);
+                Say(Cook.prepareFish?"Use a frying pan and drinking water":"Fish put away");
+            }
             var target=Deployable(selected);
             if(site.HasValue)
             {
@@ -123,7 +132,7 @@ namespace SevenDaysNorth
                 {
                     Toggle(selected);
                     Open(Panel.Walk);
-                    if(!held) Say(target.HasValue?Keys.use+"  Placement preview":"Look at a compatible camp object");
+                    if(!held) Say(selected==Gear.Camera?"R  Photograph    N  Journal":target.HasValue?Keys.use+"  Placement preview":"Look at a compatible camp object");
                 }
                 if(target.HasValue && Button(583,274,130,"Place")) Preview(target.Value);
             }

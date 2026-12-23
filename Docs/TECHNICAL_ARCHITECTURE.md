@@ -103,3 +103,13 @@ Run WildernessChecks.Run with the normal batch arguments for all checks or add -
 PackCatalog presents individual cooking items over the original ownership counts. Component masses partition the original kits. Carry and CampHands share the existing action events with Camp, which rechecks placement and transfers ownership at commit. CoffeeGuide derives its next instruction from kitchen state. Prepared food survives stowing. Version 3 reads version 2 camp data and version 1 walks. Ordinary elapsed time and the explicit sleep interval charge needs separately.
 
 TrailLegs solves boot contacts and knee bends. CampCraft builds the shelter and gear locally. Hearth animates shared-material meshes near the fire. WildernessChecks exercises Day01_Wilderness including old save imports, action cancellation and meal recovery.
+
+## Milestone 5 | Field systems
+
+Ecology contains species profiles. Range selects sites from the procedural bank, terrain and nearby colliders, reuses residents and reduces decisions and animation rates at distance. Fauna builds jointed meshes under the generated owner. Spoor uses Focus and IInspectable. Notebook stores one discovery mask, up to 120 dated entries and photo references. Routine animal positions are transient.
+
+Fishery queries WaterBody.DepthAt and tests segmented flight and line clearance. Catch advances a temporary cast from charge through landing and disposition. A committed keep adds one kitchen portion. Gear changes and restore clear live casts. The existing meal action consumes a prepared portion once. The original rod count and mass include its reusable tackle. Camera and tackle entries preserve the original slot numbering.
+
+Version 4 upgrades older walks on read. JPEG files live outside JSON. The field journal loads one selected image at a time. Album.Shutter uses the gameplay camera and a temporary render target only during capture. A backup of a personal walk must include NorthPhotos. The project repository contains no player archive.
+
+All new models, animations and sounds are original procedural work using project code. No third-party asset licences, attribution or paid services were added. Synthesized calls are stylized approximations.

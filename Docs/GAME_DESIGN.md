@@ -30,3 +30,9 @@ A campsite belongs to the walk. Aim at equipment to see the primary action for w
 The morning ritual shares a single kettle, mug and supplies across both heat sources. A filter costs one portion of grounds. A cup holds 250 ml. Sips modestly reduce fatigue drain for up to 45 game minutes without adding sleep energy. A pot makes maple oats, a skillet makes potato hash. Unattended heat shuts down beyond twelve metres. The simplified mechanics are for gameplay only.
 
 A tent encounter moves the viewpoint into the shelter while retaining an exterior return position. Sit on the ground or use a seat prompt. Read, watch the sky, or drink without standing. The player chooses when to accelerate rest and when to sleep. A packed campsite retains remaining resources.
+
+## Milestone 5 | Field observations
+
+Looking, listening and keeping memories are optional. Wildlife can retreat or flee. There is no combat or collection quota. Field signs can be inspected without following a marker. The camera and field journal share a dated local album.
+
+Fishing uses an observable float, rod bend, sound and short prompts. Release and keep both record the catch. The kitchen treats each kept fish as one standard portion. These simplified mechanics are for play.

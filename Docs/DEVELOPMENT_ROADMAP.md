@@ -7,20 +7,22 @@
 
 First-person equipment handling, eating, drinking and contextual pickups are complete. The creator successfully playtested the corrected oat bar pickup in Day01_Wilderness and approved both milestones for backup.
 
-### Milestone 4 — camping, coffee and cooking playtested
+### Milestone 4 — complete and approved
 
 The creator confirmed the core camping loop works.
 
-### Milestone 4.1 — implemented locally, awaiting creator review
+### Milestone 4.1 — complete and approved
 
-Check the new lower body, tent, sleeping bag, fire and gear at close range. Walk through held placement, action selection, guided coffee, both recipes, needs and save recovery using README.md. Review Low frame pacing on the target laptop. Hold GitHub publication and further milestones for approval.
+Camping refinement and the full approved baseline are backed up through 12d89e3.
+
+### Milestone 5 — local implementation, awaiting field playtest
+
+Review wildlife movement, habitat, calls, prints, the fishing and cooking loop, photography, journal recovery and laptop performance. Hold publication for creator approval.
 
 ## Deferred ideas
 
-- Extend field notes to authored observations, photographs and memories.
-- Consider fish recipes alongside future fishing work.
-- Explore weather, wildlife observation and scrapbook presentation.
-- Prototype deer, moose, black bears, a believable bear encounter and whitewater kayaking.
+- Explore scrapbook presentation and weather.
+- Design the narrative bear encounter and whitewater kayaking separately.
 - Connect seven chapters through the storm, environmental storytelling and reunion. Test pacing, accessibility and scalable rendering.
 
 These are tentative development groups. Chapter content and sequence remain creative decisions.

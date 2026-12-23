@@ -5,22 +5,24 @@ using static SevenDaysNorth.ForestForms;
 
 namespace SevenDaysNorth
 {
-    public enum Recipe { None, Oats, Hash }
+    public enum Recipe { None, Oats, Hash, Fish }
     public sealed partial class Kitchen
     {
+        public int fish;
+        public bool prepareFish;
         public int grounds=5, oats=3, hash=2, mug;
         public bool filter,waiting;
         public float alert,progress;
         public Recipe meal,portion;
         public bool Ready=>meal!=Recipe.None && progress>=1;
         public bool CanBrew=>vessel==Vessel.Kettle && boiled && !raw && ml>=250 && mug==0;
-        public int Available(Recipe dish)=>dish==Recipe.Oats?oats:hash;
-        public Recipe Choice=>vessel==Vessel.Pot?Recipe.Oats:vessel==Vessel.Pan?Recipe.Hash:Recipe.None;
+        public int Available(Recipe dish)=>dish==Recipe.Oats?oats:dish==Recipe.Fish?fish:hash;
+        public Recipe Choice=>vessel==Vessel.Pot?Recipe.Oats:vessel==Vessel.Pan?(meal==Recipe.Fish || meal==Recipe.None && prepareFish?Recipe.Fish:Recipe.Hash):Recipe.None;
         public bool AddMeal()
         {
             if(portion!=Recipe.None || Choice==Recipe.None || meal!=Recipe.None || Available(Choice)<=0 || ml<250 || raw) return false;
             meal=Choice;
-            if(meal==Recipe.Oats) oats--; else hash--;
+            if(meal==Recipe.Oats) oats--; else if(meal==Recipe.Fish){fish--; prepareFish=false;} else hash--;
             ml-=250;
             progress=heat=0;
             boiled=false;
@@ -72,7 +74,7 @@ namespace SevenDaysNorth
 
     public sealed partial class Backpack
     {
-        Transform waitingCup,dripper,contents;
+        Transform waitingCup,dripper,contents,fillet,browned;
         void FoodView()
         {
             if(!waitingCup)
@@ -84,10 +86,22 @@ namespace SevenDaysNorth
                 cone.Drum(.09f,.065f,.003f,0x472619);
                 dripper=Art("Filter",cone,parent).transform;
                 contents=Art("Supper",CookArt.Dish(),parent).transform;
+                Transform Fillet(int color)
+                {
+                    var a=new Craft();
+                    for(int i=-1;i<=1;i+=2)
+                        a.Oval(right*i*.042f,new Vector3(.038f,.016f,.094f),color,9);
+                    return Art("Pan fish",a,contents).transform;
+                }
+                fillet=Fillet(0xffbba4);browned=Fillet(0xce7a35);
             }
             waitingCup.gameObject.SetActive(Cook.waiting || (Cook.filter && State.held!=Gear.Mug));
             dripper.gameObject.SetActive(Cook.filter && State.held!=Gear.Mug);
             contents.gameObject.SetActive(Cook.meal!=Recipe.None);
+            contents.GetComponent<MeshRenderer>().enabled=Cook.meal!=Recipe.Fish;
+            fillet.localPosition=browned.localPosition=up*.066f;
+            fillet.gameObject.SetActive(Cook.meal==Recipe.Fish && !Cook.Ready);
+            browned.gameObject.SetActive(Cook.meal==Recipe.Fish && Cook.Ready);
             if(Cook.vessel==Vessel.None) return;
             var pan=pans[(int)Cook.vessel];
             var origin=points[(int)Cook.host].transform;
@@ -104,7 +118,7 @@ namespace SevenDaysNorth
             if(Cook.meal!=Recipe.None)
                 Offer(Cook.Ready?Job.Serve:Job.Status,Cook.Ready?"Take "+Cook.meal:"Cooking "+FloorToInt(Cook.progress*100)+"%");
             else if(Cook.portion==Recipe.None && Cook.Choice!=Recipe.None && Cook.ml>=250 && !Cook.raw && Cook.Available(Cook.Choice)>0)
-                Offer(Job.Add,Cook.Choice==Recipe.Oats?"Add maple oats":"Add potato hash");
+                Offer(Job.Add,Cook.Choice==Recipe.Oats?"Add maple oats":Cook.Choice==Recipe.Fish?"Add fish":"Add potato hash");
         }
         void FoodEvent(Job job)
         {
