@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using static SevenDaysNorth.ForestForms;
 
 namespace SevenDaysNorth
@@ -38,6 +38,7 @@ namespace SevenDaysNorth
         void OnGUI()
         {
             if(State==null) return;
+            DrawDayTitle();
             RiverOverlay();
             LandingOverlay();
             FadeSleep();
@@ -84,10 +85,12 @@ namespace SevenDaysNorth
                 (State.untreated?"UNTREATED   /   DO NOT DRINK":State.waterMl==0?"EMPTY":"DRINKING WATER"):
                 selected==Gear.Light?"Charge   "+(100*State.battery/Settings.batterySeconds).ToString("0")+"%":
                 selected==Gear.Food?State.counts[(int)Gear.Food]+" remaining":
-                selected==Gear.Journal?"Day 1   /   Page "+(State.page+1):
+                selected==Gear.Journal?"Day "+Today.day+"   /   Page "+(State.page+1):
                 TrekState.Handheld(selected) && !TrekState.Portable(selected) && selected<=Gear.Fire?"Hold right mouse to inspect":"";
             Type(new Rect(440,224,530,35),info,bold,Copper);
             if(Afloat || Carrying) Type(new Rect(440,274,520,42),"Inventory   /   Land to use supplies. P equips the camera.",bodyText,Pine);
+            else if(selected==Gear.Rod && !FishingAllowed)
+                Type(new Rect(440,274,520,42),"Fishing is closed for this chapter.",bold,Copper);
             else if(TrekState.Handheld(selected) && !TrekState.Portable(selected) && selected<=Gear.Fire)
             {
                 bool held=State.held==selected;
@@ -146,14 +149,14 @@ namespace SevenDaysNorth
         {
             Ink(new Rect(240,55,520,545),Card);
             Ink(new Rect(240,55,520,8),Copper);
-            Type(new Rect(280,86,440,30),"DAY 01   /   NORTH TRAIL",small,Copper);
+            Type(new Rect(280,86,440,30),Today.dayLabel+"   /   "+Today.location,small,Copper);
             Type(new Rect(280,128,440,52),panel==Panel.Reset?"Restart walk?":"Trail break",title,Pine);
             if(panel==Panel.Reset)
             {
                 Type(new Rect(280,192,440,84),"Return to the trailhead with a fresh pack. Unsaved progress will be lost. Your saved walk stays available.",bodyText,Dark);
                 if(Button(280,312,202,"Restart walk"))
                 {
-                    if(Restore(Fresh())) { Open(Panel.Walk); Say("Back at the trailhead."); }
+                    if(Restore(Fresh())) { Open(Panel.Walk); ShowDayTitle(); Say("Back at the trailhead."); }
                     else Say("Trailhead blocked.");
                 }
                 if(Button(502,312,218,"Cancel")) panel=Panel.Pause;

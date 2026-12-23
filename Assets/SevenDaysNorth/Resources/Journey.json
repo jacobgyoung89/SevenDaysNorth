@@ -92,7 +92,8 @@
             "begin"
           ],
           "optional": false,
-          "count": 1
+          "count": 1,
+          "setFlag": "BirchBendFound"
         },
         {
           "id": "open",
@@ -103,7 +104,8 @@
             "lookout"
           ],
           "optional": false,
-          "count": 1
+          "count": 1,
+          "setFlag": "TinOpened"
         },
         {
           "id": "picture",
@@ -137,7 +139,8 @@
             "note"
           ],
           "optional": false,
-          "count": 1
+          "count": 1,
+          "setFlag": "FirstFragmentFiled"
         },
         {
           "id": "camp",
@@ -182,7 +185,8 @@
             "meal"
           ],
           "optional": false,
-          "count": 1
+          "count": 1,
+          "setFlag": "FirstNightSlept"
         },
         {
           "id": "wild",
@@ -201,19 +205,44 @@
           "needs": [],
           "optional": true,
           "count": 1
-        },
-        {
-          "id": "fish",
-          "event": "CatchFish",
-          "target": "",
-          "description": "Catch a fish",
-          "needs": [],
-          "optional": true,
-          "count": 1
         }
       ],
       "opening": "opening",
-      "page": "route"
+      "page": "route",
+      "missions": [
+        {
+          "id": "arrival",
+          "title": "A Long Way From Home",
+          "goals": [
+            "begin"
+          ]
+        },
+        {
+          "id": "birches",
+          "title": "Three Birches",
+          "after": "arrival",
+          "goals": [
+            "lookout",
+            "open",
+            "picture",
+            "note",
+            "piece"
+          ]
+        },
+        {
+          "id": "firstNight",
+          "title": "The First Night",
+          "after": "birches",
+          "goals": [
+            "camp",
+            "fire",
+            "meal",
+            "night"
+          ]
+        }
+      ],
+      "playable": true,
+      "dayLabel": "DAY ONE"
     },
     {
       "day": 2,
@@ -226,12 +255,15 @@
       "landmarks": [],
       "caches": [],
       "entries": [],
-      "goals": []
+      "goals": [],
+      "dayLabel": "DAY TWO",
+      "missions": [],
+      "allowFishing": true
     },
     {
       "day": 3,
-      "location": "Seney Wildlife Refuge",
-      "title": "Learning to See",
+      "location": "Seney wetlands",
+      "title": "Where the Wild Things Are",
       "next": 4,
       "intro": "",
       "directions": "",
@@ -239,12 +271,14 @@
       "landmarks": [],
       "caches": [],
       "entries": [],
-      "goals": []
+      "goals": [],
+      "dayLabel": "DAY THREE",
+      "missions": []
     },
     {
       "day": 4,
       "location": "Pictured Rocks",
-      "title": "The Other Side",
+      "title": "The Edge of the World",
       "next": 5,
       "intro": "",
       "directions": "",
@@ -252,7 +286,9 @@
       "landmarks": [],
       "caches": [],
       "entries": [],
-      "goals": []
+      "goals": [],
+      "dayLabel": "DAY FOUR",
+      "missions": []
     },
     {
       "day": 5,
@@ -265,12 +301,14 @@
       "landmarks": [],
       "caches": [],
       "entries": [],
-      "goals": []
+      "goals": [],
+      "dayLabel": "DAY FIVE",
+      "missions": []
     },
     {
       "day": 6,
       "location": "Porcupine Mountains",
-      "title": "The Long Way Home",
+      "title": "Above It All",
       "next": 7,
       "intro": "",
       "directions": "",
@@ -278,12 +316,14 @@
       "landmarks": [],
       "caches": [],
       "entries": [],
-      "goals": []
+      "goals": [],
+      "dayLabel": "DAY SIX",
+      "missions": []
     },
     {
       "day": 7,
       "location": "Keweenaw Peninsula",
-      "title": "One More Sunrise",
+      "title": "The Way Home",
       "next": 0,
       "intro": "",
       "directions": "",
@@ -291,7 +331,12 @@
       "landmarks": [],
       "caches": [],
       "entries": [],
-      "goals": []
+      "goals": [],
+      "dayLabel": "DAY SEVEN",
+      "missions": []
     }
-  ]
+  ],
+  "titleSeconds": 6,
+  "region": "Upper Peninsula, Michigan",
+  "gameTitle": "SEVEN DAYS NORTH"
 }

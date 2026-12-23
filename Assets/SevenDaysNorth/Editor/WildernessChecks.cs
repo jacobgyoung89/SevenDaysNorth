@@ -71,6 +71,7 @@ namespace SevenDaysNorth.Editor
                 var player=Object.FindAnyObjectByType<Trailhead>().GetComponentInChildren<Hiker>();
                 Debug.Log("North QA "+SystemInfo.graphicsDeviceName+" "+SystemInfo.graphicsDeviceType);
                 if (!player) throw new Exception("Missing Hiker");
+                CheckFoundation(player.GetComponent<Backpack>());
                 Debug.Log($"North QA player={player.transform.position} audio={player.GetComponents<AudioSource>().Length} sky={RenderSettings.skybox} focus={player.GetComponent<Focus>()}");
                 if(!Physics.Raycast(player.transform.position+Vector3.up,Vector3.down,1.5f) ||
                     !player.GetComponent<Focus>() ||
@@ -172,6 +173,57 @@ namespace SevenDaysNorth.Editor
                 EditorApplication.Exit(0);
             }
             catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}
+        }
+
+        static void CheckFoundation(Backpack b)
+        {
+            void Expect(bool ok,string label)
+            {
+                if(!ok)throw new Exception("Campaign "+label);
+            }
+            var plan=JsonUtility.FromJson<Itinerary>(Resources.Load<TextAsset>("Journey").text);
+            plan.Validate();
+            var day=plan.Day(1);
+            var state=new Journey();
+            Expect(b.DevChapter.day==1 && b.State.journey.Current(b.DevChapter)?.id=="arrival" &&
+                b.State.journey.Ready(b.DevChapter,b.DevChapter.Objective("begin")),"opening");
+            float duration=plan.titleSeconds;
+            Expect(day.dayLabel=="DAY ONE" && day.title=="The Beginning" && day.location=="Tahquamenon Falls" &&
+                plan.gameTitle=="SEVEN DAYS NORTH" && plan.region=="Upper Peninsula, Michigan" &&
+                duration>0 && b.ShowingTitle,"day title initialization");
+            Expect(Backpack.TitleOpacity(0,duration)==0 && Backpack.TitleOpacity(duration*.5f,duration)==1 &&
+                Backpack.TitleOpacity(duration,duration)==0 && Backpack.TitleOpacity(.2f,duration)>0 &&
+                Backpack.TitleOpacity(.2f,duration)<1,"day title fade");
+            Debug.Log("North QA title state and fade passed. Batch GUI repaint observed = "+b.TitleDrawn);
+            Expect(!state.Credit(day,"DiscoverLandmark","bend",null),"out of order");
+            Expect(!plan.Advance(state),"locked chapter");
+            state.finished.Add(1);state.unlocked=2;
+            Expect(plan.Next(state)?.day==2 && !plan.Advance(state) && state.chapter==1,"preview boundary");
+            // Only mutate this isolated fixture, never the loaded campaign.
+            plan.Day(2).playable=true;
+            Expect(plan.Advance(state) && state.chapter==2 && !plan.Advance(state),"single future handoff");
+            var sample=new Chapter{day=1,next=2,missions=new[]{
+                new Mission{id="pass",title="Pass",goals=new[]{"cross"}}},
+                goals=new[]{
+                    new Goal{id="left",@event="Move",target="left",count=1,needs=Array.Empty<string>(),optional=true},
+                    new Goal{id="right",@event="Move",target="right",count=1,needs=Array.Empty<string>(),optional=true},
+                    new Goal{id="award",@event="CompleteMission",target="pass",optional=true,count=2,needs=Array.Empty<string>()},
+                    new Goal{id="cross",@event="Move",count=1,needs=Array.Empty<string>(),
+                        anyOf=new[]{"left","right"},requiresFlag="ready",setFlag="across"}
+                }};
+            foreach(var side in new[]{"left","right"})
+            {
+                var test=new Journey();
+                Expect(!test.Ready(sample,sample.Objective("cross")),"alternative locked");
+                test.Credit(sample,"Move",side,null);
+                Expect(!test.Ready(sample,sample.Objective("cross")),"conditional flag");
+                Expect(test.SetFlag("ready") && !test.SetFlag("ready"),"idempotent flag");
+                test.Credit(sample,"Move","finish",null);
+                test.Credit(sample,"Move",side=="left"?"right":"left",null);
+                Expect(test.Count("award")==1 && test.HasFlag("across") && test.finished.Count==1 &&
+                    !test.Credit(sample,"Move","finish",null),"alternative and duplicate");
+            }
+            Debug.Log("North QA title, mission ordering, alternatives, flags and future handoff passed");
         }
 
         static void CheckRiver(Backpack b,Camera cam)
@@ -593,6 +645,9 @@ namespace SevenDaysNorth.Editor
             Move(new Vector3(7,0,6));
             camera.transform.LookAt(new Vector3(20,0,6));
             b.Equip(Gear.Rod);
+            Test(!b.FishingAllowed && b.State.held!=Gear.Rod,"campaign fishing disabled");
+            b.TestFishing=true; // Isolated regression coverage for the preserved rod mechanics.
+            b.Equip(Gear.Rod);
             for(int i=0;i<20;i++) b.Animate(.04f,0,false);
             Capture(camera,"Spinner");
             for(int trial=0;trial<4;trial++)
@@ -624,10 +679,18 @@ namespace SevenDaysNorth.Editor
             RoundTrip();
             Test(b.State.book.seen!=0 && b.State.book.pictures.Count==1 && b.State.held==Gear.Camera,"photo restore");
             Debug.Log("North QA cast, miss, tension, release, keep and restore passed");
+            b.TestFishing=false;
             Test(b.Restore(b.Fresh()),"reset after fishing");
             var tin=root.GetComponentInChildren<StoryCache>();
             Test(tin && tin.Inspect()!=null && !b.Blocked,"cache locked");
             b.CheckJournalStart();
+            Test(b.State.journey.Current(b.DevChapter)?.id=="birches","journal to second mission");
+            Test(b.SetWorldFlag("qa.visit") && !b.SetWorldFlag("qa.visit"),"persistent custom flag");
+            b.Report("PhotoLandmark","bend");
+            b.Report("PhotoLandmark","bend");
+            RoundTrip();
+            Test(b.HasWorldFlag("qa.visit") && b.State.journey.Count("view")==1 &&
+                b.State.journey.Count("wild")==0 && !b.ShowingTitle,"optional goal and manual restore");
             Move(b.DevChapter.landmarks[0].Point);
             b.SendMessage("CampaignTick");
             camera.transform.LookAt(tin.GetComponent<Collider>().bounds.center);
@@ -642,6 +705,12 @@ namespace SevenDaysNorth.Editor
             b.SendMessage("CampaignTick");
             var auto=new TrekSave("Library/CampaignQA","north-checkpoint.json");
             Test(b.Restore(auto.Read(b.Kit,b.Settings)),"cache checkpoint");
+            Test(b.HasWorldFlag("TinOpened") && b.HasWorldFlag("FirstFragmentFiled") &&
+                b.HasWorldFlag("BirchBendFound") && b.State.journey.Current(b.DevChapter)?.id=="firstNight",
+                "checkpoint flags and third mission");
+            var prior=auto.Read(b.Kit,b.Settings);
+            prior.journey.flags=null;
+            Test(b.Restore(prior) && b.HasWorldFlag("TinOpened"),"pre-flag v4 restore");
             tin.Inspect();
             b.CheckEntry("one");
             b.CheckClose();
@@ -869,6 +938,10 @@ namespace SevenDaysNorth.Editor
             var morning=auto.Read(b.Kit,b.Settings);
             Test(morning!=null && morning.journey.unlocked==2 && morning.journey.fragments.Count==1 &&
                 morning.camp.inside && b.Restore(morning),"completion checkpoint");
+            b.Report("Sleep");
+            Test(b.HasWorldFlag("FirstNightSlept") && b.State.journey.finished.Count==1 &&
+                b.State.journey.Count("night")==1 && b.State.journey.Count("wild")==0 &&
+                !b.ContinueJourney() && b.DevChapter.day==1,"one ending with optional skipped");
             Debug.Log("North QA Day 1 through camp, meal, sleep and Day 2 unlock passed");
             Debug.Log("North QA rest and overnight passed");
             float remaining=b.Cook.fuel;

@@ -120,11 +120,16 @@ namespace SevenDaysNorth
                 case 6:
                     Heading("Day "+Today.day+" complete");
                     Type(new Rect(40,170,425,130),Today.location+"\n"+Today.title,pen,Dark);
-                    var next=route.Day(Today.next);
+                    var next=route.Next(Story);
                     if(next!=null)
                     {
                         Type(new Rect(534,110,428,162),"Day "+next.day+" unlocked\n"+next.location+"\n"+next.title,title,Pine);
-                        Type(new Rect(534,284,410,200),next.intro,pen,Dark);
+                        Type(new Rect(534,284,410,168),next.intro,pen,Dark);
+                        if(next.playable)
+                        {
+                            if(Button(536,467,320,"Continue to "+next.location))ContinueJourney();
+                        }
+                        else Type(new Rect(534,467,410,52),"Preview only   /   This route is still to come.",bold,Copper);
                     }
                     if(Button(536,530,320,"Stay in this wilderness")) Dismiss();
                     break;
@@ -140,24 +145,38 @@ namespace SevenDaysNorth
             Type(new Rect(40,154,423,42),c.location,bold,Copper);
             if(Opening || (leaf==1 && !string.IsNullOrEmpty(c.opening)))
             {
-                Type(new Rect(40,202,420,290),c.intro,pen,Dark);
+                Type(new Rect(40,202,420,182),c.intro,pen,Dark);
+                var first=Story.Current(c);
+                if(first!=null)
+                {
+                    Type(new Rect(40,399,420,42),first.title,small,Copper);
+                    foreach(var id in first.goals)
+                    {
+                        var goal=c.Objective(id);
+                        if(Story.Done(goal) || !Story.Ready(c,goal))continue;
+                        Type(new Rect(40,441,420,80),goal.description,bold,Pine);
+                        break;
+                    }
+                }
                 Type(new Rect(532,85,430,504),c.Find(c.opening)?.text,bodyText,Dark);
                 if(Button(40,533,384,"Turn to the journal")) ReadOpening();
                 return;
             }
             Type(new Rect(40,198,426,335),c.Find(c.page)?.text??c.intro,pen,Dark);
             if(!string.IsNullOrEmpty(c.opening) && Button(40,546,225,"Opening letter")) leaf=1;
-            int y=88;
+            var mission=Story.Current(c);
+            Type(new Rect(532,84,426,50),mission?.title??"Day complete",title,Pine);
+            int y=144;
             foreach(bool optional in new[]{false,true})
             {
                 Type(new Rect(532,y,426,30),optional?"IF THERE’S TIME":"THE TRAIL",small,Copper);
                 y+=32;
                 foreach(var g in c.goals)
                 {
-                    if(g.optional!=optional) continue;
+                    if(g.optional!=optional || !optional && c.Group(g.id)!=mission)continue;
                     bool done=Story.Done(g);
                     Type(new Rect(532,y,438,29),(done?"[x]  ":Story.Ready(c,g)?"[  ]  ":"  ·   ")+g.description+
-                        (g.count>1?"   "+Story.Count(g.id)+" / "+g.count:""),done?bodyText:bold,done?0x546959:Dark);
+                        (g.count>1?"   "+Story.Count(g.id)+" / "+g.count:""),done || !Story.Ready(c,g)?bodyText:bold,done?0x546959:Dark);
                     y+=29;
                 }
             }

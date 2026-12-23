@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using static UnityEngine.Mathf;
 
@@ -150,7 +150,10 @@ namespace SevenDaysNorth
         {
             if(Carrying && item!=Gear.None)return;
             if(Afloat && item!=Gear.None && item!=Gear.Camera)return;
+            if(item==Gear.Rod && !FishingAllowed){Say("Fishing is closed for this chapter.");return;}
+            var previous=State.held;
             if(Action.Busy || !State.Equip(item)) return;
+            if(previous!=item && item!=Gear.None)Report("Equip",item.ToString());
             if(item!=Gear.Camera) ExitFinder();
             if(item!=Gear.Rod) Retrieve();
             inspect=false;
@@ -436,7 +439,7 @@ namespace SevenDaysNorth
 
         public bool Restore(TrekState data)
         {
-            if(data==null || !data.Valid(Kit,Settings)) return false;
+            if(data==null || !data.Valid(Kit,Settings) || route.Day(data.journey.chapter)==null) return false;
             Vector3 p=data.position;
             if(data.boat.river && (!BuildRiver() || !lake.River(p) || !lake.River(data.boat.point)))return false;
             if(data.boat.carrying && (!AtTakeout(new Vector3(data.boat.fromX,0,data.boat.fromZ)) || !float.IsFinite(data.boat.fromX) || (p-TrailPoint(data.boat,data.boat.carry)).sqrMagnitude>.05f))return false;
@@ -479,6 +482,9 @@ namespace SevenDaysNorth
             draft=""; loaded=null;
             bool changeChapter=Story.chapter!=data.journey.chapter;
             State=data;
+            Story.RecoverFlags(route);
+            titleDay=null;
+            if(State.held==Gear.Rod && !FishingAllowed)State.held=Gear.None;
             LandingActive=false;
             seatTime=0;waterPitch=data.pitch;
             Kayak.ResetPose(Boat);

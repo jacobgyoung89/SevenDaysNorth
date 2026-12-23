@@ -15,6 +15,7 @@ namespace SevenDaysNorth
 
 #if UNITY_EDITOR
         public Chapter DevChapter=>Today;
+        public bool TestFishing { get; set; }
         public void DevStart(int day)
         {
             Dismiss();
@@ -32,7 +33,16 @@ namespace SevenDaysNorth
         {
             if(Story.Done(goal)) return;
             foreach(var id in goal.needs) DevComplete(System.Array.Find(Today.goals,g=>g.id==id));
-            while(!Story.Done(goal)) Report(goal.@event,goal.target);
+            if(goal.anyOf?.Length>0 && !System.Array.Exists(goal.anyOf,id=>Story.Done(Today,id)))
+                DevComplete(Today.Objective(goal.anyOf[0]));
+            if(!string.IsNullOrEmpty(goal.requiresFlag))SetWorldFlag(goal.requiresFlag);
+            var group=Today.Group(goal.id);
+            if(group!=null && !Story.Available(Today,group))
+            {
+                var prior=System.Array.Find(Today.missions,m=>m.id==group.after);
+                foreach(var id in prior.goals)if(!Today.Objective(id).optional)DevComplete(Today.Objective(id));
+            }
+            for(int i=0;i<goal.count && !Story.Done(goal);i++) Report(goal.@event,goal.target);
         }
         public void DevUnlock(Entry e)
         {
@@ -51,10 +61,42 @@ namespace SevenDaysNorth
         void BeginCampaign()
         {
             route=JsonUtility.FromJson<Itinerary>(Resources.Load<TextAsset>("Journey").text);
+            route.Validate();
+            ShowDayTitle();
             checkpoint=new TrekSave(Application.isBatchMode?"Library/CampaignQA":Application.persistentDataPath,"north-checkpoint.json");
             riverCheckpoint=new TrekSave(Application.isBatchMode?"Library/CampaignQA":Application.persistentDataPath,"north-river.json");
             BuildStory();
             Say("Dad’s journal    /    "+Keys.journal+"  Open");
+        }
+
+        public bool FishingAllowed
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if(Application.isBatchMode && TestFishing)return true;
+#endif
+                return Today.allowFishing;
+            }
+        }
+        public bool HasWorldFlag(string id)=>Story.HasFlag(id);
+        public bool SetWorldFlag(string id)
+        {
+            if(!Story.SetFlag(id))return false;
+            pendingSave=true;
+            Report("WorldFlag",id);
+            return true;
+        }
+        public bool ContinueJourney()
+        {
+            if(Action.Busy || Afloat || Carrying || OnRiver || !route.Advance(Story))return false;
+            opened=null;
+            transition=false;
+            BuildStory();
+            Dismiss();
+            ShowDayTitle();
+            pendingSave=true;
+            return true;
         }
 
         void BuildStory()
@@ -99,6 +141,7 @@ namespace SevenDaysNorth
 
         void CampaignTick()
         {
+            TickTitle();
             if(!Blocked && !Action.Busy)
             {
                 foreach(var mark in Today.landmarks)

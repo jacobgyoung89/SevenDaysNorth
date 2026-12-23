@@ -1,6 +1,12 @@
 # Seven Days North
 An early-autumn backpacking adventure in Michigan's Upper Peninsula. The original walk and the improved forest are separate scenes.
 
+## Campaign Phase A | The Beginning
+
+Open Day01_Wilderness in Unity 6000.7.1f1 and press Play. Watch the title, open Dad's journal with J and choose Turn to the journal. Follow the trail north to Birch Bend, inspect the tin and set up camp. Day 1 ends by choosing sleep after the camp objectives. Day 2 is a preview. The forest and three missions are temporary. Fishing is closed during this chapter.
+
+See [playtest steps](Docs/TESTING_CHECKLIST.md), [campaign design](Docs/CAMPAIGN_DESIGN.md), [Day 1 plan](Docs/DAY_01_DESIGN.md), [architecture](Docs/CAMPAIGN_ARCHITECTURE.md) and [progress](Docs/DEVELOPMENT_ROADMAP.md). Earlier milestone notes below describe their original test scope.
+
 ## Milestone 8.2 | Assisted landing playtest
 
 The small centre dot is shared across walking, equipment handling, carrying and kayaking. It hides in menus, sleep, seat transitions and the camera finder. Change Dot Size, Dot Opacity or Dot Color on Wilderness. Inspector → Paddling exposes Cruise, Reverse, Upstream, Pivot Boost, Draw and Assistance.
@@ -42,7 +48,7 @@ Open Day01_Wilderness and enter Play Mode. The existing trail stands in for Tahq
 2. Follow the winding path north past the oat bar to the register at Birch Bend. Look across the path for three birches and a green tin with a copper lid. Aim down at it and tap E. Examine the photo and read the folded letter in either order. Select the torn corner and take it. Check Memories and Clues. Reopen the tin and verify one fragment.
 3. Pitch the tent in a clearing. Gather a branch bundle, set down a ring, feed it and light it. Cook a meal on the stove or fire. See the camping guide below. Shut off both heat sources. Lay the bag, enter and zip up the tent, then sleep. Day 2 is a preview. Revisit it from Journey.
 4. Escape → Load story checkpoint restores the most recent automatic checkpoint, including the walk, gear, camp and album index. Save walk and Load walk use a separate manual slot. A new run can replace the automatic checkpoint. Keep an explicit save before testing. For a restart test, quit after taking the fragment or finishing Day 1, return to Play Mode and load the checkpoint.
-5. Optional goals include fishing and taking photos of wildlife and the overlook. N goes straight to Field Guide. Choose Photographs for images and written observations. M still unfolds the map. The old physical notebook remains available in the pack.
+5. Optional goals include photographing wildlife and the overlook. N goes straight to Field Guide. Choose Photographs for images and written observations. M still unfolds the map. The old physical notebook remains available in the pack.
 
 For editor testing select the generated player’s Backpack during Play Mode. Use Campaign testing to select a day, reset narrative progress, complete objectives, unlock entries, inspect caches or round-trip a separate Library/StoryTest slot. These commands change the live walk and can trigger a checkpoint. Use a disposable walk. Days 2–7 expose chapter data in the same forest.
 
@@ -79,6 +85,8 @@ Open Day01_Wilderness and click Play. No scene regeneration or asset import is n
 Wilderness → Trek → Ecology contains Spawn Scale, Min Photo Fraction, Custom Evidence and the species profiles. To author an extra site before Play, attach WildlifePoint to an empty object, select the activity and set its radius, species, capacity and duration. WildlifeHabitat marks a local rectangle for a habitat override. River is available as a classification for future use. It does not generate water. Species Sounds fields and Evidence Prefab are optional. Leave Custom Evidence off to use the procedural signs.
 
 ### A lake supper
+
+Historical fishing regression only. The rod remains packed in Day 1. Use oats or potato hash for the campaign meal.
 
 1. In Tab → Gear equip Fishing rod. Try an inland cast first. Stand near the west bank facing open water, around X 7 and Z 6. Hold R briefly to draw back, then release. About half a second gives a medium cast. The reusable spinner is fitted.
 2. Watch the line. Tap R when the float dips, then hold R in short bursts. Ease off when the rod bends sharply. Test a missed bite, too much tension and too much slack. Tap R while waiting to retrieve the line. Q stows the rod.

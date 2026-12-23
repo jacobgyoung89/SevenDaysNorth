@@ -1,4 +1,25 @@
-﻿# Development roadmap
+# Development roadmap
+
+## Campaign progress
+
+Phase A is the only active phase. The original milestone history follows for reference. Milestones 7 through 8.2 were pushed through 147208d. See the [campaign design](CAMPAIGN_DESIGN.md), [Day 1 scope](DAY_01_DESIGN.md), [architecture](CAMPAIGN_ARCHITECTURE.md) and [test plan](TESTING_CHECKLIST.md).
+
+| Status | Scope | Next check |
+| --- | --- | --- |
+| Completed | Existing inventory, camp, cooking, wildlife observation, photography, kayak, assisted landing, training river, portage and saves | Keep regression coverage |
+| Completed | A · Itinerary, missions, objectives, events, flags, title, journal integration, saves, editor controls and three-mission test | Validation and review in development log |
+| Partially implemented | Day 1 experience · Birch Bend, tin and campsite stand-ins, wildlife guide, map, photographic memories and optional goals | Playtest short route |
+| Blocked | Phase B start | Creator feedback and approval of Phase A |
+| Planned | B · Expanded valley, terrain, falls, river, hiking, landmarks, accessible banks and exploration regions | Review map plan |
+| Planned | C · Folding saw, staged tree, alternate trail, object inspection, containers and environmental puzzles | Reuse action commits |
+| Planned | D · Logging camp, historical objects and map, Lost Lumberjack | Review fictional history |
+| Planned | E · Northwoods guide, plants, berries, mushrooms, foraging, observations, fox rescue and conditional return | Review wildlife behavior and fictional food labels |
+| Planned | F · Geocaches, stone skipping and records, rope swing, swimming, photography and seating | Extend existing seats and camera |
+| Planned | G · All nine missions, clues, cache, fly guide, evening campsite and final Day 1 completion | Playtest pacing |
+| Planned | H · Sound, lighting, weather, animation, music, memories, performance and polish | Profile on target hardware |
+| Blocked | Days 2–7, future map transitions and bear story | Outside authorized scope, pending later direction |
+
+## Original milestone history
 1. Trailhead prototype. Validate movement, interaction, atmosphere, regeneration and performance on the target laptop. Movement and rendering approved by the creator.
 2. Wilderness art and immersion. Creator approved the improved scene. Milestone 2.1 added terrain-based wading and a depth boundary.
 3. **Backpacking and navigation — complete and approved.** The backpack, supplies, player needs, handheld navigation, journal and local saves are part of the approved Wilderness build.
@@ -33,7 +54,7 @@ Test the training gorge, controlled rapids, falls hazard, assisted portage, chec
 
 ### Milestone 8.1 — handling and interaction refinement, awaiting playtest
 
-Review glancing contact, automatic release from obstacles, low-speed pivoting, upstream authority, shaft grips, blade clearance and the shared interaction dot. Check aimed boarding and dry-bank landings in both practice areas. Milestones 8 and 8.1 remain local pending approval.
+Review glancing contact, automatic release from obstacles, low-speed pivoting, upstream authority, shaft grips, blade clearance and the shared interaction dot. Check aimed boarding and dry-bank landings in both practice areas. These refinements were included in the subsequent 8.2 push.
 
 ## Deferred ideas
 
