@@ -1,6 +1,12 @@
 # Seven Days North
 An early-autumn backpacking adventure in Michigan's Upper Peninsula. The original walk and the improved forest are separate scenes.
 
+## Phase B1.5 | Upper Falls visual review
+
+Open **Assets/Scenes/Day01_Valley_B1.unity** alone with Unity 6000.7.1f1. Press Play and click the Game view. Allow a few seconds to generate the terrain. You start at Upper Falls with labels off. Follow the spur to the photo ledge or turn around and climb into the forest. Press 1 for the original trailhead and 2 to return here. Use WASD, mouse, Shift and left Ctrl. M toggles the survey map. The top-row keys 1–8 jump to each region. F2 shows or hides the survey stakes and labels. Esc releases the pointer. Click to resume.
+
+The survey is for geography and walking. Water and future activities are marked for review. The original Day01_Wilderness retains the playable campaign, camping, kayaking and saves. See the [world plan and registry](Docs/DAY_01_WORLD_DESIGN.md), [survey map](Docs/Previews/Day01Valley.svg) and [walking checklist](Docs/TESTING_CHECKLIST.md).
+
 ## Campaign Phase A | The Beginning
 
 Open Day01_Wilderness in Unity 6000.7.1f1 and press Play. Watch the title, open Dad's journal with J and choose Turn to the journal. Follow the trail north to Birch Bend, inspect the tin and set up camp. Day 1 ends by choosing sleep after the camp objectives. Day 2 is a preview. The forest and three missions are temporary. Fishing is closed during this chapter.

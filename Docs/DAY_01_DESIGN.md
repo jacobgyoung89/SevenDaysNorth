@@ -35,6 +35,10 @@ Optional, roughly 10–15 minutes. The ledger lists Thomas Miller as missing in 
 - **Rope swing.** Grab, pump for momentum, release over designated water and swim ashore. Keep the first version local to a suitable swimming hole.
 - **Messages from the past.** Journal letters, photos, initials, trail registers, signs, diaries and artifacts. Support close inspection, doors, drawers, containers, binoculars, camera, log/rock/bench seating, branch cutting, moving objects, gathering, swimming, portage, puzzles, landmarks and brief environmental memories.
 
+## Phase B1 geography
+
+The [valley survey](DAY_01_WORLD_DESIGN.md) is separate from the working forest. It reserves campaign locations, with no automatic goal events. The following stand-ins still describe Day01_Wilderness.
+
 ## Phase A stand-ins
 
 The current arrival starts with the pack. Birch Bend stands in for the old overlook and Lower Falls. The tin's existing picture, letter and fragment stand in for the full cache. The three test missions use only reading, exploration, the tin and the existing campsite loop. The camp checks tent, fire, prepared meal and sleep. The sleeping bag and safe tent conditions are enforced by camping. No new valley, final assets, guide, encounters or optional activities have been built.

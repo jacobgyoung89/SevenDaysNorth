@@ -2,15 +2,19 @@
 
 ## Campaign progress
 
-Phase A is the only active phase. The original milestone history follows for reference. Milestones 7 through 8.2 were pushed through 147208d. See the [campaign design](CAMPAIGN_DESIGN.md), [Day 1 scope](DAY_01_DESIGN.md), [architecture](CAMPAIGN_ARCHITECTURE.md) and [test plan](TESTING_CHECKLIST.md).
+Phase A was manually playtested and approved. Phase B1.5 adds a local visual review to the B1 survey. See the [world plan](DAY_01_WORLD_DESIGN.md). The original milestone history follows for reference. Milestones 7 through 8.2 were pushed through 147208d. See the [campaign design](CAMPAIGN_DESIGN.md), [Day 1 scope](DAY_01_DESIGN.md), [architecture](CAMPAIGN_ARCHITECTURE.md) and [test plan](TESTING_CHECKLIST.md).
 
 | Status | Scope | Next check |
 | --- | --- | --- |
 | Completed | Existing inventory, camp, cooking, wildlife observation, photography, kayak, assisted landing, training river, portage and saves | Keep regression coverage |
 | Completed | A · Itinerary, missions, objectives, events, flags, title, journal integration, saves, editor controls and three-mission test | Validation and review in development log |
 | Partially implemented | Day 1 experience · Birch Bend, tin and campsite stand-ins, wildlife guide, map, photographic memories and optional goals | Playtest short route |
-| Blocked | Phase B start | Creator feedback and approval of Phase A |
-| Planned | B · Expanded valley, terrain, falls, river, hiking, landmarks, accessible banks and exploration regions | Review map plan |
+| Completed | Phase A creator playtest | Approved for B1 |
+| Partially implemented | B · Day 1 world expansion | B1 is an isolated walkable survey |
+| Completed | B1 · Terrain, waterfall steps, river corridor, 8 regions, trails, map and stable placement IDs | Awaiting creator geography review |
+| In review | B1.5 · Upper Falls forest, trail, shoreline and waterfall | Creator visual and performance review before wider use |
+| Blocked | B2 · Water physics, currents, waterfalls and playable docking | Requires explicit approval after geography and visual review |
+| Planned | B3–B6 · Trail refinement, POIs, vegetation, atmosphere and integration | See world design |
 | Planned | C · Folding saw, staged tree, alternate trail, object inspection, containers and environmental puzzles | Reuse action commits |
 | Planned | D · Logging camp, historical objects and map, Lost Lumberjack | Review fictional history |
 | Planned | E · Northwoods guide, plants, berries, mushrooms, foraging, observations, fox rescue and conditional return | Review wildlife behavior and fictional food labels |

@@ -1,3 +1,25 @@
+# Phase B1.5 | Upper Falls visual review
+
+1. [ ] Open Assets/Scenes/Day01_Valley_B1.unity alone in 6000.7.1f1. Press Play, wait for generation and click Game. Check the waterfall opening against [original B1](Previews/B1UpperFalls.png). Only the centre dot should remain. M toggles the map and F2 shows or hides all survey labels and stakes.
+2. [ ] From 2 follow the narrow spur ahead and slightly right for 29 m to upper.photo. Watch the flow cross the lip and break into the pool. Look for floating rock, repeated stripes, flicker, missing spray, glare and dry gaps between water and banks. Check the cliff edge from a safe walking line.
+3. [ ] Return with 2. Follow the wider path uphill west-southwest to upper.rim, about 78 m. Turn back and descend toward the falls. Check the birch canopy, scale, light and the moment the falls appear. Crouch by the verge to inspect roots, litter and undergrowth. Compare with Day01_Wilderness in a separate Play session.
+4. [ ] From 2 follow the northwest trail to the fork and head east to dock.1. Check the sandy approach, shallows, reeds and upstream view. The survey has no boating. Visit 1 through 8, then return to 2. Inspect transitions into the rough survey beyond this area.
+5. [ ] In Game view Stats, compare startup, stutter, frame rate and visible popping at the overlook, on the trail and at the shore. Note resolution and quality preset. During Play select Tahquamenon survey and compare Detail Distance at 1 and 0.7. Bloom is read at generation. Leave project quality unchanged. Record approval or specific revisions before extending the treatment.
+
+# Phase B1 | Geography review
+
+1. [ ] In Unity 6000.7.1f1 open Assets/Scenes/Day01_Valley_B1.unity alone. Press Play and click Game. The terrain appears in Play Mode. Time the startup. Check the centre dot and camera. WASD walks, Shift runs, left Ctrl crouches. Esc releases the pointer. Click to recapture.
+2. [ ] Press M to view the north-up map and again to close it. The red ring and short white bearing show your position and facing. The map does not pause walking. Compare with the [developer chart](Previews/Day01Valley.svg). F2 toggles stakes, labels and key hints. Stakes hide inside 5 m. Top-row 1–8 jump to the named regions. Use 1 to start a timed walk.
+3. [ ] From 1 follow the wide amber route east and northeast. Look for the upper rim. Continue down to 2, examine the broad drop and take the short pale photo spur. Return to amber. Follow the bank approach west and check the tree reserve and upper put-in branch.
+4. [ ] At 3 walk the proposed yard. Compare the pale rail loop via the distant Miller shelter with the amber route through 4. The two meet at the fox clearing. Follow amber east to 5. Check how the launch sits relative to the shore. The survey has no boarding prompts or boat.
+5. [ ] Turn northwest from 5 and stay on amber through the bends. Walk the pale bank spurs and return. From the eastern reach turn west beside the tributary toward 6. Visit the pool, then loop west around the head of the creek. Do not cross the water. Follow the north bank east, then turn north again.
+6. [ ] At the proposed skipping beach and take-out, check how much warning a paddler would have before the drops. Compare the pale lower ledge trail at 7 with the inland amber bypass. Check the downstream recreation sites. Continue northwest along amber toward 8.
+7. [ ] Inspect the three birches against the bend, the old overlook and the cache reserve. Walk both campsite routes to the marked exit. Check the four proposed pitches for slope, distance to water and privacy. Actual tent placement remains in the original scene.
+8. [ ] Record times between regions at normal pace. Note unwanted steepness, long empty walks, missing turns, hard-to-see water, edge recovery, trail seams or low FPS with map X/Z and direction. Include Game view resolution, Unity Stats and any desired moves before B2.
+9. [ ] Stop Play. Open Day01_Wilderness separately to repeat the approved campaign, save, coffee, camping, lake and F9 river checks. No B1 jumps or stakes should appear there. Keep Day01_Trailhead for comparison.
+
+For automated B1 tests use -batchmode -force-d3d11 -executeMethod SevenDaysNorth.Editor.ValleyChecks.Run in a closed or isolated project. It enters Play and exits itself. Check for Valley QA passed. The test walks every path using short CharacterController.Move steps and checks every site against the ground. It also regenerates twice while preserving an authored sibling. Run WildernessChecks.Run separately for existing systems.
+
 # Phase A | Playtest checklist
 
 Use Unity 6000.7.1f1. Open Assets/Scenes/Day01_Wilderness.unity, leave quality unchanged, press Play and click Game. No scene rebuild or new input bindings are required. Start outside F9 practice. Use a spare walk for Save walk because it replaces the current manual slot. Story checkpoints update automatically. The editor test slot below is separate.

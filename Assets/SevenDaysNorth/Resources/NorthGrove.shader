@@ -1,5 +1,6 @@
-﻿Shader "SevenDaysNorth/Grove"
+Shader "SevenDaysNorth/Grove"
 {
+    Properties { [HideInInspector] _Habitat("Upper Falls shade",2D)="black"{} }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Opaque" }
@@ -13,6 +14,7 @@
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
+            #pragma multi_compile_local _ NORTH_CANOPY
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_local _ NORTH_BEAM_SHADOW
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
@@ -29,6 +31,9 @@
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
             float _NorthNight;
+            #if defined(NORTH_CANOPY)
+                sampler2D _Habitat;
+            #endif
             struct Varyings
             {
                 float4 pos : SV_POSITION;
@@ -43,12 +48,21 @@
                 UNITY_SETUP_INSTANCE_ID(v);
                 Varyings o;
                 float3 p=TransformObjectToWorld(v.vertex);
+                #if defined(NORTH_CANOPY)
+                    float shade=tex2Dlod(_Habitat,float4((p.xz+float2(170,834))/320,0,1)).g;
+                    float leaves=step(v.color.r*1.03,v.color.g);
+                    float sway=sin(_Time.y*1.24+p.z*.41+p.x*.27);
+                    p.x+=leaves*sway*clamp(v.vertex.y*.02,0,.085);
+                #endif
                 o.pos=TransformWorldToHClip(p);
                 half3 n=TransformObjectToWorldNormal(v.normal);
                 Light sun=GetMainLight();
                 half diffuse=saturate(.23h+.77h*dot(n,sun.direction));
                 half3 fill=lerp(half3(.32,.31,.27),half3(.5,.61,.72),n.y*.5+.5);
                 o.rgb=v.color.rgb*(fill*lerp(1,half3(.105,.16,.29),_NorthNight)+sun.color*diffuse*.78);
+                #if defined(NORTH_CANOPY)
+                    o.rgb*=lerp(half3(1.13,1.06,.92),half3(.51,.62,.74),shade*saturate(1-v.vertex.y*.13));
+                #endif
                 #if defined(NORTH_BEAM_SHADOW)
                     o.world=p;
                     o.beam=0;

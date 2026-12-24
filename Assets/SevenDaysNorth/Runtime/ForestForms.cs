@@ -1,10 +1,10 @@
-﻿using UnityEngine;
+using UnityEngine;
 using static UnityEngine.Mathf;
 using static UnityEngine.Vector3;
 
 namespace SevenDaysNorth
 {
-    internal enum Species { WhitePine, Cedar, Spruce, Birch, Maple, Aspen, Snag }
+    internal enum Species { WhitePine, Cedar, Spruce, Birch, Maple, Aspen, Snag, RedPine, Hemlock }
 
     // Local-space prototypes. Each crown has its own seed, independent of placement.
     internal sealed class ForestForms
@@ -73,15 +73,18 @@ namespace SevenDaysNorth
         static readonly int[] Greens={0x385946,0x4c6441,0x294e43,0x83954c,0x748338,0x899548,0};
         static readonly int[] Autumn={0x597854,0x657944,0x42645a,0xd1ac52,0xc65e32,0xd4b550,0};
 
-        public Mesh Tree(Species species,int variant,bool far)
+        public Mesh Tree(Species species,int variant,bool far,bool compact=false)
         {
             var f=new Facets();
-            int k=(int)species;
+            bool red=species==Species.RedPine, hemlock=species==Species.Hemlock;
+            int k=red?0:hemlock?2:(int)species;
             bool evergreen=k<3, dead=k==6;
             float h=new float[]{14,8,11,10,10,12,7}[k]*R(.93f,1.07f);
             float radius=k==4?.26f:k==3||k==5?.13f:.19f;
-            Color bark=Paint(Bark[k]);
+            Color bark=Paint(red?0x975739:hemlock?0x45392e:Bark[k]);
             Color leaf=Color.Lerp(Paint(Greens[k]),Paint(Autumn[k]),variant==0?.12f:variant==1?.61f:.94f);
+            if(hemlock)leaf=Paint(0x395e45);
+            if(red)leaf=Paint(0x547039);
             Vector3 lean=Radial(R(0,6))*R(.12f,.94f);
             Vector3 Stem(float t) => up*h*t+lean*t*t+right*(.09f*Sin(t*8));
             int segments=far?2:7;
@@ -106,14 +109,17 @@ namespace SevenDaysNorth
             }
             float baseT=new float[]{.43f,.11f,.14f,.39f,.31f,.48f,.22f}[k];
             float spread=new float[]{2.6f,1.48f,1.92f,1.85f,2.85f,1.55f,1.3f}[k];
+            if(red){baseT=.61f;spread=2.11f;}
+            if(hemlock){baseT=.22f;spread=2.78f;}
             int count=dead?8:evergreen?(far?34:47):(far?14:16);
+            if(compact && far && !dead)count=evergreen?24:10;
             for(int j=0;j<count;j++)
             {
                 float a=(j+R(0,.45f))/count,t=Mathf.Lerp(baseT,.98f,a);
                 Vector3 d=Radial(j*2.39996f+R(-.35f,.35f)),start=Stem(t);
                 float width=spread*R(.76f,1.16f)*(evergreen?Pow(1-a,k==0?.42f:.72f):Sqrt(1-a*a));
                 Vector3 elbow=start+d*width*.45f+up*(evergreen?-.17f:.56f);
-                Vector3 end=start+d*width+up*(dead?.45f:k==2?-.44f:k==1?.88f:evergreen?.21f:1.35f);
+                Vector3 end=start+d*width+up*(dead?.45f:hemlock?-.73f:k==2?-.44f:k==1?.88f:evergreen?.21f:1.35f);
                 if(!far || dead)
                 {
                     Limb(f,start,elbow,.079f*(1-.6f*a),.04f,bark,4);
@@ -125,11 +131,11 @@ namespace SevenDaysNorth
                 {
                     // A raised spine and torn edges give the bough a feathery silhouette.
                     Vector3 side=Cross(d,up);
-                    float lift=k==1?1.23f:k==2?.76f:.47f;
+                    float lift=hemlock?.35f:k==1?1.23f:k==2?.76f:.47f;
                     float fan=width*.39f+.16f;
                     Vector3 spine=start+up*lift;
                     Vector3 tip=end+d*.18f;
-                    int pairs=far?2:5;
+                    int pairs=far?(compact?1:2):5;
                     for(int sign=-1;sign<=1;sign+=2)
                     {
                         Vector3 previous=start-up*.2f;
@@ -155,7 +161,12 @@ namespace SevenDaysNorth
                 else if(far)
                 {
                     var middle=Vector3.Lerp(start,end,.67f);
-                    Crown(f,middle,new Vector3(1.38f,1.72f,1.38f),c,6);
+                    Crown(f,middle,new Vector3(1.38f,1.72f,1.38f),c,compact?5:6);
+                    if(compact)
+                    {
+                        Tuft(f,end,new Vector3(1.2f,1.38f,1.2f),c*1.06f,5);
+                        continue;
+                    }
                     Crown(f,end,new Vector3(.94f,1.02f,.94f),c*1.05f,5);
                     var fringe=Cross(d,up)*.73f;
                     for(int l=0;l<4;l++)
