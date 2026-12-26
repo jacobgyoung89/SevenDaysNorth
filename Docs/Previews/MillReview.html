@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>East bank works · Seven Days North</title>
+<style>
+*{box-sizing:border-box}body{color:#f5efd9;background:#102421;margin:0 auto;max-width:1240px;padding:3vw;font:16px/1.5 system-ui}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap}
+small{color:#eab26c;letter-spacing:.16em;font-weight:650}h1,h2{font:normal clamp(32px,4vw,54px) Georgia;margin:.2em 0}h2{font-size:1.55rem}
+button,select{background:#18322c;font:inherit;color:inherit;border:1px solid #587668;border-radius:4px;padding:.44em .72em;cursor:pointer;max-width:100%}
+button[aria-pressed=true],button:hover{color:#142d26;background:#efbd80}
+section{background:#18332d;padding:1.3rem;margin-top:1.4rem;border-radius:.4rem}
+#atlas{display:grid;grid-template-columns:1.55fr 1fr;gap:1.5rem;align-items:center}
+#map{width:100%;display:block}nav{justify-content:flex-start;margin:.8em 0}
+#photo{display:block;width:100%;margin:.9em 0;aspect-ratio:16/9}#thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.45rem;margin-top:1em}
+#thumbs button{text-align:left;padding:.36rem;line-height:1.25;font-size:.8rem}
+#thumbs img{width:100%;display:block;margin-bottom:.26rem}p,li{color:#bed1c3}
+@media(max-width:710px){#atlas{grid-template-columns:1fr}section{padding:.7em}}
+</style>
+<header><div><small>SEVEN DAYS NORTH &nbsp; / &nbsp; C.2</small><h1>East bank works</h1></div><a href="#views" style="color:#f8c68d">Jump to photographs ↓</a></header>
+<section id="atlas"><div><svg viewBox="400 1100 1200 850" id="map" aria-label="Survey map, north up"><image id="layer" width="2000" height="2000" href="MillSurvey.svg"/></svg></div>
+<div><small>01 &nbsp; / &nbsp; TRAIL SURVEY</small><h2>Two ways to the launch</h2>
+<nav><button id="before">Before</button><button id="after" aria-pressed="true">After</button></nav>
+<nav><button data-view="0 0 2000 2000">Valley</button><button data-view="400 1100 1200 850" aria-pressed="true">Loop</button><button data-view="1200 1230 240 230">Yard</button></nav>
+<p id="summary">From 2 follow the trail northwest to the fork. Stay on the amber river trail or cross the southern truss and follow copper through 3. The trestle returns to the west bank before 5.</p>
+<ol><li>Trailhead</li><li>Upper Falls</li><li>Logging camp</li><li>Forgotten forest</li><li>River launch</li><li>Forgotten Falls</li><li>Lower Falls</li><li>Three Birches</li></ol>
+<p>North up · 250 m grid · Cream side trails</p></div></section>
+<section id="views"><small>02 &nbsp; / &nbsp; FIELD PHOTOGRAPHS</small>
+<header><h2 id="caption"></h2><select id="index" aria-label="Select viewpoint"></select></header>
+<img id="photo" alt="Selected view">
+<footer><button id="prev">← Previous</button><span id="location"></span><button id="next">Next →</button></footer>
+<div id="thumbs"></div></section>
+<script>
+const views=[["Falls","Upper Falls control",-54,-659],["South","Southern truss approach",40,-512],["River","Downriver from the truss",105,-512],["Approach","Forest approach",281,-434],["Mill","Sawmill entrance",313,-418],["Aisle","Mill floor",300,-400],["Saw","Carriage and saw arbor",301,-394],["Steam","Boiler and gauge",305,-392],["Drive","Drive and flywheel",300.6,-398],["Yard","Rail loading yard",361,-380],["Wharf","Log landing and haul",242,-402],["Bunks","Workers’ bunks",340,-354],["Mess","Mess hall",350,-331],["Office","Foreman’s ledger",340.25,-406],["Forge","Maintenance forge",340,-381],["Trestle","Northern rail trestle",358,-280],["West","Western bypass",85,-451],["Barracks","Bunkhouse porch",339,-365],["Kitchen","Cookhouse",355,-342],["Cabin","Foreman’s office",330,-417],["Smithy","Blacksmith shop",328,-395],["Ties","Under the trestle",312,-295],["Truss","South truss from the water",88,-532],["DuskMill","Mill at golden hour",313,-418],["DuskYard","Freight at golden hour",361,-380],["DuskSaw","Last light on the saw",301,-394],["DuskTruss","Evening at the truss",88,-532],["DuskTrestle","Evening on the trestle",358,-280]];
+const el=id=>document.getElementById(id), original=el('summary').textContent;
+function map(after){
+ el('layer').setAttribute('href',after?'MillSurvey.svg':'MillBefore.svg');
+ el('after').setAttribute('aria-pressed',after);el('before').setAttribute('aria-pressed',!after);
+ el('summary').textContent=after?original:'The earlier trail leads west to the old camp at −478, −440 and continues through Forgotten Forest. The new river crossings are absent.'}
+el('before').onclick=()=>map(false);el('after').onclick=()=>map(true);
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+ el('map').setAttribute('viewBox',b.dataset.view);
+ document.querySelectorAll('[data-view]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+let at=4;
+function show(i){
+ at=(i+views.length)%views.length;const [name,label,x,z]=views[at];
+ el('photo').src='Mill/'+name+'.png';el('photo').alt=label;el('caption').textContent=label;
+ el('location').textContent=(at+1)+' / '+views.length+'   ·   X '+x+'   Z '+z;
+ el('index').value=at;
+ Array.from(el('thumbs').children).forEach((b,j)=>b.setAttribute('aria-pressed',j===at))}
+views.forEach(([n,t],i)=>{
+ el('index').add(new Option(t,i));
+ const b=document.createElement('button');b.innerHTML='<img loading="lazy" src="Mill/'+n+'.png" alt="">'+t;
+ b.onclick=()=>{show(i);el('views').scrollIntoView()};el('thumbs').appendChild(b)});
+el('index').onchange=e=>show(+e.target.value);el('prev').onclick=()=>show(at-1);el('next').onclick=()=>show(at+1);
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')show(at+1);if(e.key==='ArrowLeft')show(at-1)};
+show(at)
+</script></html>

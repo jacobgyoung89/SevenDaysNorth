@@ -73,7 +73,7 @@ namespace SevenDaysNorth
         static readonly int[] Greens={0x385946,0x4c6441,0x294e43,0x83954c,0x748338,0x899548,0};
         static readonly int[] Autumn={0x597854,0x657944,0x42645a,0xd1ac52,0xc65e32,0xd4b550,0};
 
-        public Mesh Tree(Species species,int variant,bool far,bool compact=false)
+        public Mesh Tree(Species species,int variant,bool far,bool compact=false,ValleyBlockout.AutumnPalette palette=null)
         {
             var f=new Facets();
             bool red=species==Species.RedPine, hemlock=species==Species.Hemlock;
@@ -85,8 +85,15 @@ namespace SevenDaysNorth
             Color leaf=Color.Lerp(Paint(Greens[k]),Paint(Autumn[k]),variant==0?.12f:variant==1?.61f:.94f);
             if(hemlock)leaf=Paint(0x395e45);
             if(red)leaf=Paint(0x547039);
+            bool study=palette!=null;
+            if(study && !dead)
+            {
+                Color target=evergreen?palette.cedar:k==4?palette.maple:palette.birch;
+                leaf=Color.Lerp(leaf,target,evergreen?(k==2?.64f:.45f):variant==2?.82f:k==4?.23f:.53f);
+            }
             Vector3 lean=Radial(R(0,6))*R(.12f,.94f);
             Vector3 Stem(float t) => up*h*t+lean*t*t+right*(.09f*Sin(t*8));
+            if(study)lean*=1.37f;
             int segments=far?2:7;
             for(int i=0;i<segments;i++)
             {
@@ -113,6 +120,7 @@ namespace SevenDaysNorth
             if(hemlock){baseT=.22f;spread=2.78f;}
             int count=dead?8:evergreen?(far?34:47):(far?14:16);
             if(compact && far && !dead)count=evergreen?24:10;
+            if(study && !dead && evergreen)count=far?20:36;
             for(int j=0;j<count;j++)
             {
                 float a=(j+R(0,.45f))/count,t=Mathf.Lerp(baseT,.98f,a);
@@ -120,6 +128,11 @@ namespace SevenDaysNorth
                 float width=spread*R(.76f,1.16f)*(evergreen?Pow(1-a,k==0?.42f:.72f):Sqrt(1-a*a));
                 Vector3 elbow=start+d*width*.45f+up*(evergreen?-.17f:.56f);
                 Vector3 end=start+d*width+up*(dead?.45f:hemlock?-.73f:k==2?-.44f:k==1?.88f:evergreen?.21f:1.35f);
+                if(study)
+                {
+                    end+=Cross(d,up)*R(-.38f,.38f)+up*R(-.47f,.49f);
+                    if(dead && j%2==0)Limb(f,elbow,elbow+up*R(.28f,.94f)-Cross(d,up)*.42f,.048f,.012f,bark,4);
+                }
                 if(!far || dead)
                 {
                     Limb(f,start,elbow,.079f*(1-.6f*a),.04f,bark,4);
@@ -135,6 +148,30 @@ namespace SevenDaysNorth
                     float fan=width*.39f+.16f;
                     Vector3 spine=start+up*lift;
                     Vector3 tip=end+d*.18f;
+                    if(study)
+                    {
+                        // Fold a continuous drooping fan around a crooked rib, with rising tips.
+                        int steps=far?2:5;
+                        Vector3 mid=spine, left=start-up*.16f,rightEdge=left;
+                        for(int l=1;l<=steps;l++)
+                        {
+                            float u=(float)l/steps;
+                            var rib=Vector3.Lerp(spine,tip,u)-up*(Sin(u*PI)*lift*.68f);
+                            float span=fan*(1.36f-.98f*u);
+                            var fringe=rib-up*R(.25f,.64f)+d*R(.12f,.45f);
+                            var a1=fringe-side*span*R(.65f,1.3f);
+                            var b1=fringe+side*span*R(.72f,1.42f);
+                            f.Triangle(mid,left,a1,c*.8f);f.Triangle(mid,a1,rib,c);
+                            f.Triangle(mid,rib,b1,c*1.09f);f.Triangle(mid,b1,rightEdge,c*.77f);
+                            if(!far)
+                            {
+                                f.Triangle(left,a1,a1+d*.43f-side*.16f,c*1.14f);
+                                f.Triangle(rightEdge,b1,b1+d*.34f+side*.18f,c*.94f);
+                            }
+                            left=a1;rightEdge=b1;mid=rib;
+                        }
+                        continue;
+                    }
                     int pairs=far?(compact?1:2):5;
                     for(int sign=-1;sign<=1;sign+=2)
                     {
@@ -161,6 +198,14 @@ namespace SevenDaysNorth
                 else if(far)
                 {
                     var middle=Vector3.Lerp(start,end,.67f);
+                    if(study)
+                    {
+                        float w=k==4?1.54f:1.25f;
+                        Crown(f,middle,new Vector3(w,1.46f,w),c,5);
+                        Tuft(f,end,new Vector3(w*.76f,1.12f,w*.71f),c*1.1f,6);
+                        Tuft(f,end+d*.47f+up*.64f,new Vector3(.68f,.75f,.72f),c*1.13f,4);
+                        continue;
+                    }
                     Crown(f,middle,new Vector3(1.38f,1.72f,1.38f),c,compact?5:6);
                     if(compact)
                     {
@@ -180,9 +225,10 @@ namespace SevenDaysNorth
                     var fork=elbow+Cross(d,up)*.66f+up*1.23f;
                     Limb(f,elbow,fork,.041f,.01f,bark,4);
                     float w=k==4?1.23f:.87f;
+                    if(study)w*=R(.76f,1.27f);
                     Crown(f,fork,new Vector3(w,1.42f,w),c);
                     Crown(f,end,new Vector3(w,1.15f,w),c);
-                    for(int l=0;l<24;l++)
+                    for(int l=0;l<(study?14:24);l++)
                     {
                         Vector3 edge=end+Radial(l*2.4f)*w*R(.76f,1.21f)+up*R(-.77f,.74f);
                         Vector3 twig=Radial(l)*R(.14f,.31f);
@@ -193,7 +239,24 @@ namespace SevenDaysNorth
                         Tuft(f,end+Radial(l*2.4f)*w*.87f+up*R(-.55f,.52f),new Vector3(.49f,.53f,.49f),c*R(.87f,1.14f),5);
                 }
             }
-            return f.Finish(species+(far?" distant":" crown"));
+            var mesh=f.Finish(species+(far?" distant":" crown"));
+            if(study && !evergreen && !dead)
+            {
+                // Bias broadleaf lighting toward the crown envelope, retaining small planar accents.
+                var vertices=mesh.vertices;
+                var normals=mesh.normals;
+                var colors=mesh.colors32;
+                for(int i=0;i<vertices.Length;i++)
+                {
+                    var p=vertices[i];
+                    if(p.y<h*baseT || colors[i].b>colors[i].g*.71f)continue;
+                    var envelope=p-Stem(Clamp01(p.y/h));
+                    envelope.y=(p.y/h-.67f)*spread*2.7f;
+                    normals[i]=(normals[i]*.46f+envelope.normalized*.54f).normalized;
+                }
+                mesh.normals=normals;
+            }
+            return mesh;
         }
     }
 }

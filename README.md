@@ -1,11 +1,21 @@
 # Seven Days North
 An early-autumn backpacking adventure in Michigan's Upper Peninsula. The original walk and the improved forest are separate scenes.
 
-## Phase B1.5 | Upper Falls visual review
+## Phase C.2 | East bank logging settlement
+
+Open **Assets/Scenes/Day01_Valley_B1.unity** in Unity 6000.7.1f1. Press Play and click the Game view. **3** visits the mill. **M** opens the updated map. **E** operates sliding doors and examines selected objects. **F3** cycles local light studies. Use **2** for Upper Falls and **5** for River Launch. Both the truss and trestle are walkable. The playable kayak remains in Day01_Wilderness.
+
+[Interactive survey and gallery](Docs/Previews/MillReview.html) · [Review report](Docs/PHASE_C2.md) · [Playtest](Docs/TESTING_CHECKLIST.md)
+
+## Phase C | Upper Falls
+
+Use the valley scene below. Press **2** to visit the overlook and **F3** to cycle six lighting studies. Select **Tahquamenon survey** for Environment and the autumn palette. Set palette values before generation. See the [benchmark](Docs/PHASE_C.md) and [walking checks](Docs/TESTING_CHECKLIST.md).
+
+## Phase B1.6 | Previous Day 1 valley review
 
 Open **Assets/Scenes/Day01_Valley_B1.unity** alone with Unity 6000.7.1f1. Press Play and click the Game view. Allow a few seconds to generate the terrain. You start at Upper Falls with labels off. Follow the spur to the photo ledge or turn around and climb into the forest. Press 1 for the original trailhead and 2 to return here. Use WASD, mouse, Shift and left Ctrl. M toggles the survey map. The top-row keys 1–8 jump to each region. F2 shows or hides the survey stakes and labels. Esc releases the pointer. Click to resume.
 
-The survey is for geography and walking. Water and future activities are marked for review. The original Day01_Wilderness retains the playable campaign, camping, kayaking and saves. See the [world plan and registry](Docs/DAY_01_WORLD_DESIGN.md), [survey map](Docs/Previews/Day01Valley.svg) and [walking checklist](Docs/TESTING_CHECKLIST.md).
+The 2 km square now has 24 walkable routes, three island crossings and full-map vegetation. Inspect all eight regions using the numbered keys. On Tahquamenon survey, Environment controls the foliage preset. Try Low on integrated graphics. See the [visual comparison](Docs/Previews/ValleyReview.html) and [inspection steps](Docs/TESTING_CHECKLIST.md). The survey is for geography and walking. Water and future activities are marked for review. The original Day01_Wilderness retains the playable campaign, camping, kayaking and saves. See the [world plan and registry](Docs/DAY_01_WORLD_DESIGN.md), [survey map](Docs/Previews/Day01Valley.svg) and [walking checklist](Docs/TESTING_CHECKLIST.md).
 
 ## Campaign Phase A | The Beginning
 

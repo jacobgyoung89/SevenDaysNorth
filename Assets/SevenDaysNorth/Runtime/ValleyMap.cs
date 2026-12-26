@@ -25,7 +25,7 @@ namespace SevenDaysNorth
                     float h=heights[x,z];
                     Color tint=Color.Lerp(Paint(0x597663),Paint(0x233e37),InverseLerp(10,68,h));
                     if(h%5<.28f)tint*=1.14f;
-                    if(Abs(x*Step-Edge-channel.x)<channel.y)tint=Paint(0x70cdd6);
+                    if(Abs(x*Step-Edge-channel.x)<channel.y && IslandMargin(x*Step-Edge,z*Step-Edge)<=0)tint=Paint(0x70cdd6);
                     pixels[z*(Cells+1)+x]=tint;
                 }
             }
@@ -45,7 +45,12 @@ namespace SevenDaysNorth
             Line(new Vector3(-104,0,240),new Vector3(268,0,240),Paint(0x70cdd6));
             foreach(var path in Survey.paths)
                 for(int i=1;i<path.points.Length;i++)
-                    Line(path.points[i-1].Flat,path.points[i].Flat,Paint(path==Survey.paths[0]?0xffb046:0xf4eed2));
+                    Line(path.points[i-1].Flat,path.points[i].Flat,Paint(path==Survey.paths[0] || path.name=="West river trail"?0xffb046:path.name=="Mill passage"?0xf69a66:0xf4eed2));
+            Line(new Vector3(-393,0,-132),new Vector3(-331,0,-152),Paint(0x70cdd6));
+            foreach(var site in Survey.sites)
+                if(site.id.StartsWith("bridge."))
+                    for(int side=-1;side<=1;side+=2)
+                        Line(site.Flat+Vector3.left*37+Vector3.forward*side*8,site.Flat+Vector3.right*37+Vector3.forward*side*8,Paint(0xf4eed2));
             chart.Apply(false,true);
         }
 
@@ -73,6 +78,7 @@ namespace SevenDaysNorth
             var player=Walker.transform.position;
             if(!showMap)
             {
+                MillPrompt();
                 if(showPosts)
                 {
                     Box(new Rect(14,14,299,32),ink);
@@ -82,7 +88,7 @@ namespace SevenDaysNorth
                     {
                         float distance=Vector2.Distance(new Vector2(player.x,player.z),new Vector2(site.x,site.z));
                         if(distance<5 || distance>(site.region==0?85:235))continue;
-                        var world=Ground(site.Flat+Vector3.right*1.9f);
+                        var world=Footing(site.Flat+Vector3.right*1.9f);
                         var v=lens.WorldToScreenPoint(world+Vector3.up*(site.region==0?4:7));
                         if(v.z<1 || v.x<8 || v.x>Screen.width-8 || v.y<0 || v.y>Screen.height-56)continue;
                         var r=new Rect(Clamp(v.x-93,5,Screen.width-191),Screen.height-v.y,186,24);
@@ -110,10 +116,24 @@ namespace SevenDaysNorth
             foreach(var s in Survey.sites)
             {
                 var v=Pin(s.Flat);
-                if(s.region==0){Box(new Rect(v.x-1,v.y-1,3,3),cream);continue;}
+                if(s.region==0)
+                {
+                    int key=s.id.StartsWith("dock.")?0x4feafa:s.id.StartsWith("tent.")?0xa2dd76:
+                        s.id.StartsWith("east.")?0xf59375:s.id.StartsWith("isle.")?0x266c39:0;
+                    float w=key==0?3:8;
+                    Box(new Rect(v.x-w*.5f,v.y-w*.5f,w,w),key==0?cream:Paint(key));
+                    continue;
+                }
                 var r=new Rect(v.x-11,v.y-11,22,22);
                 Box(r,gold);
                 Text(r,s.region.ToString(),16,ink,TextAnchor.MiddleCenter);
+            }
+            string[] legend={"Access","Camp","East","Island"};
+            int[] colors={0x4feafa,0xa2dd76,0xf59375,0x266c39};
+            for(int j=0;j<4;j++)
+            {
+                Box(new Rect(605+j*72,145,9,9),Paint(colors[j]));
+                Text(new Rect(618+j*72,138,60,22),legend[j],13,cream);
             }
             var here=Pin(player);
             // A bearing line rather than an objective pointer.
@@ -121,12 +141,12 @@ namespace SevenDaysNorth
                 Box(new Rect(here.x+Walker.transform.forward.x*i,here.y-Walker.transform.forward.z*i,2,2),Color.white);
             for(int i=0;i<36;i++)
                 Box(new Rect(here.x+14*Cos(i*PI/18)-2,here.y+14*Sin(i*PI/18)-2,4,4),Paint(0xff664b));
-            Text(new Rect(605,27,280,27),"DAY ONE    /    SURVEY B1",15,gold);
+            Text(new Rect(605,27,280,27),"DAY ONE    /    SURVEY C.2",15,gold);
             Text(new Rect(605,59,289,40),"Tahquamenon Falls",26,cream);
             Text(new Rect(605,105,285,27),"North up    ·    2 km × 2 km",16,cream);
             for(int i=1;i<=8;i++)
                 Text(new Rect(605,137+34*i,285,28),i+"    "+Survey.Region(i).label,18,cream);
-            Text(new Rect(605,454,285,24),"Amber trail    /    Cream spurs",15,gold);
+            Text(new Rect(605,454,285,24),"Amber trail  /  Copper mill route",15,gold);
             Text(new Rect(605,488,285,24),$"X {player.x:F0}    Z {player.z:F0}    Elev. {player.y:F0} m",15,cream);
             Text(new Rect(605,536,283,25),"1–8    Visit region      M    Close",16,cream);
             Box(new Rect(38,551,70,3),cream);

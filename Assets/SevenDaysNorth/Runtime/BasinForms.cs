@@ -8,13 +8,18 @@ namespace SevenDaysNorth
     // Small reusable patches, built once in local space. The origin sits at soil level.
     internal static class BasinForms
     {
-        public static Mesh Stone(int seed,bool shelf)
+        public static Mesh Stone(int seed,bool shelf,bool study=false)
         {
             var r=new ForestForms(seed);
             var f=new Facets();
             var edge=new Vector3[11];
             var last=new Vector3[11];
             for(int i=0;i<11;i++)edge[i]=Radial(i*2*PI/11)*r.R(.75f,1.19f);
+            if(study)
+            {
+                for(int i=0;i<11;i++)
+                    edge[i]=shelf?edge[i]*(i==seed%11?.61f:1):Vector3.Lerp(edge[i],edge[i].normalized,.48f);
+            }
             float[] widths=shelf?new[]{.85f,1,.94f,.98f,.97f,.84f,.97f,.91f,.73f}:new[]{.65f,1,.89f,.46f};
             float[] steps=shelf?new[]{-.35f,.15f,.32f,.34f,.55f,.58f,.62f,.91f,.98f}:new[]{-.4f,.27f,.64f,.92f};
             var color=Paint(shelf?0x895d43:seed%2==0?0x847366:0x645955);
@@ -23,10 +28,18 @@ namespace SevenDaysNorth
                 var next=new Vector3[11];
                 for(int i=0;i<11;i++)
                     next[i]=edge[i]*widths[k]+up*(steps[k]+edge[i].x*.08f+edge[i].z*.047f+r.R(-.014f,.014f))+right*.16f*steps[k];
+                if(study && shelf)
+                    for(int i=0;i<11;i++)
+                        next[i]+=forward*(k>4?.12f:0)+edge[i]*Sin(i*2.2f+k*.8f)*.046f;
                 for(int i=0;i<11;i++)
                 {
                     int j=(i+1)%11;
                     var c=color*((k==2 || k==5)?.57f:k==1?.69f:k==3?1.22f:1)*r.R(.89f,1.13f);
+                    if(study)
+                    {
+                        if(shelf)c=Color.Lerp(c,Paint(k==5 || k==2?0x573937:0xb16643),.36f);
+                        if(k==steps.Length-1 && seed%3==0 && i%4!=0)c=Paint(0x62713e)*r.R(.8f,1.12f);
+                    }
                     if(k>0)
                     {
                         f.Triangle(last[i],next[i],next[j],c);
@@ -40,7 +53,7 @@ namespace SevenDaysNorth
             return f.Finish(shelf?"Sandstone beds":"Glacial cobble");
         }
 
-        public static Mesh Patch(int type)
+        public static Mesh Patch(int type,bool study=false)
         {
             var r=new ForestForms(918+type);
             var f=new Facets();
@@ -51,11 +64,16 @@ namespace SevenDaysNorth
                 var side=Cross(d,up);
                 var p=d*r.R(.01f,.55f)-up*.065f;
                 var green=Paint(i%3==0?0x859744:0x526a30)*r.R(.76f,1.24f);
+                if(study)
+                {
+                    green=Color.Lerp(green,Paint(type==1?0xb8a361:type==2?0x417048:0x798346),r.R(.19f,.63f));
+                    if(type==3 && i%4==0)green=Paint(0xa75a36);
+                }
                 if(type==0 || type==1)
                 {
                     float h=r.R(.23f,.59f)*(type==1?2:1);
                     var knee=p+up*h*.66f+d*h*.17f;
-                    var tip=p+up*h+d*h*.54f;
+                    var tip=p+up*h+d*h*(study?r.R(.24f,.86f):.54f);
                     var w=side*r.R(.018f,.05f);
                     f.Triangle(p-w,knee+w*.55f,p+w,green*.64f);
                     f.Triangle(p-w,knee-w*.55f,knee+w*.55f,green*.8f);
@@ -68,7 +86,7 @@ namespace SevenDaysNorth
                 }
                 if(type==2 && i<9)
                 {
-                    float len=r.R(.36f,.78f);
+                    float len=r.R(.36f,.78f)*(study?1.17f:1);
                     Vector3 Arc(float t)=>d*t*len+up*(len*(1.79f*t-1.27f*t*t)-.035f);
                     for(int j=0;j<9;j++)
                     {
@@ -112,6 +130,15 @@ namespace SevenDaysNorth
             {
                 var end=type==6?right*3.7f+up*.24f:up*.65f;
                 var root=type==6?up*.2f:down*.18f;
+                if(study)
+                {
+                    for(int i=0;i<7;i++)
+                    {
+                        var d=type==6?up*Cos(i*.48f)+forward*Sin(i*.48f):Radial(i*.9f);
+                        Limb(f,root+d*.3f,end+d*.218f,.033f,.017f,Paint(i%2==0?0x735039:0x352d29),3);
+                        r.Tuft(f,root+d*.28f+up*.23f,new Vector3(.23f,.11f,.19f),Paint(0x78843e),5);
+                    }
+                }
                 Limb(f,root,end,.32f,.23f,bark,11);
                 Limb(f,end,end+(end-root).normalized*.023f,.21f,0,Paint(0xb68c57),11);
                 for(int i=0;i<8;i++)

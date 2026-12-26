@@ -1,13 +1,35 @@
 # Day 1 world design | Tahquamenon Falls
 
-**B1 · Geographical review**
+**C.2 · East bank review**
+
+[Compare both maps and tour the settlement](Previews/MillReview.html) · [Review report](PHASE_C2.md)
+
+The live registry has 74 sites and 30 paths. Region 3 moved to the east bank. The old main trail and Miller loop remain walkable. B1.6 figures and previews below describe the previous layout.
 Open [Day01_Valley_B1](../Assets/Scenes/Day01_Valley_B1.unity) alone and press Play. This survey is a proposed layout for creator review. [Day 1 design](DAY_01_DESIGN.md) describes the intended missions. The approved short campaign remains playable in Day01_Wilderness. The unmodified Phase A checkpoint is 50569c2.
 
-![North-up regional survey](Previews/Day01Valley.svg)
+![North-up regional survey](Previews/MillSurvey.svg)
 
-## B1.5 | Upper Falls visual benchmark
+[Browse the full screenshot comparison](Previews/ValleyReview.html) · [Regional notes](#b16b--regional-scenery) · [Performance sample](#performance-sample)
 
-Play starts at **2** with stakes hidden. Use **F2** for labels, **M** for the map and **1** for the original trailhead. See the [inspection route](TESTING_CHECKLIST.md). This remains a geography survey. The visual treatment stops here for creator review.
+## B1.6a | Crossing the river
+
+The [updated survey](Previews/Day01Valley.svg) covers the same 2 km square. The 59 original site IDs and main trail vertices are unchanged. There are now 71 sites and 24 paths. The new paths add five loops to the existing network.
+
+| Loop | Connection and purpose |
+| --- | --- |
+| Pine hollow | Leave the maintained arrival trail at −531, −830 and return at −320, −815 via a forest clearing. |
+| Trapper cut | Connect the upper approach at −310, −528 to the forest at −302, −335. This optional bypass leaves the main story itinerary intact. |
+| East bank | Take the −120 landing across Pine Island. Follow the far shore past the heron site and cross Fern Island at 500 back to the skipping beach. |
+| Pine bluff | Climb from 427, 51 to the eastern high point and rejoin the east trail at 475, 202. |
+| Tamarack cut | Leave the east bank at 420, 287 for a wet hollow and return at 420, 446. |
+
+The additional Falls return connects Fern landing to the east rim, crosses Spray Island and rejoins Lower ledge. This creates a further circuit using the lower section of the main trail. East slip and Cedar beach are side trips. Miller spring leads off the old rail grade. The timber crossings have central gaps for island exploration. Decks and handrails have simple collision. Visual docks do not confer boarding or safe water access. Test the future kayak clearance under bridges before fitting B2 currents.
+
+The developer map uses amber for the main trail, cream for secondary tracks, blue for access points, pale green for tent sites, coral for eastern discoveries and dark green for the islands. The scale remains 250 m per bar. See [the separate player map brief](PLAYER_MAP.md).
+
+## B1.5 | Approved Upper Falls visual benchmark
+
+Play starts at **2** with stakes hidden. Use **F2** for labels, **M** for the map and **1** for the original trailhead. See the [inspection route](TESTING_CHECKLIST.md). This remains a geography survey. This section records the approved local benchmark before the B1.6 expansion.
 
 | View | Original B1 | B1.5 Play Mode |
 | --- | --- | --- |
@@ -25,7 +47,7 @@ The detailed reach runs 232 m from Z −788 to −556. The surrounding forest ex
 
 B1.5 terrain changes bring the measured main path to 4,354.3 m and the combined walk to 6,006 m. Maximum sampled main slope is 24.1°. The seven short Game view samples on UHD 620 measured 20–24 FPS at 880 × 377. Check normal play resolution before approving wider use.
 
-## Geography and pacing
+## Original B1 geography and pacing
 
 The boundary is 2,000 × 2,000 m. Coordinates run from −1,000 to +1,000 m on both axes, with east +X and north +Z. Water runs north in this fictional valley. Trails occupy the west bank, with broad shoulders of untracked terrain and an eastern ridge for sightlines. One Unity unit is one metre. Treat the footprint as a planning envelope. The most important distances are along the routes.
 
@@ -33,7 +55,7 @@ The boundary is 2,000 × 2,000 m. Coordinates run from −1,000 to +1,000 m on b
 | --- | --- | --- | --- |
 | 1 | Trailhead in the southwest | Arrival clearing and approach grade | Access road, vehicle, gear retrieval, signboard and opening |
 | 2 | Upper Falls | Broad 16 m drop near X 44, Z −698, rim and photo spur | Sound-led reveal, spray, platforms and viewpoint puzzle |
-| 3 | Logging camp | High western approach with yard and foundation stakes | Timber buildings, equipment, rails, map and artifacts |
+| 3 | Logging camp | East bank works between the truss and trestle | Five furnished buildings, two sheds, freight siding and log haul |
 | 4 | Forgotten forest | Inland rail loop rejoins at the fox clearing | Overgrown shortcut, hidden shelter, rescue and historical clues |
 | 5 | Valley | Main bend at Z −220, ten proposed bank access points including take-out | Kayak exploration with gentle current, islands and side channels |
 | 6 | Hidden creek | West tributary at Z 240, 9 m step near X −70. Trail wraps behind the headwater | Small pool, moss, seating, photos, identification and inscription |
@@ -73,13 +95,16 @@ Each row reserves the named interaction, landmark or staging area. The ten bank 
 | `upper.photo` | Photo ledge | -31 | -676 | – |
 | `upper.rim` | Rim viewpoint | -128 | -684 | – |
 | `tree` | Fallen tree | -234 | -592 | – |
-| `camp` | Logging camp | -478 | -440 | 3 |
-| `camp.bunk` | Bunkhouse | -510 | -464 | – |
-| `camp.mess` | Mess hall | -491 | -411 | – |
-| `camp.office` | Camp office | -454 | -452 | – |
-| `camp.shed` | Equipment shed | -444 | -420 | – |
-| `camp.mill` | Sawmill | -528 | -423 | – |
-| `camp.rail` | Rail grade | -565 | -413 | – |
+| `camp` | Logging camp | 320 | -406 | 3 |
+| `camp.bunk` | Bunkhouse | 340 | -359 | – |
+| `camp.mess` | Mess hall | 350 | -336 | – |
+| `camp.office` | Camp office | 340 | -412 | – |
+| `camp.shed` | Equipment shed | 340 | -386 | – |
+| `camp.mill` | Sawmill | 300 | -406 | – |
+| `camp.rail` | Rail grade | 365 | -368 | – |
+| `bridge.south` | Truss crossing | 106 | -512 | – |
+| `bridge.north` | Rail trestle | 295 | -280 | – |
+| `camp.wharf` | Log landing | 258 | -400 | – |
 | `forest` | Forgotten forest | -403 | -322 | 4 |
 | `shelter` | Miller shelter | -626 | -266 | – |
 | `fox` | Snare clearing | -220 | -298 | – |
@@ -104,7 +129,7 @@ Each row reserves the named interaction, landmark or staging area. The ten bank 
 | `geo.3` | Cache reserve 3 | 120 | 65 | – |
 | `geo.4` | Cache reserve 4 | -132 | 298 | – |
 | `geo.5` | Cache reserve 5 | 96 | 710 | – |
-| `history.rail` | Rail inscription | -476 | -217 | – |
+| `history.rail` | Rail inscription | 365 | -352 | – |
 | `history.creek` | Creek message | -109 | 216 | – |
 | `plants.fern` | Fern survey | 34 | 200 | – |
 | `plants.berry` | Berry patch | -300 | -335 | – |
@@ -118,29 +143,74 @@ Each row reserves the named interaction, landmark or staging area. The ten bank 
 | `dock.5` | Landing 5 | 94 | 360 | – |
 | `dock.8` | Landing 8 | 148 | 744 | – |
 | `dock.9` | Landing 9 | 38 | 840 | – |
-| `camp.wagon` | Wagon yard | -474 | -479 | – |
+| `camp.wagon` | Wagon yard | 365 | -386 | – |
 | `creek.photo` | Creek photo | -44 | 220 | – |
-| `camp.artifacts` | Artifacts | -534 | -410 | – |
+| `camp.artifacts` | Artifacts | 336 | -410 | – |
 | `arrival.camera` | Opening camera | -669 | -933 | – |
-| `camp.tools` | Machinery | -513 | -386 | – |
+| `camp.tools` | Machinery | 305 | -404 | – |
 | `creek.seat` | Rock seat | -35 | 219 | – |
 | `dock.1` | Upper put-in | 4 | -608 | – |
+| `east.bluff` | Pine bluff | 630 | 52 | – |
+| `east.heron` | Heron blind | 493 | 126 | – |
+| `east.marsh` | Tamarack hollow | 570 | 418 | – |
+| `east.cedar` | Cedar beach | 166 | 360 | – |
+| `east.rim` | East cascade rim | 296 | 680 | – |
+| `isle.pine` | Pine island | 70 | -120 | – |
+| `isle.fern` | Fern island | 315 | 500 | – |
+| `isle.spray` | Spray island | 238 | 680 | – |
+| `dock.east` | East slip | 430 | 152 | – |
+| `dock.fern` | Fern landing | 371 | 500 | – |
+| `spring` | Miller spring | -354 | -166 | – |
+| `hollow` | Pine hollow | -433 | -715 | – |
 
-## Implementation and constraints
+## B1.6b | Regional scenery
 
-**Baseline.** Northwoods generates an 88 × 96 m half-metre bed, small trail, Loon Lake and local wildlife. Trailhead owns temporary content, shared materials and meshes. Copper Falls practice uses a separate RiverProfile, RiverScene and Cascade. Wading and WaterBody query the bed. Hiker moves a CharacterController. Focus, Backpack, the physical kit, camp placement, cooking, kayak targeting, Journal and TrekSave rely on nearby locations and their own validated state. BoatState checks local coordinate ranges. Enlarging these systems in place would invalidate assumptions in the approved forest and old saves.
+| Key | Game view | Treatment |
+| --- | --- | --- |
+| 1 | [Trailhead](Previews/B16Arrival.png) | Gravel road, vehicle bay, information boards, directional sign and unloading benches. The opening camera and retrieval points remain free of mission triggers. |
+| 2 | [Upper Falls](Previews/B16Upper.png) | Approved overlook, spur, amber curtain, foliage and mist. The local visual treatment extends into the wider forest. |
+| 3 | [Logging camp](Previews/B16Logging.png) | The rail grade leads past broken sleepers and stumps to five foundations, remnants of two roofs, scattered planks and young growth. |
+| 4 | [Forgotten forest](Previews/B16Forest.png) | Taller hemlock and pine, cooler haze, fern and fungus patches, downed timber, a spring and a hollow beside the old rail route. |
+| 5 | [River launch](Previews/B16Launch.png) | A calmer surface follows the bends. Reeds, shallows, submerged stones and timber landing studies line the banks. |
+| 6 | [Forgotten Falls](Previews/B16Creek.png) | A narrow east-flowing fall drops into the creek pool. Mossy shelves, fern clusters and a seat frame the ravine. The optional spatial audio slot has no clip. |
+| 7 | [Lower Falls](Previews/B16Lower.png) | Two separate ledges flank Spray Island with rocky channel breaks and intermittent whitewater. Recreation sites remain untriggered. |
+| 8 | [Three Birches](Previews/B16Birches.png) | Three paper birches frame a warm bend. Four meadow clearings, downed logs and the overlook surround the final approach. Warm haze suggests evening without moving the clock. |
 
-**Survey.** A separate scene retains the project's URP camera, sun, volume and October sky. ValleyBlockout owns the temporary geometry and a survey Hiker. Play generates a 501 × 501 height lattice at 4 m spacing with 100 individually culled 200 m tiles and matching MeshColliders. Survey points use the same triangle diagonal as the terrain. NorthRiver draws the water, NorthFacets colors the bed and routes, and ForestForms supplies the birch silhouettes. The data file holds hand-placed control points. Smooth interpolation between river stations, sculpted levels and low-frequency relief form the corridor. The amber route is roughly 3.3 m wide and secondary paint about 2.1 m. The ribbons carry no collision. A dry land recovery guard limits walks near the water and map edges.
+Other views include the [developer map](Previews/B16Map.png), [Pine Island bridge](Previews/B16Bridge.png), [east bank](Previews/B16East.png) and [connecting trail](Previews/B16Approach.png).
 
-**Review limitations.** The isolated survey has no story progression, save slot, backpack, camp placement or boat. Open Day01_Wilderness to play those systems. Bank stakes are setback reservation points. No docking or tent clearance is implied. The river has no gameplay current, foam and water movement are shader cues, and the water steps are rough slopes. Expect minor shore overlaps, visible coarse facets, ribbon seams on sharp corners and occasional vegetation clipping. Posts and proxy tree masses have no collision. Off-route slopes and boundaries need further review. Detailed forest treatment is local to the Upper Falls benchmark. Swimming, finished recreation, building interiors, scene transitions, animal scripting, weather and camera sequences remain deferred.
+## B1.6c | Implementation and constraints
 
-**Performance strategy.** Keep the collision lattice resident for B1, reuse materials, use coarse tree clusters per tile and allow ordinary renderer bounds culling. No thousands of tree GameObjects. The map is a single 501 × 501 texture. The entire channel is a single narrow strip and the trail ribbons are grouped. First load is synchronous and can pause briefly. Do not expand the existing half-metre mesh or full understory over 4 km². Profile tile generation, map baking, mesh cooking and distant overdraw before optimizing. Reuse TreeBatches and understory LOD for later near-field detail, with spatially indexed placement and streamed collision only if profiling warrants it. Keep Low and the original quality settings on the i5-8350U, UHD 620, 8 GB and external-drive target.
+The original Hiker and surveyed height queries still operate on 100 collidable terrain tiles with a 4 m lattice. Footing adds timber decks for traversal tests. Dry-land recovery distinguishes the islands and decks from deep channels. The generated root owns all additions. Hand-authored siblings are retained. The original Wilderness scene, campaign scripts, save slots and project quality settings are unchanged.
+
+- ValleyGeography shapes the uplands, island beds, landing aprons, yard and trailhead. The original main path keeps its control points. ValleySurvey.json adds branches and site records. ValleyMap retains the live scale and position.
+- ValleyGrowth reuses the B1.5 meshes, materials and detail levels from UpperBasin, ForestForms and BasinForms. The canopy is seeded once. The renderer visits nearby 32 m cells and submits visible GPU instances. The undergrowth streams within a moving window and returns list storage for reuse. Ground paint and canopy shade share a 4,000 square RGBA atlas with mipmaps. This costs about 81 MiB on the GPU before driver overhead. The height grid is unchanged.
+- Low, Medium and High adjust the undergrowth count, visibility and canopy range. Upper Falls keeps the original core canopy range. Detail Distance adjusts close mesh swaps. Shade Distance controls the dapple pattern fade, not the global Unity shadow settings. Canopy Density, clearings (world X, Z and radius) and habitat falloff are read on build. Keep a handcrafted prop under a separate scene object and reserve its tree clearance on Tahquamenon survey.
+- ValleyLandmarks builds the signed arrival, weathered structures, crossings and riverbank compositions. ValleyWater extends the Tannin shader and reuses UpperReach mist. Water flow, foam and reflections are visual approximations. The shallow spring follows the terrain. Trunks, timber ruins, docks and small rocks are decorative. Off-route clipping, submerged stones, visible detail changes, occasional hard seams and synchronous generation or teleport hitches remain possible.
+- No mission events, interiors, real seating, pitched tents, foraging, water controls, kayaking, swimming, wildlife scripts or final player map were added. The approved short game remains in Day01_Wilderness. Check the [manual route](TESTING_CHECKLIST.md) before approving B2.
+
+### Performance sample
+
+Isolated Game view in Unity 6000.7.1f1, Direct3D 11, Intel UHD 620, 880 × 377, Medium. Each row is a stationary 48-frame editor sample after a short settling interval. The final run took 7.41 s to generate 184,547 persistent placements before adding streamed details. Unity reported 699–700 MiB allocated across the editor sample. This excludes untracked allocations and is not a standalone resident-memory figure.
+
+| Key | FPS | Visible instances | Triangles | Draw calls |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 47.3 | 1,872 | 373,646 | 59 |
+| 2 | 49.6 | 2,356 | 618,417 | 82 |
+| 3 | 63.8 | 1,875 | 377,063 | 62 |
+| 4 | 61.5 | 1,975 | 408,299 | 63 |
+| 5 | 68.0 | 1,224 | 291,575 | 67 |
+| 6 | 61.1 | 1,877 | 464,768 | 70 |
+| 7 | 55.0 | 1,281 | 347,408 | 76 |
+| 8 | 54.8 | 1,303 | 341,940 | 66 |
+
+At the region 4 viewpoint Low submitted 1,095 instances and 54 draws, Medium 1,975 and 63, and High 3,112 and 74. The map raised the frame to 222 draws. Returning to Upper Falls yielded the same instance count. Earlier editor passes varied widely, including an 8 FPS sample at Upper Falls and 20–24 FPS across the first pass. Treat the last run as a snapshot. Test full-resolution walking and teleport frame times on the target machine before setting a performance target. No standalone or hands-on result is implied.
 
 ## Phase B milestones
 
 | Phase | Deliverable | Status |
 | --- | --- | --- |
 | B1 | Terrain, river and waterfall positions, route paint, reservations, map and walking review | Ready for creator playtest |
+| B1.6 | Full survey visuals, crossings and trail expansion | Creator review pending |
 | B2 | Shared bed queries, gentle current, channels and islands, ten safe access tests, fall barriers, lower and hidden falls, original docking and upstream handling | Awaiting approval |
 | B3 | Trail surfaces, grade refinement, loops, overgrown routes, rail, scenic and hiking traversal | Planned |
 | B4 | Trailhead, logging blockouts, shelter, recreation, cache and campsite preparation | Planned |

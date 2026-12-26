@@ -10,14 +10,13 @@ namespace SevenDaysNorth
 {
     public sealed partial class ValleyBlockout
     {
-        [Header("Upper Falls")]
+        [Header("Valley vegetation")]
         [Range(.55f,1.35f)] public float detailDistance=.9f;
         public bool bloom=true;
         Material soil,grove;
         Texture2D grain;
         Volume tone;
-        float surveyClip;
-        const int Size=640;
+        const int Size=4000,Grid=64;
         Color32[] mask;
         readonly List<Stand> stands=new();
         readonly Plane[] planes=new Plane[6];
@@ -29,9 +28,11 @@ namespace SevenDaysNorth
         sealed class Stand
         {
             public Mesh near,far;
+            public bool rigid;
+            public int minX=Grid,minZ=Grid,maxX=-1,maxZ=-1;
             public float reach,radius;
             // Skip whole 32 m cells before looking at individual ground-cover transforms.
-            public List<Matrix4x4>[] cells=new List<Matrix4x4>[100];
+            public List<Matrix4x4>[] cells=new List<Matrix4x4>[Grid*Grid];
         }
         Stand Stock(Mesh mesh,float reach,float radius,Mesh far=null)
         {
@@ -43,36 +44,52 @@ namespace SevenDaysNorth
         }
         void Place(Stand s,Vector3 p,float yaw,Vector3 scale)
         {
-            int cell=Clamp((int)((p.x+170)/32),0,9)+10*Clamp((int)((p.z+834)/32),0,9);
-            var items=s.cells[cell]??=new List<Matrix4x4>();
+            if(streaming)
+            {
+                if(LandingLane(p,.63f))return;
+                if((s.far || s==layer[3] || s==layer[6]) && (Inside(p,-269,-755,3.8f) ||
+                   Inside(p,179,-220,5) || Inside(p,493,126,4) || Inside(p,-43,208,6)))return;
+                if(s==layer[3] || s.far)
+                {
+                    int at=TreadIndex(p);
+                    if(at>=2000 && at<tread.Length-2000 &&
+                       (tread[at-1]>100 || tread[at+1]>100 || tread[at-2000]>100 || tread[at+2000]>100))return;
+                }
+            }
+            int x=Cell(p.x),z=Cell(p.z);
+            s.minX=Min(s.minX,x);s.maxX=Max(s.maxX,x);
+            s.minZ=Min(s.minZ,z);s.maxZ=Max(s.maxZ,z);
+            int cell=x+Grid*z;
+            var items=s.cells[cell]??=streaming && freeBatches.Count>0?freeBatches.Pop():new List<Matrix4x4>();
             items.Add(Matrix4x4.TRS(p,Quaternion.Euler(0,yaw,0),scale));
-            Planted++;
+            if(!streaming)Planted++;
         }
         void BasinLight(Vector3 p)
         {
-            float mix=SmoothStep(0,1,Min(170-Abs(p.x+10),139-Abs(p.z+674))/44);
-            RenderSettings.fogStartDistance=Lerp(65,27,mix);
-            RenderSettings.fogEndDistance=Lerp(370,215,mix);
-            RenderSettings.fogColor=Color.Lerp(new Color(.79f,.81f,.78f),Paint(0xa3b9ba),mix);
-            tone.weight=mix;
-            lens.farClipPlane=Lerp(surveyClip,223,mix);
+            UpdateRange(p);
+            UpdateDetails(p);
+            ApplyStudy(Max(BasinWeight(p.x,p.z),MillLight(p)));
             VisibleInstances=0;
-            if(Abs(p.x)>405 || Abs(p.z+674)>370)return;
             GeometryUtility.CalculateFrustumPlanes(lens,planes);
             var draw=new RenderParams(grove){camera=lens,shadowCastingMode=ShadowCastingMode.Off,
                 lightProbeUsage=LightProbeUsage.Off,receiveShadows=false};
             foreach(var s in stands)
             {
+                draw.material=s.rigid?wood:grove;
                 int a=0,b=0;
-                float range=s.reach*(s.reach>=180?Min(1,.65f+.4f*detailDistance):detailDistance);
-                float lod=16*detailDistance;
+                float range=s.reach*(s.reach>=180?treeRange:groundRange);
+                float lod=16*groundRange;
                 bool canopy=s.far;
-                for(int k=0;k<s.cells.Length;k++)
+                int span=CeilToInt(range/32);
+                int cx=Cell(p.x),cz=Cell(p.z);
+                for(int z=Max(s.minZ,cz-span);z<=Min(s.maxZ,cz+span);z++)
+                for(int x=Max(s.minX,cx-span);x<=Min(s.maxX,cx+span);x++)
                 {
+                    int k=z*Grid+x;
                     var items=s.cells[k];
                     if(items==null)continue;
-                    float dx=Max(0,Abs(p.x+154-32*(k%10))-16);
-                    float dz=Max(0,Abs(p.z+818-32*(k/10))-16);
+                    float dx=Max(0,Abs(p.x+1008-32*x)-16);
+                    float dz=Max(0,Abs(p.z+1008-32*z)-16);
                     if(dx*dx+dz*dz>range*range)continue;
                     foreach(var matrix in items)
                     {
@@ -85,7 +102,9 @@ namespace SevenDaysNorth
                             if(planes[i].GetDistanceToPoint(center)<-s.radius){visible=false;break;}
                         if(!visible)continue;
                         VisibleInstances++;
-                        if(canopy && d>lod*lod)distant[b++]=matrix;
+                        // Keep paper bark and trunk markings readable at the Three Birches approach.
+                        bool signature=canopy && center.z>831 && center.z<849 && center.x>20 && center.x<26;
+                        if(canopy && d>(signature?2304:lod*lod))distant[b++]=matrix;
                         else close[a++]=matrix;
                         if(a==256){Graphics.RenderMeshInstanced(draw,s.near,0,close,a);a=0;}
                         if(b==256){Graphics.RenderMeshInstanced(draw,s.far,0,distant,b);b=0;}
@@ -96,11 +115,11 @@ namespace SevenDaysNorth
             }
         }
 
-        // Half-metre atlas. Red records tread, green canopy occlusion, blue wetness, alpha the transition.
-        static int Pixel(Vector3 p)=>Clamp((int)((p.z+834)*2),0,Size-1)*Size+Clamp((int)((p.x+170)*2),0,Size-1);
+        // Half-metre atlas. Red records tread, green canopy occlusion, blue wetness, alpha gravel.
+        static int Pixel(Vector3 p)=>Clamp((int)((p.z+1000)*2),0,Size-1)*Size+Clamp((int)((p.x+1000)*2),0,Size-1);
         void Stamp(Vector3 p,float radius,bool trail,float strength=1)
         {
-            float x=(p.x+170)*2-.5f,z=(p.z+834)*2-.5f;
+            float x=(p.x+1000)*2-.5f,z=(p.z+1000)*2-.5f;
             float r=radius*2;
             for(int j=Max(0,(int)(z-r));j<=Min(z+r,Size-1);j++)
             for(int i=Max(0,(int)(x-r));i<=Min(x+r,Size-1);i++)
@@ -116,7 +135,6 @@ namespace SevenDaysNorth
         void BuildBasin()
         {
             stands.Clear();Planted=0;
-            if(surveyClip==0)surveyClip=lens.farClipPlane;
             grove=Surface("NorthGrove");
             grove.enableInstancing=true;
             grove.EnableKeyword("NORTH_CANOPY");
@@ -126,11 +144,12 @@ namespace SevenDaysNorth
             var profile=ScriptableObject.CreateInstance<VolumeProfile>();
             owned.Add(profile);
             tone.sharedProfile=profile;
-            var grade=profile.Add<ColorAdjustments>();
+            var grade=grading=profile.Add<ColorAdjustments>();
             grade.contrast.Override(6);grade.saturation.Override(6);
+            glowStudy=null;
             if(bloom)
             {
-                var glow=profile.Add<Bloom>();
+                var glow=glowStudy=profile.Add<Bloom>();
                 glow.threshold.Override(.92f);glow.intensity.Override(.12f);
             }
             lens.GetUniversalAdditionalCameraData().renderPostProcessing=true;
@@ -139,59 +158,67 @@ namespace SevenDaysNorth
             grain=new Texture2D(256,256,TextureFormat.R8,true,true);
             grain.SetPixelData(bytes,0);grain.Apply(true,true);owned.Add(grain);
             soil.SetTexture("_Grain",grain);
+            grove.SetTexture("_Brush",grain);
+            PrepareStudy();
             mask=new Color32[Size*Size];
-            for(int j=0;j<Size;j++)
-            {
-                float z=j*.5f-833.75f;
-                var c=Survey.Channel(z);
-                for(int i=0;i<Size;i++)
-                {
-                    float x=i*.5f-169.75f;
-                    mask[j*Size+i]=new Color32(0,0,(byte)(255*Clamp01(1-(Abs(x-c.x)-c.y)/12)),(byte)(255*BasinWeight(x,z)));
-                }
-            }
+            PaintBanks();
             foreach(var path in Survey.paths)
             for(int i=1;i<path.points.Length;i++)
             {
+                if(IsMillPath(path))continue;
                 var a=path.points[i-1].Flat;var b=path.points[i].Flat;
                 var side=Cross(up,(b-a).normalized);
                 int count=CeilToInt(Distance(a,b)*4);
                 for(int j=0;j<count;j++)
                 {
                     var v=Vector3.Lerp(a,b,j/(float)count);
-                    if(BasinWeight(v.x,v.z)==0)continue;
+                    if(path.name=="Miller loop")Road(v,2.55f);
                     float bend=Sin(j*.05f)*Sin(PI*j/count);
                     Stamp(v+side*bend*.51f,(path==Survey.paths[0]?1.72f:1.12f)+.21f*Sin(j*.11f),true);
                 }
             }
             Plant();
+            DressFalls();
+            CreateStocks(false);
+            PlantValley();
             var texture=new Texture2D(Size,Size,TextureFormat.RGBA32,true,true){wrapMode=TextureWrapMode.Clamp};
             texture.SetPixels32(mask);texture.Apply(true,true);owned.Add(texture);
             soil.SetTexture("_Habitat",texture);
             grove.SetTexture("_Habitat",texture);
+            wood.SetTexture("_Habitat",texture);
             mask=null;
         }
 
-        void Plant()
+        void CreateStocks(bool local)
         {
-            var r=new ForestForms(9104);
-            var trees=new Stand[18];
+            trees=new Stand[18];
             for(int i=0;i<18;i++)
             {
                 var kind=(Species)(i%9);
                 int variant=i==13 || i==12 || i==14?2:0;
-                trees[i]=Stock(new ForestForms(702+i).Tree(kind,variant,false),207,17,
-                    new ForestForms(702+i).Tree(kind,variant,true,true));
+                trees[i]=Stock(new ForestForms(702+i).Tree(kind,variant,false,false,local?autumn:null),207,17,
+                    new ForestForms(702+i).Tree(kind,variant,true,true,local?autumn:null));
             }
-            Stand[] layer=new Stand[9],stones=new Stand[8];
-            for(int i=0;i<9;i++)layer[i]=Stock(BasinForms.Patch(i),new[]{31,55,26,45,15,16,76,49,23}[i],i==6?6:2);
-            for(int i=0;i<8;i++)stones[i]=Stock(BasinForms.Stone(30+i,i>=4),i>=4?202:72,i>=4?16:4);
+            layer=new Stand[9];stones=new Stand[8];
+            for(int i=0;i<9;i++)layer[i]=Stock(BasinForms.Patch(i,local),new[]{31,55,26,45,15,16,76,49,23}[i],i==6?6:2);
+            for(int i=0;i<8;i++)
+            {
+                stones[i]=Stock(BasinForms.Stone(30+i,i>=4,local),i>=4?202:72,i>=4?16:4);
+                stones[i].rigid=local;
+            }
+            if(local)layer[6].rigid=layer[7].rigid=layer[8].rigid=true;
+        }
+        void Plant()
+        {
+            CreateStocks(true);
+            var r=new ForestForms(9104);
             Stand Pick(Stand[] list,int start,int count)=>list[start+(int)r.R(0,count)];
             Vector3 At(float x,float z)=>Ground(new Vector3(x,0,z));
             void Tree(Vector3 p,int index,float scale)
             {
                 float angle=r.R(0,360),width=scale*r.R(.9f,1.24f);
                 if(p.x>-1 && p.x<24 && Abs(p.z+608)<11)return;
+                if(Inside(p,-81,-664,3.3f))return;
                 Place(trees[index],p,angle,new Vector3(width,scale,scale));
                 Stamp(p,1.8f*scale,false);
                 Stamp(p+new Vector3(-2,0,2)*scale,4.1f*scale,false,.78f);
@@ -202,6 +229,13 @@ namespace SevenDaysNorth
                 float yaw=r.R(0,360),depth=radius*r.R(.52f,.96f);
                 if(bed && p.x<0 && p.z>-691)height*=.58f;
                 if(!bed && p.x>-50 && p.x<-15 && Abs(p.z+670)<14 && height>.5f)height*=.39f;
+                if(!bed && radius>.28f)
+                {
+                    float slope=Max(Abs(Ground(p+right).y-p.y),Abs(Ground(p+forward).y-p.y));
+                    p.y-=Min(height*.31f,slope*radius*.42f);
+                    if(Abs(p.y-Level(p.z))<height+1 && Margin(p)<1)
+                        foamRocks.Add(new Vector3(p.x,p.z,radius));
+                }
                 Place(mesh,p,yaw,new Vector3(radius,height,depth));
                 if(bed && height>1.25f && Margin(p)>-3)
                 {
@@ -279,15 +313,18 @@ namespace SevenDaysNorth
                         continue;
                     }
                     int type=coin<.16f?5:coin<.19f?8:coin<.22f && shade>.36f?4:coin<.39f?3:patch;
-                    Place(layer[type],p,r.R(0,360),one*r.R(.57f,1.45f));
+                    // Keep the gap over the pool low without moving the path or shifting the seed.
+                    float along=p.x+54;
+                    bool opening=along>0 && along<23 && Abs(p.z+659+along*.4f)<2.4f;
+                    Place(layer[type],p,r.R(0,360),one*r.R(.57f,1.45f)*(opening && type==3?.34f:1));
                 }
             }
             // Tight trail verges and scattered litter across the tread.
-            for(int j=0;j<Size;j+=2)
-            for(int i=0;i<Size;i+=2)
+            for(int j=0;j<640;j+=2)
+            for(int i=0;i<640;i+=2)
             {
-                int k=j*Size+i;
-                if(mask[k].r==0 || mask[k].a<80)continue;
+                int k=(j+332)*Size+i+1660;
+                if(mask[k].r==0 || BasinWeight(i*.5f-169.75f,j*.5f-833.75f)<.32f)continue;
                 var p=At(i*.5f-169.75f,j*.5f-833.75f);
                 if(mask[k].r<146)
                     Place(layer[r.R()<.33f?2:0],p,r.R(0,360),one*r.R(.58f,1.13f));

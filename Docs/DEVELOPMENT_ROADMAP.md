@@ -1,8 +1,12 @@
 # Development roadmap
 
+## Phase C.2 | East bank review
+
+The creator approved the [Upper Falls study](PHASE_C.md). [C.2](PHASE_C2.md) relocates the logging settlement, adds the river loop and opens five interiors in the survey. Review the crossings, building access and performance before any wider art rollout. B2 water gameplay, the full Phase D history, Lost Lumberjack and campaign integration remain deferred.
+
 ## Campaign progress
 
-Phase A was manually playtested and approved. Phase B1.5 adds a local visual review to the B1 survey. See the [world plan](DAY_01_WORLD_DESIGN.md). The original milestone history follows for reference. Milestones 7 through 8.2 were pushed through 147208d. See the [campaign design](CAMPAIGN_DESIGN.md), [Day 1 scope](DAY_01_DESIGN.md), [architecture](CAMPAIGN_ARCHITECTURE.md) and [test plan](TESTING_CHECKLIST.md).
+Phase A was manually playtested and approved. The creator approved Phase B1.5. C.2 builds on the B1.6 world survey. See the [world plan](DAY_01_WORLD_DESIGN.md). The original milestone history follows for reference. Milestones 7 through 8.2 were pushed through 147208d. See the [campaign design](CAMPAIGN_DESIGN.md), [Day 1 scope](DAY_01_DESIGN.md), [architecture](CAMPAIGN_ARCHITECTURE.md) and [test plan](TESTING_CHECKLIST.md).
 
 | Status | Scope | Next check |
 | --- | --- | --- |
@@ -12,7 +16,8 @@ Phase A was manually playtested and approved. Phase B1.5 adds a local visual rev
 | Completed | Phase A creator playtest | Approved for B1 |
 | Partially implemented | B · Day 1 world expansion | B1 is an isolated walkable survey |
 | Completed | B1 · Terrain, waterfall steps, river corridor, 8 regions, trails, map and stable placement IDs | Awaiting creator geography review |
-| In review | B1.5 · Upper Falls forest, trail, shoreline and waterfall | Creator visual and performance review before wider use |
+| Approved | B1.5 · Upper Falls benchmark | Preserve the approved area |
+| In review | B1.6a–c · Geography, shared scenery, full valley, validation and profiling | Check composition, frame timing and route choices |
 | Blocked | B2 · Water physics, currents, waterfalls and playable docking | Requires explicit approval after geography and visual review |
 | Planned | B3–B6 · Trail refinement, POIs, vegetation, atmosphere and integration | See world design |
 | Planned | C · Folding saw, staged tree, alternate trail, object inspection, containers and environmental puzzles | Reuse action commits |

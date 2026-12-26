@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upper Falls · Seven Days North</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vh 4vw;max-width:1250px;background:#101e1e;color:#eee9d7;font:16px/1.5 system-ui}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+small{color:#e4b675;font-weight:650;letter-spacing:.14em}h1{font:normal clamp(32px,4vw,54px) Georgia;margin:.25em 0}
+button{cursor:pointer;color:inherit;font:inherit;padding:.38em .79em;border:1px solid #597069;background:transparent;border-radius:3px}
+button[aria-pressed=true],button:hover{color:#102423;background:#ebc88b;border-color:#ebc88b}
+nav{justify-content:start;margin:.8em 0}figure{position:relative;margin:1em 0 .6em;aspect-ratio:16/9;background:#162829}
+img{position:absolute;width:100%;inset:0}#old{clip-path:inset(0 50% 0 0)}
+#rule{position:absolute;top:0;height:100%;left:50%;width:2px;background:ivory;pointer-events:none}
+input{flex:1;min-width:80px;accent-color:#e8b66d}p{color:#becfc5;margin:.6em 0}
+</style>
+<header><div><small>SEVEN DAYS NORTH &nbsp; / &nbsp; DAY 01</small><h1>Upper Falls</h1></div><small>PHASE C &nbsp; · &nbsp; LOCAL STUDY</small></header>
+<nav id="frames" aria-label="Viewpoint"></nav>
+<figure><img id="newer" alt="Phase C"><img id="old" alt="Original valley"><div id="rule"></div></figure>
+<footer><button id="after">Phase C</button><input id="split" aria-label="Original image coverage" type="range" value="50"><button id="before">Original</button></footer>
+<p id="note"></p>
+<nav id="lights" aria-label="Overlook lighting and quality"></nav>
+<p>Drag the divider or use the arrow keys. Original is on the left. Lighting and quality studies return to the overlook. Water, spray and wind move between captures.</p>
+<script>
+const el=id=>document.getElementById(id);
+function split(v){el('split').value=v;el('old').style.clipPath='inset(0 '+(100-v)+'% 0 0)';el('rule').style.left=v+'%'}
+el('split').oninput=e=>split(e.target.value);
+el('before').onclick=()=>split(100);el('after').onclick=()=>split(0);
+function tab(id,file,label){
+ const b=document.createElement('button');b.textContent=label;el(id).appendChild(b);
+ b.onclick=()=>{
+ const point=id==='frames'?file:'Overlook';
+ el('old').src='Falls/Original/'+point+'.png';el('newer').src='Falls/Study/'+file+'.png';
+ el('note').textContent='B1.6  /  '+point+'     •     Phase C  /  '+label+'     •     960 × 540';
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ split(id==='frames'?50:0)};
+}
+Object.entries({Overlook:'Overlook',Trail:'Forest trail',Bank:'Riverbank',Crib:'Logging crib',Vista:'High vista'}).forEach(([f,l])=>tab('frames',f,l));
+Object.entries({Morning:'Morning',Overlook:'Midday',Golden:'Golden hour',Sunset:'Sunset',Cloud:'Overcast',Night:'Night',Low:'Low',High:'High'}).forEach(([f,l])=>tab('lights',f,l));
+el('frames').firstChild.click();
+</script></html>

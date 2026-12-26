@@ -19,6 +19,8 @@ namespace SevenDaysNorth
         [Serializable] public class Bend:Point { public float r; }
         [Serializable] public class Path { public string name; public Point[] points; }
         [Serializable] public class Site:Point { public string id,label; public int region; }
+        [Serializable] public class Island:Point { public float r,length; }
+        public Island[] islands;
         public Bend[] river;
         public Path[] paths;
         public Site[] sites;
@@ -46,7 +48,7 @@ namespace SevenDaysNorth
         public float RiverLength {get;private set;}
         readonly float[,] heights=new float[Cells+1,Cells+1];
         readonly List<UnityEngine.Object> owned=new();
-        Material land,water;
+        Material land;
         GameObject generated,posts;
         readonly List<Transform> stakes=new();
         Camera lens;
@@ -78,9 +80,7 @@ namespace SevenDaysNorth
             generated.transform.SetParent(transform,false);
             Triangles=0;RiverLength=0;
             land=Surface("NorthFacets");
-            water=Surface("NorthRiver");
-            water.SetColor("_Tint",Paint(0x75481d));
-            water.SetFloat("_Speed",.46f);
+            PrepareWorld();
             for(int j=0;j<=Cells;j++)
             {
                 float z=j*Step-Edge;
@@ -93,7 +93,7 @@ namespace SevenDaysNorth
             for(int j=0;j<Cells;j+=50)
                 for(int i=0;i<Cells;i+=50) Tile(i,j);
             Streams();
-            DrawRoutes();
+            BuildLandmarks();
             BuildPosts();
             BuildMap();
             Physics.SyncTransforms();
@@ -104,6 +104,7 @@ namespace SevenDaysNorth
         void OnDestroy()=>DisposeTerrain();
         void DisposeTerrain()
         {
+            RestoreStudy();
             if(generated){generated.SetActive(false);Destroy(generated);}
             foreach(var asset in owned)if(asset)Destroy(asset);
             owned.Clear();
@@ -134,7 +135,7 @@ namespace SevenDaysNorth
             -4*SmoothStep(0,1,InverseLerp(650-spread,650+spread,z))
             -4*SmoothStep(0,1,InverseLerp(690-spread,690+spread,z));
         static float CreekLevel(float x,float spread=2)=>27-9*SmoothStep(0,1,InverseLerp(-70-spread,-70+spread,x));
-        static float TerrainY(float x,float z,Vector2 channel)
+        float TerrainY(float x,float z,Vector2 channel,bool refine=true)
         {
             float bank=Abs(x-channel.x)-channel.y;
             float d=Max(0,bank);
@@ -157,9 +158,9 @@ namespace SevenDaysNorth
                 float blend=SmoothStep(0,1,margin/65);
                 ground=Lerp(Min(ground,bed),ground,blend);
             }
-            float weight=BasinWeight(x,z)*SmoothStep(0,1,bank/12);
+            float weight=SmoothStep(0,1,bank/12);
             if(weight>0)ground+=weight*(1.45f*Sin(x*.117f)*Cos(z*.092f)+1.3f*(PerlinNoise(x*.14f+55,z*.14f+130)-.5f));
-            return ground;
+            return refine?ShapeWorld(x,z,ground,bank):ground;
         }
 
         // Match the mesh diagonal exactly for route paint, posts and spawn points.
@@ -204,95 +205,13 @@ namespace SevenDaysNorth
             }
             var mesh=new Mesh{name="Survey bed",vertices=vertices,colors32=colors,triangles=indices};
             mesh.RecalculateNormals();
-            Draw($"Bed {x0/50}, {z0/50}",mesh,x0>=200 && x0<=250 && z0>=50 && z0<=100?soil:land,true);
+            Draw($"Bed {x0/50}, {z0/50}",mesh,soil,true);
         }
 
         void Streams()
         {
-            // Equal Z samples on the bed and skin keep the vertical steps aligned.
-            Ribbon(-Edge,-788,false);
             UpperReach();
-            Ribbon(-556,Edge,false);
-            Ribbon(-104,268,true);
-        }
-        void Ribbon(int from,int to,bool creek)
-        {
-            var vertices=new List<Vector3>();
-            var uv=new List<Vector2>();
-            var field=new List<Color>();
-            var triangles=new List<int>();
-            float travel=0;
-            Vector3 last=zero;
-            for(int t=from;t<=to;t+=Step)
-            {
-                var c=Survey.Channel(t);
-                var center=creek?new Vector3(t,CreekLevel(t),240):new Vector3(c.x,Level(t),t);
-                float width=creek?8+6*Exp(-Pow((t+34)/25f,2)):c.y;
-                if(t==from)travel=0;
-                else travel+=Distance(center,last);
-                last=center;
-                float foam=creek?Abs(t+68):Min(Abs(t+696),Min(Abs(t-652),Abs(t-692)));
-                for(int j=-4;j<=4;j++)
-                {
-                    int k=vertices.Count;
-                    float offset=j*(width+3)/4;
-                    vertices.Add(center+(creek?forward:right)*offset+up*.03f);
-                    uv.Add(new Vector2(offset,travel));
-                    field.Add(new Color(1-InverseLerp(4,23,foam),.18f,.43f,.15f));
-                    if(t==from || j==-4)continue;
-                    triangles.Add(k-10);triangles.Add(k-1);triangles.Add(k);
-                    triangles.Add(k-10);triangles.Add(k);triangles.Add(k-9);
-                }
-            }
-            var mesh=new Mesh{name="Survey water"};
-            mesh.SetVertices(vertices);mesh.SetUVs(0,uv);mesh.SetColors(field);mesh.SetTriangles(triangles,0);
-            Draw(creek?"Hidden creek":"Amber reach "+from,mesh,water);
-        }
-
-        void DrawRoutes()
-        {
-            foreach(var path in Survey.paths)
-            {
-                var f=new Facets();
-                bool main=path==Survey.paths[0];
-                var p=path.points;
-                for(int i=1;i<p.Length;i++)
-                {
-                    var a=p[i-1].Flat;var b=p[i].Flat;
-                    var side=Cross(up,(b-a).normalized)*(main?1.65f:1.06f);
-                    int slices=CeilToInt(Distance(a,b)/.96f);
-                    Vector3 PaintAt(Vector3 v)=>Ground(v)+up*(main?.065f:.044f);
-                    for(int j=0;j<slices;j++)
-                    {
-                        var start=Vector3.Lerp(a,b,(float)j/slices);
-                        if(BasinWeight(start.x,start.z)>.92f)continue;
-                        var end=Vector3.Lerp(a,b,(j+1f)/slices);
-                        for(int lane=-2;lane<2;lane++)
-                        {
-                            var l=side*(lane*.5f);var r=side*((lane+1)*.5f);
-                            var color=main?Paint(0xc0874c):Paint(0xd7b981);
-                            if(lane==-2 || lane==1)color*=.87f;
-                            f.Triangle(PaintAt(start+l),PaintAt(end+l),PaintAt(start+r),color);
-                            f.Triangle(PaintAt(start+r),PaintAt(end+l),PaintAt(end+r),color);
-                        }
-                    }
-                    // Cover the outer corner between successive strips without a hard step in collision.
-                    if(i<p.Length-1 && BasinWeight(b.x,b.z)<.92f)
-                    {
-                        var center=PaintAt(b)+up*.006f;
-                        for(int v=0;v<12;v++)
-                        {
-                            Vector3 Rim(int n)=>PaintAt(b+Radial(n*PI/6)*side.magnitude)+up*.006f;
-                            f.Triangle(center,Rim(v+1),Rim(v),Paint(main?0xc0874c:0xd7b981));
-                        }
-                    }
-                    if(i%5==0 || i==p.Length-1)
-                    {
-                        if(!f.Empty)Draw(path.name,f.Finish(path.name),land);
-                        f=new Facets();
-                    }
-                }
-            }
+            RiverReaches();
         }
 
         void BuildPosts()
@@ -310,58 +229,10 @@ namespace SevenDaysNorth
                 f.Round(up*(h-.88f),.34f,.76f,color,.34f);
                 f.Round(up*h,.45f,.55f,Paint(0xffefbf));
                 var go=Draw(s.id,f.Finish(s.label),land,false,posts.transform);
-                go.transform.position=Ground(s.Flat+right*1.9f);
+                go.transform.position=Footing(s.Flat+right*1.9f);
                 stakes.Add(go.transform);
-                if(s.id=="birches")
-                {
-                    var forms=new ForestForms(571);
-                    for(int i=-1;i<=1;i++)
-                    {
-                        var tree=Draw("Paper birch",forms.Tree(Species.Birch,i+1,true),land);
-                        tree.transform.position=Ground(s.Flat+right*(i==0?18:14)+forward*(i*6+2));
-                    }
-                }
             }
             posts.SetActive(showPosts);
-            // Silhouette clusters for scale only. No per-tree updates, rigid bodies or colliders.
-            var random=new ForestForms(714);
-            for(int a=-900;a<=900;a+=200)
-            for(int b=-900;b<=900;b+=200)
-            {
-                var f=new Facets();
-                for(int k=0;k<18;k++)
-                {
-                    var root=new Vector3(a+random.R(-90,90),0,b+random.R(-90,90));
-                    for(int j=0;j<13;j++)
-                    {
-                        var p=Ground(root+new Vector3(random.R(-24,24),0,random.R(-24,24)));
-                        var c=Survey.Channel(p.z);
-                        if(p.x>-60 && p.x<75 && Abs(p.z+681)<36 ||
-                            p.x>-12 && p.x<45 && Abs(p.z-840)<18 ||
-                            Abs(p.x-c.x)<c.y+7 || Abs(p.z-240)<19 && p.x>-125 && p.x<295 ||
-                            Abs(p.x)>995 || Abs(p.z)>995 || OnTrail(p))continue;
-                        float h=random.R(7,17);
-                        if(BasinWeight(p.x,p.z)>.05f)continue;
-                        f.Round(p-up,.23f,h*.57f,Paint(0x473729),.11f,4);
-                        if(k%3!=0)f.Round(p+up*h*.27f,h*.19f,h*.76f,Paint(k%2==0?0x254737:0x385637),0,6);
-                        else random.Crown(f,p+up*h*.62f,new Vector3(3.6f,4,3.6f),Paint(k%2==0?0xb17638:0x84923e),6);
-                    }
-                }
-                if(!f.Empty)Draw("Canopy mass",f.Finish("Stand"),land);
-            }
-        }
-
-        bool OnTrail(Vector3 p)
-        {
-            p.y=0;
-            foreach(var path in Survey.paths)
-                for(int i=1;i<path.points.Length;i++)
-                {
-                    var a=path.points[i-1].Flat;
-                    var d=path.points[i].Flat-a;
-                    if((p-a-d*Clamp01(Dot(p-a,d)/d.sqrMagnitude)).sqrMagnitude<36)return true;
-                }
-            return false;
         }
 
         public void Visit(int region)
@@ -371,11 +242,12 @@ namespace SevenDaysNorth
             var p=Survey.paths[0].points;
             int i=Array.FindIndex(p,t=>t.x==site.x && t.z==site.z);
             var look=i>=0 && i<p.Length-1?p[i+1].Flat-site.Flat:forward;
-            if(region==5)look=right;
+            if(region==3)look=new Vector3(-20,0,9);
+            if(region==5)look=new Vector3(1,0,-.16f);
             if(region==2)look=new Vector3(44,0,-698)-site.Flat;
             if(region==6)look=new Vector3(-70,0,240)-site.Flat;
             if(region==7)look=new Vector3(243,0,650)-site.Flat;
-            if(region==8)look=right;
+            if(region==8)look=new Vector3(1,0,-.08f);
             Walker.enabled=false;
             lastSafe=Ground(site.Flat)+up*.09f;
             Walker.transform.SetPositionAndRotation(lastSafe,Quaternion.LookRotation(look));
@@ -389,8 +261,10 @@ namespace SevenDaysNorth
         void Start(){started=true;}
         void Update()
         {
+            SettlementUpdate();
             var kb=Keyboard.current;
             if(kb==null)return;
+            if(kb.f3Key.wasPressedThisFrame)lightStudy=(Study)(((int)lightStudy+1)%Keys.Length);
             if(kb.mKey.wasPressedThisFrame)showMap=!showMap;
             if(kb.f2Key.wasPressedThisFrame){showPosts=!showPosts;posts.SetActive(showPosts);}
             for(int i=0;i<8;i++)
@@ -399,7 +273,11 @@ namespace SevenDaysNorth
         public bool Walkable(Vector3 p)
         {
             var c=Survey.Channel(p.z);
+            if(p.y>=19 && p.x>=241 && p.x<=258 && Abs(p.z+400)<2.68f)return true;
+            if(MillDeck(p) && p.y>21.4f)return true;
+            if(OnDeck(p) && p.y>=Level(p.z)+.46f)return true;
             bool deep=Abs(p.x-c.x)<c.y-2 || p.x>=-104 && p.x<=268 && Abs(p.z-240)<7;
+            if(deep && IslandMargin(p.x,p.z)>0 && p.y>Level(p.z))deep=false;
             return Abs(p.x)<=998 && Abs(p.z)<=998 && !deep && p.y>=Ground(p).y-1 &&
                 (Abs(p.x-c.x)>c.y+3 || p.y>=Level(p.z)-.65f);
         }

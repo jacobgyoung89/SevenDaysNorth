@@ -32,4 +32,4 @@ World time, story chapter and lighting cues have separate responsibilities. Futu
 
 ## Scope and review
 
-See [Day 1](DAY_01_DESIGN.md), [implementation](CAMPAIGN_ARCHITECTURE.md), [progress](DEVELOPMENT_ROADMAP.md) and [checks](TESTING_CHECKLIST.md). Phase A is approved. The [B1 valley survey](DAY_01_WORLD_DESIGN.md) is the current scope. Later work requires creator playtesting and approval.
+See [Day 1](DAY_01_DESIGN.md), [implementation](CAMPAIGN_ARCHITECTURE.md), [progress](DEVELOPMENT_ROADMAP.md) and [checks](TESTING_CHECKLIST.md). Phase A is approved. The Upper Falls benchmark was approved. The [B1.6 valley survey](DAY_01_WORLD_DESIGN.md) extends the environment while leaving story integration deferred. Later work requires creator playtesting and approval.
